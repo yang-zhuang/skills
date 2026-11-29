@@ -27,8 +27,10 @@ unpack_pdf.py（拆页+文本层+结构提取，state=classify-pending）
 -> verify_structure.py + verify_assets.py + check_math.py（FAIL 即打回）
 -> [evaluator agent -> validate_review.py（FAIL 打回）]
 -> [reviser agent（有 must-fix 才进）-> verify_structure.py + verify_assets.py + check_math.py]
--> ...循环 N=3（无 must-fix 提前终止）
+-> 循环 N=3（无 must-fix 提前终止）
 -> build_doc.py（打包自包含 HTML + structure-report.json）
+-> verify_state.py（stage 与产物一致性；不一致 --fix 回写 state）
+-> index_library.py（刷新 runs/INDEX.md，供下次 survey 基石层检索）
 -> aggregate.py（跨任务，演化方针用）
 ```
 
@@ -46,6 +48,8 @@ python unpack_pdf.py <source.pdf> <task_dir>
 - 产出 `input/{source.pdf, pages/, text/, structure.json, abstract.txt}` + `meta.json` + `state.json`
 - **扫描版拦截**：平均每页文本层字符量过低即 exit 1（v0.1 不支持扫描版 PDF）
 - structure.json 的 sections 是正则候选（阿拉伯编号 + 罗马编号两种风格），可能漏/误报，角色以页面实际内容为准；captions 覆盖 `Figure 1` / `Fig. 1` / `Table 1` 三种写法
+- **子节编号拼接（v4.1）**：`C. Challenges` 这类单字母编号拼到最近的顶层章节上（`II.C`）。
+  单字母 A–H 本身也合法罗马数字（C=100），不拼就会被当成顶层章节，稿子写 §II.C 无处可对
 - 双栏论文的文本层是按栏交错顺序输出的——章节归属判定只能以"标题行+页码"为准，这是 unpack 阶段就用 page_sections 落盘的原因
 
 ### crop_figures.py —— bbox 裁图 + 确定性测量（v1.7 测量员）
@@ -75,6 +79,9 @@ python verify_structure.py <task_dir> <draft/draft.md 或 revised/revised-rN.md>
 - 块结构：4 个必选块齐全且顺序正确（概念小注可选，在主结果之后；逐节导航必须最后）
 - 开篇段：速览卡三行（问题/思路/结果）、`(p.N)` 页码在页数范围内、卡外叙述 ≤2 句且单句 ≤120 字符
 - 逐节导航：每行 § 开头（列表符号可选）、锚点必须真实存在于 structure.json、含 **读**/**跳**/**选**、单行 ≤180 字符；允许一条汇总"跳"行
+  - **锚点回退（v4.1）**：编号对不上时依次回退"父编号存在（§III.A → III）"与"标题出现在行内"。
+    定标自 task-001：IEEE 子节 `C. Challenges` 的 C 被当成顶层编号，structure.json 里没有 `II.C`，
+    稿子写 §II.C 被误杀 12 处——结构提取本身就会漏子节，不能把漏检当"编造章节"
 - **段落墙 / 一段一角色（v3.0，FAIL）**：直接调 `build_doc.render()` 拿真实 HTML 段落——
   >250 字符、一段 ≥2 个角色标签、>120 字符无标签，三者任一即打回。检测对象是用户看到的 `<p>`，
   不是 md 源码
@@ -90,6 +97,9 @@ python verify_assets.py <task_dir> <md_file>
 ```
 
 - fig-NNN.png：引用可解析、文件存在、必须在 manifest 里、suspect 图不许引用、ok/fallback 图不许裁而不用
+  - **裁而不用的裁决化（v4.1）**：manifest 条目带 `adjudicated` 时按裁决处理——
+    `"pass"`（评审核裁不引用）不再重复报 WARN，只汇总一行；`"must-fix"`（要求补引用却没补）直接 FAIL；
+    没有该字段才报 WARN 交评审裁决。不做这一步，同一条 WARN 会每轮复现，真 WARN 被淹没
 - diagram-*.svg（起草/修订角色生成的示意图）：不必在 manifest，但 XML 必须可解析（防手写残缺 SVG）
 - 与 verify_structure.py 并列：起草/修订产出后三个都要跑
 
@@ -113,10 +123,38 @@ python build_doc.py <task_dir> <md_file> [output_html]
 
 - md + assets 打包成单文件 HTML：图片 base64 内嵌（相对 md 目录解析，兜底 task_dir/input/），
   无相对路径断链，手机/任何预览直接看
-- 数学公式：内嵌 KaTeX（scripts/vendor，woff2 字体 base64），渲染 $...$ 与 $$...$$，
-  离线可开；vendor 缺失时降级 WARN（安装：cd scripts && npm install --prefix vendor katex）
+- 数学公式：内嵌 KaTeX（scripts/vendor/katex/dist，woff2 字体 base64），渲染 $...$ 与 $$...$$，
+  离线可开；vendor 缺失时降级 WARN（恢复：把 npm 包 katex 的 dist 必要文件放回 vendor/katex/dist）
 - h1/h2/h3 三级标题、表格、列表、粗体渲染；移动端可读 CSS（禁用两端对齐——中英混排会撑出空隙）
+- **窄屏表格（v3.2）**：≥4 列的宽表在 ≤600px 转卡片式（每格带列名），三列速览卡保持原表格——
+  按列数分流，不按屏宽一刀切（曾把速览卡切成带空冒号的卡片，属格式损坏）
 - 不改稿子内容，markdown 是唯一事实源；打包后编排器做渲染抽查（evaluator.md 维度 10）
+
+### verify_state.py —— 状态机与产物一致性机检（v4.1）
+
+```
+python verify_state.py <task_dir> [--fix]
+```
+
+- **以产物为准**推导 stage：无 selection → select-pending；无 draft → draft-pending；
+  无评审 → review-pending；末轮有 must-fix 且修订稿不足 → revise-pending；否则 done
+- 与 `state.json` 的 stage 不一致即 exit 1，并给出 `--fix` 命令；`--fix` 先备份 `.bak` 再回写
+- 另查：meta.type 是否五类之一、page_count 是否有效、policy 快照的 type 与 meta 是否一致、
+  快照指纹是否过期（规则改了没重新合成 → WARN）
+- 定标自 task-003/task-004：两篇早已交付，state.json 却停在 select-pending——按 state 派工会
+  重跑 selector、覆盖已验收的裁图与 selection.yaml
+
+### index_library.py —— 粗读库索引（v4.1）
+
+```
+python index_library.py <runs_dir> [out.md]
+```
+
+- 扫 `runs/task-*`：读 meta（type/page_count）、取终稿（revised 最大轮次，无则 draft）、
+  从 H1 提论文名，输出 `runs/INDEX.md`（按类型分组、日期倒序、md 与 html 链接）
+- 用途：survey 基石三通道第①条"本地粗读库直用"的检索入口——没有索引时这条通道靠人肉记忆，
+  等于空转（task-005 的基石清单 8 篇全标"待产"，实际库里已有 4 篇）
+- 幂等，可反复重生成；不改任务包
 
 ### compose_policy.py —— 按类型合成任务包方针快照
 

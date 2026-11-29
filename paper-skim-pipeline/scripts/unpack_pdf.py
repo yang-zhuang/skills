@@ -202,6 +202,12 @@ def main() -> int:
         key = title.lower()
         if not title or len(title) >= 100 or key in seen_titles:
             return
+        # v4.1：单字母编号是子节（IEEE 的 "C. Challenges"），拼到最近的顶层章节上，
+        # 否则 "C" 会被当成顶层编号（C 也是合法罗马数字 100），导航 §II.C 对不上
+        if num and re.match(r"^[A-H]$", num) and sections:
+            parent = sections[-1]["number"]
+            if parent and "." not in parent and not re.match(r"^[A-H]$", parent):
+                num = f"{parent}.{num}"
         if num and not looks_like_section(num, title):
             return
         if not num and (title[:1].islower() or title[:1].isdigit()):
@@ -210,6 +216,7 @@ def main() -> int:
             return  # 标题必须以字母开头（公式碎片如 ', . . . , w(o)' 拒收）
         seen_titles.add(key)
         sections.append({"number": num, "title": title, "page": page_no})
+        return num
 
     # 首页：字体检测只收 Abstract 行之后的（跳过标题/作者区）
     p1_lines = page_lines_all[0]
@@ -234,8 +241,8 @@ def main() -> int:
                 num = ms.group(1) or line.split(".")[0]
                 title = ms.group(2).strip()
                 if len(title) < 100 and looks_like_section(num, title):
-                    add_section(num, title, page_no)
-                    hits.append(f"{num} {title}")
+                    real = add_section(num, title, page_no) or num
+                    hits.append(f"{real} {title}")
             mc = CAPTION_RE.match(line)
             if mc:
                 captions.append(
@@ -257,9 +264,9 @@ def main() -> int:
             if in_refs and not re.match(r"^references\b", txt, re.IGNORECASE):
                 continue  # References 之后字体源也停（除 References 自身）
             before = len(sections)
-            add_section(num, title, page_no)
+            real = add_section(num, title, page_no)
             if len(sections) > before:
-                hits.append((num + " " if num else "") + title)
+                hits.append((real + " " if real else "") + title)
         if hits:
             page_sections[str(page_no)] = hits
 

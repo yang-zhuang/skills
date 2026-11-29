@@ -279,12 +279,25 @@ def main() -> int:
     sec_titles = {s.get("title", "").strip().lower() for s in structure.get("sections", []) if s.get("title")}
 
     def valid_nav_anchor(stripped: str) -> bool:
+        """v4.1：编号匹配失败必须回退标题匹配。
+
+        实跑依据（task-001）：IEEE 子节 "C. Challenges" 被 unpack 的罗马数字正则当成
+        顶层编号 C，structure.json 里没有 "II.C"，稿子写 §II.C 就被误杀 12 处。
+        标题本来就在 structure.json 里，编号对不上不代表章节是编造的。
+        """
         m = re.match(r"^§\s*([A-Za-z0-9.]+)", stripped)
         if m:
-            return m.group(1).rstrip(".") in sec_numbers
-        plain = stripped.lower().lstrip("*").rstrip("*").lstrip("*")
+            num = m.group(1).rstrip(".")
+            if num in sec_numbers:
+                return True
+            # 子节编号（III.A）只需父章（III）真实存在：structure.json 的结构提取本就会漏
+            # 子节（note 已声明"可能漏/误报"），拿漏检当"编造"会误杀
+            if num.split(".")[0] in sec_numbers:
+                return True
+        plain = stripped.lower().lstrip("*-·• ").strip("* ")
+        plain = re.sub(r"^§\s*[a-z0-9.]+\s*", "", plain)  # 剥掉 "§II.C " 前缀再比标题
         for t in sec_titles:
-            if plain.startswith(t):
+            if t and plain.startswith(t):
                 return True
         return False
 
@@ -302,12 +315,27 @@ def main() -> int:
             errors.append(f"导航行超长（{len(l)} > {NAV_LINE_MAX}）：{l[:50]}...")
 
     # v3.0：段落墙硬校验（读真实渲染段落，不再是 WARN）
-    errors.extend(check_rendered_paragraphs(text, os.path.dirname(os.path.abspath(md_path)), task_dir))
+    writing = check_rendered_paragraphs(text, os.path.dirname(os.path.abspath(md_path)), task_dir)
     # v3.1：章节堆积硬校验（同一份渲染报告，h3/h4 超阈值拆小节）
-    errors.extend(check_section_bulk(text, os.path.dirname(os.path.abspath(md_path)), task_dir))
+    writing += check_section_bulk(text, os.path.dirname(os.path.abspath(md_path)), task_dir)
+    # 历史稿豁免：meta.contract_at_writing 标注了写作时的契约版本（v3.0 之前没有角色标签/
+    # 章节体量契约）→ 这两类降 WARN 并标注，其余（块结构/页码/锚点/基石）照旧 FAIL。
+    # 不写这个字段 = 按现行契约判，不给默认豁免。
+    legacy = []
+    if meta.get("contract_at_writing"):
+        legacy = [e for e in writing if "长段" in e or "章节堆积" in e]
+        writing = [e for e in writing if e not in legacy]
+    errors.extend(writing)
     # v3.2：survey 基石清单（年份出处 + 机制优先 + 倒序）
     errors.extend(check_survey_foundations(text, meta))
 
+    if legacy:
+        ver = meta["contract_at_writing"]
+        print(f"WARN: 历史契约 {ver} 共 {len(legacy)} 项写法差异（不返工，不影响块结构/页码/锚点判定）：")
+        for w in legacy[:3]:
+            print(f"  - {w[:72]}")
+        if len(legacy) > 3:
+            print(f"  ... 其余 {len(legacy) - 3} 项同类")
     if errors:
         print(f"FAIL: {len(errors)} 处格式问题：")
         for e in errors:
@@ -315,8 +343,9 @@ def main() -> int:
         print("RESULT: 打回重出")
         return 1
     extra = " / survey 基石年份与机制" if meta.get("type") == "survey" else ""
+    tail = f"，历史契约豁免 {len(legacy)} 项写法差异" if legacy else ""
     print(f"OK: 块结构 / 开篇段页码与句长 / 逐节导航 / 渲染段落墙与角色契约 / 章节体量{extra} "
-          f"全部通过（{page_count} 页口径，type={meta.get('type')}）")
+          f"全部通过（{page_count} 页口径，type={meta.get('type')}{tail}）")
     return 0
 
 

@@ -52,6 +52,8 @@ skills/paper-skim-pipeline/
     ├── verify_assets.py        #   图片引用一致性校验
     ├── check_math.py           #   伪数学机检（公式/行内记号必须 LaTeX，FAIL = 打回重出）
     ├── verify_docs.py          #   文档结构防回潮（类型词散落 / 体量红线 / 示例上限）
+    ├── verify_state.py         #   stage 与产物一致性（产物为准，--fix 回写 state）
+    ├── index_library.py        #   扫 runs/ 生成粗读库索引 INDEX.md（基石层检索入口）
     ├── validate_review.py      #   评审 YAML schema 校验
     └── aggregate.py            #   defer/policy-gap 跨任务频次聚合
 ```
@@ -134,6 +136,12 @@ python skills/paper-skim-pipeline/scripts/verify_docs.py
 
 # defer 意见跨任务聚合（演化方针用）
 python skills/paper-skim-pipeline/scripts/aggregate.py runs
+
+# 刷新粗读库索引（每次任务交付后跑；survey 基石层先查 runs/INDEX.md 再决定下不下载原文）
+python skills/paper-skim-pipeline/scripts/index_library.py runs
+
+# 收口自查：stage 与产物是否一致（产物为准；不一致先看报告，确认后 --fix 回写 state）
+python skills/paper-skim-pipeline/scripts/verify_state.py runs/<task_id>
 
 # 收口：打包自包含 HTML 交付物（图片 base64 内嵌，单文件可发可看；
 # 数学公式由内嵌 KaTeX 渲染 $...$ 与 $$...$$，离线可开）

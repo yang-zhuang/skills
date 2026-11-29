@@ -7,7 +7,10 @@
 校验项（任一 FAIL 即非零退出）:
   1. 稿内每个图片引用可解析、文件真实存在（fig-NNN.png 相对 md 目录或 task_dir/input/）
   2. fig-NNN.png 引用必须在 figures-manifest 里（不许引用 manifest 之外的裁图）
-  3. manifest 里 ok/fallback 状态的图必须被稿子引用（裁了不用 = 打回）
+  3. manifest 里 ok/fallback 状态的图必须被稿子引用或被评审核裁（v4.1）：
+     - `adjudicated: "pass"`     → 评审已判"裁而不用"，不再重复告警（汇总一行）
+     - `adjudicated: "must-fix"` → 评审要求补引用却没补，FAIL
+     - 无 adjudicated 字段        → WARN，交评审裁决
   4. diagram-*.svg（起草/修订角色生成的示意图）：不必在 manifest，但 XML 必须可解析
 """
 import json
@@ -71,12 +74,20 @@ def main() -> int:
         elif entry.get("status") == "suspect":
             errors.append(f"引用了 suspect 状态的图（应先解决裁图问题）：{ref}")
 
-    warnings = []
+    warnings, settled, unmet = [], [], []
     for m in manifest:
         if m.get("status") in ("ok", "fallback"):
             name = os.path.basename(m.get("file", ""))
             if name and name not in ref_names:
-                warnings.append(f"manifest 中 {m['id']}（{m['status']}）未被稿子引用")
+                # v4.1：评审核裁过的"裁而不用"不再每次报 WARN（否则狼来了，真 WARN 被忽略）
+                adj = m.get("adjudicated")
+                if adj == "pass":
+                    settled.append(f"{m['id']}（{m.get('adjudicated_by') or '评审核裁'}）")
+                elif adj == "must-fix":
+                    unmet.append(f"{m['id']} 经评审裁决 must-fix（须补引用）但仍未被稿子引用")
+                else:
+                    warnings.append(f"manifest 中 {m['id']}（{m['status']}）未被稿子引用")
+    errors.extend(unmet)
 
     if errors:
         print(f"FAIL: {len(errors)} 处图片引用问题：")
@@ -90,6 +101,9 @@ def main() -> int:
         print(f"WARN: {len(warnings)} 张裁图未被稿子引用（评审核裁：必需信息→must-fix 补引用；文字+页码已交代→pass）：")
         for w in warnings:
             print(f"  - {w}")
+    if settled:
+        print(f"OK: {len(settled)} 张裁图经评审核裁不引用（已回写 manifest.adjudicated，不再重复告警）："
+              f"{'、'.join(settled)}")
     print(f"OK: 图片引用一致（稿内 {len(refs)} 处引用，manifest {len(manifest)} 条）")
     return 0
 
