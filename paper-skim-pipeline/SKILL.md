@@ -55,6 +55,7 @@ skills/paper-skim-pipeline/
     ├── check_math.py           #   伪数学机检（公式/行内记号必须 LaTeX，FAIL = 打回重出）
     ├── verify_docs.py          #   文档结构防回潮（类型词散落 / 体量红线 / 示例上限）
     ├── verify_state.py         #   stage 与产物一致性（产物为准，--fix 回写 state）
+    ├── verify_deps.py          #   import 与 requirements.txt 一致性（改脚本后跑，防清单漏包）
     ├── index_library.py        #   扫 runs/ 生成粗读库索引 INDEX.md（基石层检索入口）
     ├── validate_review.py      #   评审 YAML schema 校验
     └── aggregate.py            #   defer/policy-gap 跨任务频次聚合
@@ -115,6 +116,7 @@ runs/<task_id>/
 # PyMuPDF>=1.24.3（拆页/裁图；import pymupdf）+ PyYAML>=6.0（读写 yaml）
 # 报 403 就是源拦了 pip（清华 2026-11-29 实测如此），加 -i https://mirrors.aliyun.com/pypi/simple/
 # 前端无需 Node 运行时：KaTeX 0.19.1 已 vendor 在 scripts/vendor/katex/dist，build_doc 内嵌进 HTML
+# 装了/改了脚本后用 verify_deps.py 自检清单（纯标准库，装依赖前也能跑）：应输出 OK（pymupdf, yaml）
 ```
 
 ```bash

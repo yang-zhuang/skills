@@ -49,6 +49,12 @@ Python 依赖的**唯一清单是 `scripts/requirements.txt`**（只有两个第
 `scripts/vendor/katex/dist/`，由 `build_doc.py` 内嵌进 HTML（见 `scripts/vendor/README.md`，
 只有升级/重建 vendor 时才需要 npm）。
 
+改了任何脚本后用 `verify_deps.py` 自检清单是否同步（纯标准库，不需要先装依赖）：
+
+```bash
+<python> scripts/verify_deps.py      # 应输出 OK: 依赖清单与代码一致（pymupdf, yaml）
+```
+
 ## 流水线顺序
 
 ```
@@ -215,6 +221,20 @@ python verify_docs.py [skill_root]
   （类型规则只许待在 `types/`；指针行与 YAML dimension 枚举行豁免）——这条是防"又长回大杂烩"的闸门
 - 示例上限：`examples/<type>.md` ≤3 条、`examples/common.md` ≤6 条（按 `## N.` 计）
 - 废弃路径：`references/examples.md` 不得存在（v4.0 已按类型分家）
+
+### verify_deps.py —— import 与依赖清单一致性
+
+```
+python verify_deps.py [-v]
+```
+
+- 用 AST 解析 `scripts/*.py` 的全部 import，按 `sys.stdlib_module_names` 分出标准库 / 第三方
+- 与 `requirements.txt` 双向比对：`MISSING`（代码用了但清单没写，换机器装不上）、
+  `UNUSED`（清单写了但没人用，白装体积）；任一存在 exit 1
+- 包名与 import 名不一致的走内置别名表（`PyYAML → yaml`、`Pillow → PIL`、`scikit-learn → sklearn` 等）
+- **纯标准库**，装依赖之前就能跑；改了脚本就顺手跑一次，别靠记忆同步清单
+- 实测三个反例：代码多 `import requests` → 报 MISSING；清单多 `requests` → 报 UNUSED；
+  两边都写 → OK。`PyYAML → yaml` 别名同时验证通过（不写别名会误报 pyyaml 多余 + yaml 缺失）
 
 ### validate_review.py —— 评审 YAML schema 校验
 
