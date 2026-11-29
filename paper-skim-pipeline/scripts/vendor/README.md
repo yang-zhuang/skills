@@ -49,5 +49,23 @@ cp /tmp/node_modules/katex/LICENSE                  vendor/katex/
 
 ```bash
 <python> scripts/build_doc.py runs/task-004 runs/task-004/revised/revised-r3.md /tmp/k.html
-grep -c 'class="katex"' /tmp/k.html    # >0 说明公式渲染正常
+
+# 静态检查（能判断"东西都在"，不能判断"渲染对不对"）
+grep -c 'renderMathInElement' /tmp/k.html              # 2 = katex.min.js + auto-render 都在
+grep -o 'data:font/woff2;base64' /tmp/k.html | wc -l   # 20 = 字体全部内嵌
 ```
+
+**注意：不要用 `grep -c 'class="katex"'` 判断渲染成败。** 公式是浏览器打开时由
+`auto-render.min.js` 扫描 `$...$` / `$$...$$` 后现算的，服务端写出的 HTML 里一个
+`class="katex"` 都没有——这条命令永远返回 0，会把人误判成"渲染失败"。
+
+真正的渲染效果只能开浏览器看（`file://` 直接双击，或 `python -m http.server` 后访问）：
+
+```bash
+cd /tmp && <python> -m http.server 8899 --bind 127.0.0.1   # 然后在浏览器打开 http://127.0.0.1:8899/k.html
+```
+
+实测记录（2026-11-29，最小样例含行内 `$O(n^2)$` 与块级 `\mathcal{L}`）：Chromium 打开后
+行内/块级公式均正确排版，字形来自内嵌的 KaTeX_Main/Math woff2；产物 649 KB，
+`<link>`/`<script src>` 外链 0 处，文本里仅有的 7 个 `http://www.w3.org` 是 MathML（3 处）
+与 SVG（4 处）的 XML 命名空间字符串，不产生网络请求。
