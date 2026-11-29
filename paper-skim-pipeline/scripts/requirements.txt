@@ -1,0 +1,26 @@
+# paper-skim-pipeline 的 Python 依赖（scripts/ 下全部脚本只用这两个第三方包）
+#
+# 安装：<python> -m pip install -r scripts/requirements.txt
+# 验证：<python> -c "import pymupdf, yaml; print(pymupdf.__version__, yaml.__version__)"
+#
+# 已实测（2026-11-29，从零建 venv 安装后跑通全部脚本）：
+#   Python 3.13.14 + PyMuPDF 1.28.2 + PyYAML 6.0.4   ← 轻量版，67 MB，推荐
+#   Python 3.13.14 + PyMuPDF 2.2    + PyYAML 6.0.4   ← 重版，251 MB（见下）
+#   Python 3.12.11 + PyMuPDF 1.28.2 + PyYAML 6.0.3
+#
+# 其余全部是标准库，不需要安装：glob os re json sys hashlib base64 time shutil
+# xml.etree.ElementTree html collections
+
+# PDF 拆页渲染、文本层提取、按 bbox 裁图
+# 下限 1.24.3：该版本起顶层模块名为 pymupdf（旧写法 import fitz 已弃用，脚本不用）
+#
+# 版本注意（实测）：2.x 把自己的 layout/LLM 能力声明成了必装依赖——PyMuPDF 2.2 的
+# Requires-Dist 有 networkx / numpy / onnxruntime / pymupdf-layout / pymupdf4llm /
+# psutil / tabulate，pip 会把 251 MB 一起拉下来。本技能只用 open() / get_pixmap() /
+# get_text() / clip 裁图，不需要这些。1.28.2 没有任何 Requires-Dist，装出来 67 MB。
+#   - 想要轻量：把下一行改成 PyMuPDF>=1.24.3,<2
+#   - 已装 2.x 也不影响运行（渲染产物与 1.28.2 字节完全相同，已比对 1,302,883 字节）
+PyMuPDF>=1.24.3
+
+# 读 selection.yaml / chain.yaml / review-rN.yaml / figures-manifest.json
+PyYAML>=6.0

@@ -10,9 +10,44 @@ paper-skim-pipeline 的全部机制程序。**只做机制**（拆页、裁图�
 C:\Users\lenovo\.workbuddy\binaries\python\envs\default\Scripts\python.exe
 ```
 
-依赖（2026-11-28 已装好并实测）：
-- **PyMuPDF 2.2**（`import pymupdf`；旧名 `fitz` 已弃用，勿用）——150 dpi 拆页渲染约 0.3 秒/页
-- pyyaml（已有）
+Python 依赖的**唯一清单是 `scripts/requirements.txt`**（只有两个第三方包，其余全标准库）：
+
+```bash
+<python> -m pip install -r scripts/requirements.txt
+```
+
+| 包 | 约束 | 用途 |
+|---|---|---|
+| PyMuPDF | `>=1.24.3` | PDF 拆页渲染（150 dpi，约 0.3 秒/页）、文本层提取、按 bbox 裁图。`import pymupdf`，旧名 `fitz` 已弃用 |
+| PyYAML | `>=6.0` | 读写 selection / chain / review / figures-manifest 等 YAML |
+
+已实测（2026-11-29，从零建 venv 装依赖后跑通全部脚本与三道机检）：
+
+| 环境 | PyMuPDF | PyYAML | site-packages |
+|---|---|---|---|
+| Python 3.13.14（轻量） | 1.28.2 | 6.0.4 | 67 MB |
+| Python 3.13.14（主用） | 2.2 | 6.0.3 | 251 MB |
+| Python 3.12.11（conda py12） | 1.28.2 | 6.0.3 | — |
+
+**PyMuPDF 2.x 会拉 180 MB 无用的东西**：它的 `Requires-Dist` 把 layout/LLM 能力声明成必装
+（networkx / numpy / onnxruntime / pymupdf-layout / pymupdf4llm / psutil / tabulate）。本技能只用
+`open()` / `get_pixmap()` / `get_text()` / clip 裁图。要轻量就把约束写成 `PyMuPDF>=1.24.3,<2`：
+1.28.2 没有任何 Requires-Dist，且渲染产物与 2.2 **字节完全相同**（task-004 HTML 1,302,883 字节比对）。
+
+**装不上先看源**：本机 pip 全局配置指向清华源，2026-11-29 实测清华对 **pip 的请求返回 403**
+（`Sorry, you've been denied access to this page`），而 curl 同一 URL 是 200——不是网络不通，是镜像
+按客户端特征拦了。换源即可（免改全局配置）：
+
+```bash
+<python> -m pip install -i https://mirrors.aliyun.com/pypi/simple/ -r scripts/requirements.txt
+```
+
+实测各源对 pip 请求的响应：阿里云 200/0.2s、腾讯云 200/0.3s、中科大 200/1.0s、华为云 200/0.3s、
+官方 pypi.org 200/19.9s、清华 403。
+
+前端侧**不需要 Node.js 运行时**：公式渲染用的 KaTeX 0.19.1 已作为静态文件放在
+`scripts/vendor/katex/dist/`，由 `build_doc.py` 内嵌进 HTML（见 `scripts/vendor/README.md`，
+只有升级/重建 vendor 时才需要 npm）。
 
 ## 流水线顺序
 

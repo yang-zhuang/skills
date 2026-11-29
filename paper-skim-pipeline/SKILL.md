@@ -45,6 +45,8 @@ skills/paper-skim-pipeline/
 │       ├── model.md / method.md / survey.md
 │       └── archive/            #     退役示例（不读，只留档）
 └── scripts/                    # 机制层，全部 Python，agent 只跑不写（详见 scripts/README.md）
+    ├── requirements.txt        #   Python 依赖清单（仅 PyMuPDF / PyYAML，其余全标准库）
+    ├── vendor/katex/dist/      #   前端静态依赖 KaTeX 0.19.1（内嵌进 HTML，无需 Node 运行时）
     ├── unpack_pdf.py           #   PDF 拆页渲染 + 文本层 + 结构提取 + 扫描版拦截
     ├── crop_figures.py         #   bbox 裁图 + 确定性测量（exit 2 = 打回重标）
     ├── compose_policy.py       #   按类型合成任务包方针快照（通用层 + 该类型，滤掉其他类）
@@ -104,7 +106,16 @@ runs/<task_id>/
 ## 机制脚本速查
 
 判断规则在 `references/`，机制操作一律跑脚本。Python 用 managed venv：
-`C:/Users/lenovo/.workbuddy/binaries/python/envs/default/Scripts/python.exe`（**勿用系统 python**——WindowsApps stub 静默无输出）：
+`C:/Users/lenovo/.workbuddy/binaries/python/envs/default/Scripts/python.exe`（**勿用系统 python**——WindowsApps stub 静默无输出）。
+
+依赖只有两个第三方包（清单见 `scripts/requirements.txt`，其余全标准库），首次使用装一次：
+
+```bash
+<python> -m pip install -r skills/paper-skim-pipeline/scripts/requirements.txt
+# PyMuPDF>=1.24.3（拆页/裁图；import pymupdf）+ PyYAML>=6.0（读写 yaml）
+# 报 403 就是源拦了 pip（清华 2026-11-29 实测如此），加 -i https://mirrors.aliyun.com/pypi/simple/
+# 前端无需 Node 运行时：KaTeX 0.19.1 已 vendor 在 scripts/vendor/katex/dist，build_doc 内嵌进 HTML
+```
 
 ```bash
 # 构造任务包（拆页 + 文本层 + 结构提取）
