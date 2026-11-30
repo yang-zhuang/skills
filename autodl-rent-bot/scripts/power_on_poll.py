@@ -181,7 +181,11 @@ def attempt_power_on(page, target) -> str:
 
 def main():
     args = [a for a in sys.argv[1:] if a.strip()]
-    target_id = args[0] if len(args) > 0 else TARGET_ID
+    if not args:
+        # 不再有默认目标 ID：必须显式指定，防止误跑时开到别的机器（2026-11-30 用户硬要求）
+        log("!! 必须显式传入目标实例 ID：python power_on_poll.py <实例ID> [轮数] [基准间隔]")
+        sys.exit(1)
+    target_id = args[0]
     max_attempts = int(args[1]) if len(args) > 1 else MAX_ATTEMPTS
     base_interval = float(args[2]) if len(args) > 2 else BASE_INTERVAL
 
@@ -215,14 +219,27 @@ def main():
         context.add_init_script(STEALTH_SCRIPT)
         page = context.new_page()
 
-        # 仅打开一次实例列表页；后续优先原地重新解析 DOM（AutoDL 自己会 JS 刷新）
+        # 启动安全校验：先列出全部实例，确认目标 ID 确实在列表中（防止开错机器）
         goto_instance_list(page)
-        log("已进入实例列表页，开始轮询...")
+        initial_rows = parse_instance_rows(page)
+        log("启动校验——当前实例列表:")
+        for r in initial_rows:
+            log(f"  {r['id']} | {r['region']} | {r['status']}")
+        if not any(r["id"] == target_id for r in initial_rows):
+            log(f"!! 目标 ID {target_id} 不在实例列表中，退出（防止开错机器）")
+            context.close()
+            sys.exit(1)
+        log(f"✓ 启动校验通过：只盯 {target_id}，其余实例一律不碰")
+        log("开始轮询...")
 
         success = False
         for attempt in range(1, max_attempts + 1):
             log(f"----- 第 {attempt}/{max_attempts} 轮 -----")
             try:
+                # 每轮整页刷新（page.goto 必定重新拉数据）——不能只原地解析旧 DOM。
+                # 2026-11-26 血泪教训：市场页点导航不刷新，读到旧值白蹲一夜；
+                # 实例列表页同理，gpuTips 标记会过期，必须真刷新才能看到主机刚腾出的卡。
+                goto_instance_list(page)
                 rows = parse_instance_rows(page)
                 target = next((r for r in rows if r["id"] == target_id), None)
 
@@ -240,8 +257,8 @@ def main():
                 st = target["status"]
                 log(f"  [{target_id}] 当前状态={st} 区域={target['region']}")
 
-                if st not in RELEASED_STATES:
-                    log(f"  [{target_id}] 已处于非关机状态（{st}），视为开机成功 ✓")
+                if st == "运行中":
+                    log(f"  [{target_id}] 状态=运行中，开机成功 ✓（终态确认，不是'开机中'）")
                     record_event(
                         "power_on",
                         {
@@ -254,6 +271,10 @@ def main():
                     )
                     success = True
                     break
+                if st not in RELEASED_STATES:
+                    log(f"  [{target_id}] 状态={st}（开机中/中间态），不当作成功，继续等终态")
+                    time.sleep(8)
+                    continue
 
                 # 自愈：清掉上一轮残留弹窗（遮罩层会挡住一切点击）
                 dismiss_dialog(page, target_id)
