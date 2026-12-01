@@ -1,9 +1,0 @@
-# 运行产物不入库
-runs/
-__pycache__/
-*.pyc
-_smoke/
-_backup/
-# KaTeX 只保留 dist 必要文件（katex.min.js/css + contrib/auto-render.min.js + fonts/woff2）
-scripts/vendor/node_modules/
-scripts/vendor/package*.json

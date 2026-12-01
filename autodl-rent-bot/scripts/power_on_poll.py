@@ -59,6 +59,18 @@ PROBE_EVERY = 5
 SAFE_BUTTONS = ("我已知晓了", "已知晓", "我知道", "等待GPU释放", "确定", "确认", "立即开机")
 
 
+EXPIRED_KEYWORDS = ("包年包月实例已经到期", "已经到期", "如需开机继续使用请")
+
+
+def is_expired_dialog(txt: str) -> bool:
+    """弹窗文本是否为「包年包月已到期」——必须停轮询并告警，不能继续点开机。
+
+    2026-12-01 血泪教训：目标实例已到期，脚本误判成“主机资源不足”，
+    每轮点「我知道了」再点开机，空转 337 次白蹲十几小时。
+    """
+    return bool(txt) and any(k in txt for k in EXPIRED_KEYWORDS)
+
+
 def dismiss_dialog(page, tag):
     """关闭当前可见弹窗：打印文本 + 截图 + 点白名单内的安全按钮。返回弹窗文本；无弹窗返回 None。
 
@@ -156,6 +168,10 @@ def attempt_power_on(page, target) -> str:
     # 页面里有 15 个隐藏 .el-dialog，不加 :visible 会让 .first 命中隐藏元素、真弹窗点不到。
     page.wait_for_timeout(800)
     dlg_txt = dismiss_dialog(page, target["id"])
+    if is_expired_dialog(dlg_txt):
+        log(f"  [{target['id']}] !! 实例已到期（包年包月），开机不可能成功 —— 停止轮询并告警")
+        log(f"  [{target['id']}] 处理办法：续费，或转按量计费后开机（convert_to_payg.py）")
+        return "expired"
     if dlg_txt and "GPU不足" in dlg_txt:
         log(f"  [{target['id']}] 主机 GPU 不足（0 空闲卡），本轮不开机，等释放后重试")
         return "no_slot"
@@ -175,7 +191,9 @@ def attempt_power_on(page, target) -> str:
             if i % 3 == 0:
                 log(f"  [{target['id']}] 状态={st}（中间态，继续观察）")
             return "pending" if i < 14 else "still_off"
-    log(f"  [{target['id']}] 点击开机后状态仍停在 已关机（主机资源不足），本轮失败")
+    # 不再写死“主机资源不足”：真实原因可能是到期/余额不足/排队等，
+    # 到期弹窗已在上面 is_expired_dialog 分支单独识别并终止；这里只如实描述现象。
+    log(f"  [{target['id']}] 点击开机后状态仍停在 已关机（原因未知，见本轮弹窗/截图），本轮失败")
     return "still_off"
 
 
@@ -292,6 +310,14 @@ def main():
 
                 # 已关机 -> 尝试开机
                 result = attempt_power_on(page, target)
+                if result == "expired":
+                    # 到期是配置问题，不是资源问题——继续轮询一万轮也没用，必须停
+                    log(f"  [{target_id}] 检测到实例已到期，终止轮询（需人工续费或转按量）")
+                    record_event(
+                        "power_on_aborted_expired",
+                        {"id": target_id, "region": target["region"], "by": "bot"},
+                    )
+                    break
                 if result == "running" or result == "pending":
                     record_event(
                         "power_on",
