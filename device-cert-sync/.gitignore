@@ -1,0 +1,14 @@
+# 本机真实配置：真实模型端点、真实 NAS 路径。接收者从 settings.example.yaml 复制。
+settings.yaml
+
+# build_mapping.py 生成的台账映射：含全部设备台账结构（665 台），不随仓库分发。
+# 首次使用在本地跑 python build_mapping.py 生成。
+device_mapping.yaml
+
+# 运行中间产物：续传记录（含证书字段）、渲染图片、日志
+out/
+*.log
+
+# Python 字节码
+__pycache__/
+*.pyc
