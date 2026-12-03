@@ -1,0 +1,12 @@
+{
+  "upstream": "https://apihub.agnes-ai.com",
+  "keys": [
+    {
+      "name": "agnes-姓名拼音-邮箱-01",
+      "owner": "姓名",
+      "email": "qq.com",
+      "key": "sk-在这里填真实的key",
+      "enabled": true
+    }
+  ]
+}

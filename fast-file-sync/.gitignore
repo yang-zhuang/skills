@@ -1,0 +1,6 @@
+# 运行产物不入库
+__pycache__/
+*.pyc
+outputs/
+*_done.flag
+*.log

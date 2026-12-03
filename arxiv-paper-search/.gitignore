@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+output/*
+!output/ledger.csv
+*.tmp
+scripts/agnes/keys*.json
+!scripts/agnes/keys.example.json
