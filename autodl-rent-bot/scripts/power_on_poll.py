@@ -18,10 +18,12 @@
 - 自带日志文件（每行 flush），进程被上层强杀也能从日志看到进度，可安全重启。
 
 用法（位置参数）:
-    python power_on_poll.py [实例ID] [最大轮数] [基准间隔秒]
+    python power_on_poll.py <实例ID> [最大轮数] [基准间隔秒] [开始时间HH:MM]
+
+第 4 个参数可选：给定时先等到当天的那个时刻再启动（等待期不打开浏览器、零请求）。
 
 例:
-    python power_on_poll.py pquxnla19v-7601110a 120 45
+    python power_on_poll.py m4d968uflb-527bd01f 1000 45 04:00
 """
 import sys
 import time
@@ -33,6 +35,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 from playwright.sync_api import sync_playwright
 
 import config
+from auth_token import extract_autodl_token, token_init_script
 from instance_log import record_event
 from profile_util import ensure_profile_copy
 from rent_bot import (
@@ -206,10 +209,37 @@ def main():
     target_id = args[0]
     max_attempts = int(args[1]) if len(args) > 1 else MAX_ATTEMPTS
     base_interval = float(args[2]) if len(args) > 2 else BASE_INTERVAL
+    start_at = args[3] if len(args) > 3 else None  # 可选 "HH:MM"，等到该时刻再启动
 
     log("=" * 60)
     log(f"轮询开机目标: {target_id} | 最大轮数={max_attempts} | 基准间隔={base_interval}s")
+    if start_at:
+        log(f"严格启动门槛: 等到 {start_at} 之后才开始（等待期零请求）")
     log("=" * 60)
+
+    # 严格定时：等到指定时刻，等待期不打开浏览器、不发任何请求（防封 + 省资源）
+    if start_at:
+        try:
+            hh, mm = [int(x) for x in start_at.split(":")]
+            now = _dt.datetime.now()
+            start_dt = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+            if start_dt <= now:  # 已过今天那个时刻 -> 顺延到明天
+                start_dt += _dt.timedelta(days=1)
+        except (ValueError, TypeError):
+            log(f"!! 开始时间格式错误（应为 HH:MM，如 04:00），收到: {start_at!r}")
+            sys.exit(1)
+        wait_s = (start_dt - now).total_seconds()
+        log(f"当前 {now:%H:%M:%S}，距 {start_dt:%Y-%m-%d %H:%M} 还有 {wait_s/3600:.1f} 小时，静默等待中...")
+        while _dt.datetime.now() < start_dt:
+            time.sleep(min(30, max(0.2, (start_dt - _dt.datetime.now()).total_seconds())))
+        log(f"已到 {start_dt:%Y-%m-%d %H:%M}，开始启动浏览器")
+
+    # 从真实 Chrome profile 提取有效 token（Chrome 运行时 robocopy 拿不到登录态，见 auth_token.py）
+    token = extract_autodl_token()
+    if token:
+        log("✓ 从真实 Chrome 提取到有效登录 token，将注入浏览器（无需关闭 Chrome）")
+    else:
+        log("!! 未提取到有效 token，尝试用 profile 副本自带的登录态（若跳登录页需人工重新登录）")
 
     profile_dir = ensure_profile_copy()
     if not profile_dir:
@@ -235,6 +265,8 @@ def main():
             ignore_default_args=["--enable-automation"],
         )
         context.add_init_script(STEALTH_SCRIPT)
+        if token:
+            context.add_init_script(token_init_script(token))
         page = context.new_page()
 
         # 启动安全校验：先列出全部实例，确认目标 ID 确实在列表中（防止开错机器）

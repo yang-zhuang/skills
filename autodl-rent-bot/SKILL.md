@@ -58,8 +58,11 @@ agent_created: true
 │   ├─ 开机时报「包年包月实例已经到期」→ convert_to_payg.py <实例ID> --dry-run
 │   │   （先看退款金额/按量单价，确认页不点确定）→ --commit 真正转按量（默认不开机）
 │   │   → 需要开机再加 --boot（开机即开始按量计费，谨慎）
-│   ├─ 主机长期无空闲卡（稀缺机型）→ power_on_poll.py <实例ID> <轮数> <基准间隔秒>
+│   ├─ 主机长期无空闲卡（稀缺机型）→ power_on_poll.py <实例ID> <轮数> <基准间隔秒> [HH:MM]
+│   │   （第4参数可选：等到指定时刻才启动，等待期零请求；如 04:00 蹲到凌晨）
 │   │   （若报「实例已到期」会立即停止告警，不再空转；检测到到期不是资源问题）
+│   ├─ 登录态失效（Chrome 开着但 robocopy 副本跳登录页）→ auth_token.py
+│   │   （直接从真实 Chrome 的 leveldb 提取有效 JWT 注入浏览器，无需关闭 Chrome）
 │   └─ 普通情况 → rent_bot.py 的 manage_instances 自动开机复用
 ├─ 扩数据盘
 │   ├─ 机器还没租（创建时扩）→ 设 AUTODL_DATA_DISK_GB，随 rent_bot.py 下单自动设置
@@ -147,6 +150,15 @@ agent_created: true
 20. **改计费方式这类不可逆操作要分步闸门**：`convert_to_payg.py` 必须 `--dry-run` 先看确认页
     （退款金额、按量单价、实例 ID 复核）→ `--commit` 才点确定；默认只转计费不开机，
     `--boot` 才开机（开机即按量计费）。确认页实例 ID 与目标不符时立即停，防开错机器。
+21. **Chrome 开着时刻意复制的 profile 副本可能没有登录态，别急着让用户重新登录**：
+    2026-12-06 实测——真实 Chrome 正在运行，robocopy 返回码 11，副本 Cookies 只有 20KB
+    （源 86KB），leveldb 里零 JWT，用副本启动就跳登录页；但源 leveldb 里有有效 JWT
+    （键 `_https://www.autodl.com` → `token`，exp 未过期）。正确做法：`auth_token.py`
+    从源 leveldb 提取有效 JWT，用 `token_init_script()` 注入浏览器 localStorage，
+    无需关闭 Chrome、无需用户重新登录。若提取不到才让用户重新登录。
+22. **要"几点后才开始检测"用脚本第 4 参数 `HH:MM`，不要靠外部 sleep 或常开浏览器**：
+    `power_on_poll.py <ID> <轮数> <间隔> 04:00` 会在等待期不打开浏览器、零请求，
+    到点才启动并轮询。时间戳顺延到次日（传 04:00 而当前已过则等明天 4 点）。
 
 ---
 
