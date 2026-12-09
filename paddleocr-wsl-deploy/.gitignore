@@ -1,0 +1,24 @@
+# 忽略缓存与本地生成物
+__pycache__/
+*.py[cod]
+*.so
+.DS_Store
+
+# 本机硬件快照（含机器信息，不入库）
+machine_info/
+
+# 运行产物
+*.log
+*.zip
+ocr_out/
+ocr_result/
+output/
+paddleocr_output/
+
+# 虚拟环境（如果误建在目录内）
+venv/
+.venv/
+
+# 编辑器和 IDE
+.vscode/
+.idea/
