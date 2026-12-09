@@ -250,6 +250,8 @@ machine_info/                   ← 硬件配置历史记录
 | `scripts/install/install_wsl.ps1` | 一键启用 WSL（需用户提权） |
 | `scripts/install/deploy_in_wsl.sh` | WSL 内一键部署（GPU/CPU 自动判） |
 | `scripts/install/deploy_resume.sh` | 断点续跑部署（适配 26.04 + 3.14） |
+| `scripts/install/background_install.sh` | 后台跑部署（`start`/`status`/`log`/`stop`），断线不中断 |
+| `scripts/install/finish_install.sh` | 收尾补装（网络超时后只补 paddleocr + 验证） |
 | `scripts/install/install_vllm.sh` | 装 vLLM（独立 venv + 清华源） |
 | `scripts/serve/start_vllm.sh` | **起 vLLM 服务**（6GB 显存调参） |
 | `scripts/serve/ocr_server.py` | **局域网服务**：网页 + API 双入口 |
