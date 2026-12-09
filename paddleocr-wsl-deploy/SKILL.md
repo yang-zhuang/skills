@@ -19,6 +19,7 @@ agent_created: true
 | 诉求 | 读这个 |
 |---|---|
 | **哪些事必须我自己动手**（含所需文件） | ⭐ [`references/manual-steps.md`](references/manual-steps.md) |
+| **这台机器什么配置 / 性能数字在哪测的** | 🖥 [`references/test-machine.md`](references/test-machine.md) |
 | **从零部署**（第一次装） | [`references/install/setup.md`](references/install/setup.md) |
 | **已经装好，只想跑 OCR** | [`references/runtime/ocr-workflows.md`](references/runtime/ocr-workflows.md) |
 | **觉得慢，想提速** | ⚡ [`references/runtime/performance-tuning.md`](references/runtime/performance-tuning.md)（并发 / 显存配置 / 批大小） |
@@ -85,6 +86,9 @@ python scripts/ocr/ocr_vllm.py --input 你的文件.pdf --out ./ocr_out
 把 `vl_rec_backend` 换成 `vllm-server` 后，Paddle 只跑版面检测，VLM 走 HTTP，问题消失且能批处理。
 
 ### 耗时对比（严格同条件：同一张 demo 图 / 31 块 / 输出 2696 字符）
+
+> 🖥 **测试环境**：NVIDIA RTX 3050 **6GB**（驱动 595.79）+ i5-14400F + WSL2 Ubuntu 26.04。
+> 这是消费级小显存卡，**换机器必须重测**。完整配置见 [`references/test-machine.md`](references/test-machine.md)。
 
 | 方式 | 耗时 | 结论 |
 |---|---|---|
@@ -210,6 +214,7 @@ SKILL.md                        ← 本文件（入口）
 config/versions.env             ← 版本唯一真相源
 references/
   manual-steps.md               ← ⭐ 必须人工完成的 6 件事（含所需文件）
+  test-machine.md               ← 🖥 测试机基线（所有性能数据的出处）
   install/setup.md              ← 从零部署（正向流程）
   runtime/ocr-workflows.md      ← 用法、参数、输出结构、prompt 映射
   runtime/performance-tuning.md ← ⚡ 提速实测（并发/批大小/瓶颈分析）

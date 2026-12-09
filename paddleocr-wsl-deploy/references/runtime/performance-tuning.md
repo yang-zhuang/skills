@@ -1,7 +1,10 @@
 # 性能调优（实测数据驱动）
 
 > 本文所有数字都是**同一台机器、同一份文档、同一套参数**实测出来的，不是估算。
-> 环境：RTX 3050 6GB / 驱动 595.79 / vLLM 0.34.0 / PaddleOCR-VL-1.8
+>
+> 🖥 **测试机**：NVIDIA RTX 3050 **6GB** / 驱动 595.79 / i5-14400F / WSL2 Ubuntu 26.04，
+> Python 3.12.16 + paddlepaddle-gpu 3.2.1(cu126) + paddleocr 3.8.0 + vLLM 0.34.0。
+> **完整配置与数据出处见 [`../test-machine.md`](../test-machine.md)，换机器必须重测。**
 >
 > **先看结论，再看数据。**
 
