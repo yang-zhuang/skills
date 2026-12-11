@@ -44,6 +44,21 @@ ROLE_TAG_RE = re.compile(r"\*{0,2}(" + "|".join(ROLE_WORDS) + r")\*{0,2}\s*[：:
 SECTION_MAX_LINES = 12
 SECTION_MAX_CHARS = 800
 
+# v2.1 derive 档（meta.depth = derive，替代原文型产物）：
+# 语料实测推导段常 300–500 字、单个推导节 h3 下常 20+ 行，用 skim 阈值会把长处判成 must-fix。
+# 依据：corpus/align/*.md 三篇逐节对齐 + PIPELINE-OPS.md §5。
+DERIVE_PARA_MAX = 400
+DERIVE_SECTION_MAX_LINES = 32
+DERIVE_SECTION_MAX_CHARS = 2400
+DERIVE_MIN_BLOCKS = 3        # 目标 / 破局 / 闭环 三拍
+DERIVE_MIN_PAGE_REFS = 3     # 页码溯源不因档位放宽
+DERIVE_BLOCK_MIN_CHARS = 200  # 每拍至少要写出东西，防空标题
+# 32/2400 的定标依据（2026-12-03 实测语料按 ## / ### 切块）：
+#   YaRN  17 块 行中位 18 / 字符中位 493 / p90 1297 / max 1731
+#   RoFormer 21 块 行中位 16 / 字符中位 619 / p90 1536 / max 2454
+# 取 p90 之上、max 之下：覆盖常规推导节，真正堆到 36 行才要求拆 h4。
+# skim 档仍是 12/800（定标自 task-005 skim 稿），两档不共用阈值。
+
 HEAD_RE = re.compile(r"^##\s+(.+?)\s*$")
 PAGE_REF_RE = re.compile(r"\(p\.(\d+)\)")
 NAV_RE = re.compile(r"^§")
@@ -52,16 +67,21 @@ SKIP_PREFIX = ("#", "|", "![", "- ", "* ")
 NUM_LIST_RE = re.compile(r"^\d+\.\s")
 
 
-def check_rendered_paragraphs(text: str, md_dir: str, task_dir: str) -> list:
+def check_rendered_paragraphs(text: str, md_dir: str, task_dir: str,
+                              para_max: int = PARA_MAX,
+                              require_role_tag: bool = True) -> list:
     """v3.0 单一真值源：直接调用 build_doc.render() 拿真实渲染段落清单，
     检测对象 = 用户看到的 HTML <p>，不再自己模拟拼接（杜绝 v1.x 两套逻辑分叉）。
 
     返回错误列表。FAIL 条件：
-      a) 段落 > PARA_MAX 字符（段落墙，含"短拼接"——因为检测的是真实拼接后的 <p>）；
+      a) 段落 > para_max 字符（段落墙，含"短拼接"——因为检测的是真实拼接后的 <p>）；
       b) 一段内出现 ≥2 个不同的角色标签（定义/走例/Finding/警示…）——一段只能干一件事；
       c) 段长 > 120 字符且未以显式角色标签开头（v3.0 一段一角色契约：
          长段必须自报在干嘛，读者扫一眼就知道这段是哪类内容；短段叙述不强求）。
     豁免：开篇块 / 逐节导航 / 图注表注（规则 10 明文允许的注解层形态）。
+
+    v2.1 derive 档：para_max=400，require_role_tag=False（推导段是连续叙述，
+    强制每段自报角色会把"步骤1→步骤2"打断成机检产物；一段一主题仍然要求）。
     """
     report = {"paragraphs": [], "sections": []}
     build_doc.render(text, task_dir, md_dir, report=report)
@@ -87,21 +107,23 @@ def check_rendered_paragraphs(text: str, md_dir: str, task_dir: str) -> list:
             continue
         if snippet.startswith(("图注", "表注")):
             continue
-        if n > PARA_MAX:
-            errors.append(f"L{lineno} 段落墙：渲染后 {n} 字符 > {PARA_MAX}，"
+        if n > para_max:
+            errors.append(f"L{lineno} 段落墙：渲染后 {n} 字符 > {para_max}，"
                           f"按一段一角色拆段 → {snippet[:40]}...")
             continue
         roles = set(ROLE_TAG_RE.findall(snippet))
         if len(roles) >= 2:
             errors.append(f"L{lineno} 一段多角色（{', '.join(roles)}）："
                           f"一段只能干一件事，拆段 → {snippet[:40]}...")
-        if n > 120 and not roles and p["role"] is None:
+        if require_role_tag and n > 120 and not roles and p["role"] is None:
             errors.append(f"L{lineno} 长段（{n} 字符）无角色标签："
                           f"段首写明 **定义**/**走例**/**Finding**/**警示** 等 → {snippet[:40]}...")
     return errors
 
 
-def check_section_bulk(text: str, md_dir: str, task_dir: str) -> list:
+def check_section_bulk(text: str, md_dir: str, task_dir: str,
+                       max_lines: int = SECTION_MAX_LINES,
+                       max_chars: int = SECTION_MAX_CHARS) -> list:
     """v3.1 章节堆积硬校验（单一真值源同 v3.0）：读 build_doc.render 产出的
     sections 统计，h3/h4 直接下属内容超阈值即 FAIL，要求拆成 h4 小节。
     h2 是块容器不查（逐节导航 39 项本来就该整块，行动清单特例）。
@@ -112,11 +134,11 @@ def check_section_bulk(text: str, md_dir: str, task_dir: str) -> list:
     for s in report.get("sections", []):
         if s["level"] < 3:
             continue
-        if s["lines"] > SECTION_MAX_LINES or s["chars"] > SECTION_MAX_CHARS:
+        if s["lines"] > max_lines or s["chars"] > max_chars:
             errors.append(
                 f"L{s['line']} 章节堆积：{s['title'][:26]} "
                 f"直接下属 {s['lines']} 行 / {s['chars']} 字符 "
-                f"（上限 {SECTION_MAX_LINES} 行 / {SECTION_MAX_CHARS} 字符）→ "
+                f"（上限 {max_lines} 行 / {max_chars} 字符）→ "
                 f"拆成 #### 小节，每节一个主题、节内按角色选格式"
             )
     return errors
@@ -202,10 +224,12 @@ def main() -> int:
     with open(os.path.join(task_dir, "meta.json"), encoding="utf-8") as f:
         meta = json.load(f)
     page_count = int(meta.get("page_count", 0))
+    depth = meta.get("depth", "skim")
+    derive = depth == "derive"
 
     errors = []
 
-    # 1. 块结构
+    # 1. 块结构（derive 档不套四个固定块，改查三拍，见下方）
     lines = text.splitlines()
     heads = [(i, HEAD_RE.match(l)) for i, l in enumerate(lines)]
     found = [(m.group(1).strip()) for _, m in heads if m]
@@ -213,22 +237,23 @@ def main() -> int:
     for name in found:
         if name in BLOCKS_REQUIRED or name in BLOCK_OPTIONAL:
             order.append(name)
-    for name in BLOCKS_REQUIRED:
-        if name not in order:
-            errors.append(f"缺必选块：## {name}")
-    # 顺序校验（按 BLOCKS_REQUIRED 的顺序出现）
-    idx = -1
-    for name in BLOCKS_REQUIRED:
-        if name in order:
-            pos = order.index(name)
-            if pos < idx:
-                errors.append(f"块顺序错误：## {name} 出现在前一必选块之前")
-                break
-            idx = pos
-    if "逐节导航" in order and order[-1] != "逐节导航":
-        errors.append("## 逐节导航 必须放在最后（v1.2 契约：只想看懂思路的读者不读它）")
-    if "概念小注" in order and "逐节导航" in order and order.index("概念小注") > order.index("逐节导航"):
-        errors.append("可选块 ## 概念小注 必须在 ## 逐节导航 之前")
+    if not derive:
+        for name in BLOCKS_REQUIRED:
+            if name not in order:
+                errors.append(f"缺必选块：## {name}")
+        # 顺序校验（按 BLOCKS_REQUIRED 的顺序出现）
+        idx = -1
+        for name in BLOCKS_REQUIRED:
+            if name in order:
+                pos = order.index(name)
+                if pos < idx:
+                    errors.append(f"块顺序错误：## {name} 出现在前一必选块之前")
+                    break
+                idx = pos
+        if "逐节导航" in order and order[-1] != "逐节导航":
+            errors.append("## 逐节导航 必须放在最后（v1.2 契约：只想看懂思路的读者不读它）")
+        if "概念小注" in order and "逐节导航" in order and order.index("概念小注") > order.index("逐节导航"):
+            errors.append("可选块 ## 概念小注 必须在 ## 逐节导航 之前")
 
     # 按块切内容
     def block_body(name: str) -> list:
@@ -242,10 +267,29 @@ def main() -> int:
                 out.append(l)
         return out
 
+    # 1b. derive 档：块序自由，但三拍必须在且每拍写实、页码要在
+    if derive:
+        if len(found) < DERIVE_MIN_BLOCKS:
+            errors.append(f"derive 档二级块过少（现 {len(found)} 个，至少 {DERIVE_MIN_BLOCKS} 个）："
+                          f"骨架可自由搭，但 目标 / 关键破局 / 闭环 三拍不可省")
+        for name in found:
+            body = re.sub(r"\s", "", "\n".join(block_body(name)))
+            if len(body) < DERIVE_BLOCK_MIN_CHARS:
+                errors.append(f"derive 档空壳块 ## {name}（{len(body)} 字符 < {DERIVE_BLOCK_MIN_CHARS}）")
+        refs = [int(m.group(1)) for m in PAGE_REF_RE.finditer(text)]
+        if len(refs) < DERIVE_MIN_PAGE_REFS:
+            errors.append(f"derive 档页码溯源不足：全文 {len(refs)} 处 (p.N)，至少 {DERIVE_MIN_PAGE_REFS} 处"
+                          f"（推导每一步、每个数字都要能回原文位置）")
+        bad = sorted({p for p in refs if not (1 <= p <= page_count)})
+        if bad:
+            errors.append(f"页码超出范围 1..{page_count}：{bad[:6]}")
+
     # 2. 开篇块（速览卡 v1.4）
     opening_lines = block_body("这篇论文在干嘛")
     opening = "\n".join(opening_lines)
-    if not opening.strip():
+    if derive:
+        pass  # derive 档无速览卡契约：讲清目标即可，不要求三行表
+    elif not opening.strip():
         errors.append("开篇段为空")
     else:
         # 速览卡检查：必须存在三行表，第一列分别为 问题/思路/结果
@@ -302,7 +346,7 @@ def main() -> int:
         return False
 
     nav = [l.strip() for l in block_body("逐节导航") if l.strip()]
-    if not nav:
+    if not nav and not derive:
         errors.append("逐节导航为空")
     unnumbered_ok = re.compile(r"^(references|appendix)", re.IGNORECASE)
     for l in nav:
@@ -315,9 +359,17 @@ def main() -> int:
             errors.append(f"导航行超长（{len(l)} > {NAV_LINE_MAX}）：{l[:50]}...")
 
     # v3.0：段落墙硬校验（读真实渲染段落，不再是 WARN）
-    writing = check_rendered_paragraphs(text, os.path.dirname(os.path.abspath(md_path)), task_dir)
-    # v3.1：章节堆积硬校验（同一份渲染报告，h3/h4 超阈值拆小节）
-    writing += check_section_bulk(text, os.path.dirname(os.path.abspath(md_path)), task_dir)
+    if derive:
+        writing = check_rendered_paragraphs(
+            text, os.path.dirname(os.path.abspath(md_path)), task_dir,
+            para_max=DERIVE_PARA_MAX, require_role_tag=False)
+        writing += check_section_bulk(
+            text, os.path.dirname(os.path.abspath(md_path)), task_dir,
+            max_lines=DERIVE_SECTION_MAX_LINES, max_chars=DERIVE_SECTION_MAX_CHARS)
+    else:
+        writing = check_rendered_paragraphs(text, os.path.dirname(os.path.abspath(md_path)), task_dir)
+        # v3.1：章节堆积硬校验（同一份渲染报告，h3/h4 超阈值拆小节）
+        writing += check_section_bulk(text, os.path.dirname(os.path.abspath(md_path)), task_dir)
     # 历史稿豁免：meta.contract_at_writing 标注了写作时的契约版本（v3.0 之前没有角色标签/
     # 章节体量契约）→ 这两类降 WARN 并标注，其余（块结构/页码/锚点/基石）照旧 FAIL。
     # 不写这个字段 = 按现行契约判，不给默认豁免。
@@ -344,8 +396,13 @@ def main() -> int:
         return 1
     extra = " / survey 基石年份与机制" if meta.get("type") == "survey" else ""
     tail = f"，历史契约豁免 {len(legacy)} 项写法差异" if legacy else ""
-    print(f"OK: 块结构 / 开篇段页码与句长 / 逐节导航 / 渲染段落墙与角色契约 / 章节体量{extra} "
-          f"全部通过（{page_count} 页口径，type={meta.get('type')}{tail}）")
+    if derive:
+        print(f"OK: derive 档 三拍块+实心度 / 页码溯源 / 可选导航锚点 / 段落墙 {DERIVE_PARA_MAX} "
+              f"/ 章节体量 {DERIVE_SECTION_MAX_LINES}行·{DERIVE_SECTION_MAX_CHARS}字{extra} "
+              f"全部通过（{page_count} 页口径，type={meta.get('type')}, depth=derive{tail}）")
+    else:
+        print(f"OK: 块结构 / 开篇段页码与句长 / 逐节导航 / 渲染段落墙与角色契约 / 章节体量{extra} "
+              f"全部通过（{page_count} 页口径，type={meta.get('type')}{tail}）")
     return 0
 
 

@@ -24,6 +24,8 @@
 - 首页（标题/摘要/作者）默认 `must`——但摘要页的信息只在 selector 心里有数，**粗读稿不许抄摘要**（见 draft.md）。
 - 图注页例外：`structure.json` 里标注某 Figure 在某页，而该 Figure 属"放"档 → 该页至少 `optional`，若图就是核心 → `must`。
 - 类型文件若规定了"must 页必须覆盖哪几类证据"（如 method 的现象页/归因页/方案页），按它执行。
+- **derive 档换判据（`meta.depth = derive`）**：`must` 不再看"核心思路/方法流程/主结果"，改看**"这一页删掉，读者还能不能自己把推导走一遍"**——不能 → `must`。具体包括：公式成串出现的页、原文跳步的页（`it can be shown that…`、`by a standard argument`、附录一句话带过的引理）、算法伪代码页、正文引用附录/定理编号的页。这些页在 skim 档常被判 `optional`（"次要推导"），在这一档是主体，判错等于把 draft 的素材抽走、逼它凭记忆编——而编造在 derive 档是最重的 must-fix。
+- 反过来不放宽：参考文献、致谢、重复铺垫仍 `skip`；derive 档不是"全页 must"，是"推导链上的页 must"。
 
 ### 2. 给必读图标 bbox
 

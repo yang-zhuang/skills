@@ -190,8 +190,10 @@ def render(md_text: str, task_dir: str, md_dir: str, report: dict = None) -> str
             text = " ".join(para_buf)
             # v3.3：整段是 $$...$$ 的公式块不是叙述段落——输出 div 且不进段落报告。
             # 否则 >120 字符的公式会被"长段无角色标签"误杀（公式没有角色，也不该拆）。
+            # v3.4：必须转义 HTML——公式里的 `i<t` 会被浏览器当成标签起点，
+            # 文本节点被切断后 $$ 配对失败、KaTeX 整块不渲染（task-008 实测）。
             if text.startswith("$$") and text.rstrip().endswith("$$"):
-                out.append(f'<div class="math-block">{text}</div>')
+                out.append(f'<div class="math-block">{html_mod.escape(text)}</div>')
             else:
                 out.append(f"<p>{inline(text)}</p>")
                 if report is not None:

@@ -97,9 +97,17 @@ def check_policy(task_dir, meta, errors, warns):
                       f"快照首行={head.splitlines()[0] if head else '(空)'}"
                       f" → 重跑 compose_policy.py {meta_type} {snap}")
     # 指纹过期检查：源文件改了没重新合成，任务包仍在用旧规则
+    depth = meta.get("depth", "skim")
+    if depth != "skim" and f"depth = {depth}" not in head:
+        errors.append(f"快照档位与 meta.depth 不一致：meta={depth}，快照首行={head.splitlines()[0] if head else '(空)'}"
+                      f" → 重跑 compose_policy.py {meta_type} {snap} --depth {depth}")
     type_src = os.path.join(TYPES_DIR, f"{meta_type}.md") if meta_type else None
+    depth_src = os.path.join(os.path.dirname(POLICY_SRC), "depths", f"{depth}.md")
     if type_src and os.path.exists(type_src) and os.path.exists(POLICY_SRC):
         want = f"policy={sha8(POLICY_SRC)} type={sha8(type_src)}"
+        # v2.1：derive 档多一层源文件，指纹必须一起比——否则派生规则改了不会被发现
+        if depth != "skim" and os.path.exists(depth_src):
+            want += f" depth={sha8(depth_src)}"
         got = next((l.strip().replace("> 源文件指纹：", "") for l in head.splitlines()
                     if "源文件指纹" in l), "")
         if got and got != want:

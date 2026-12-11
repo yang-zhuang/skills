@@ -293,11 +293,32 @@ def main() -> int:
         f.write(abstract)
     shutil.copyfile(src, os.path.join(inp, "source.pdf"))
 
+    # 取源信息：fetch_pdf.py 会在 PDF 旁边落 <stem>.meta.json，这里自动并进来。
+    # 手抄 arxiv_version 是"版本写错"的主要来源，能自动就别让人抄。
+    meta = {"type": "uncertain", "depth": "skim", "page_count": n,
+            "pdf_sha256": sha256_file(src)}
+    side = os.path.splitext(src)[0] + ".meta.json"
+    if os.path.isfile(side):
+        try:
+            with open(side, encoding="utf-8") as f:
+                got = json.load(f)
+            src_sha = got.get("pdf_sha256")
+            if src_sha and src_sha != meta["pdf_sha256"]:
+                # 侧车与本次要拆的文件不是同一份字节——来源字段一律不信。
+                # （sha256 不能标识版本，但能标识"是不是同一份文件"，正好用在这里）
+                print(f"  [warn] 侧车 sha256 与实际文件不符（{src_sha[:16]} vs "
+                      f"{meta['pdf_sha256'][:16]}），忽略其来源字段")
+            else:
+                for k in ("arxiv_id", "arxiv_version", "source_url"):
+                    if got.get(k):
+                        meta[k] = got[k]
+                if meta.get("arxiv_version"):
+                    print(f"  取源: {meta.get('arxiv_id','?')} {meta['arxiv_version']}"
+                          f"（来自 {os.path.basename(side)}）")
+        except Exception as e:
+            print(f"  [warn] 侧车 {os.path.basename(side)} 读不了（{e}），跳过取源信息")
     with open(os.path.join(task_dir, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump(
-            {"type": "uncertain", "page_count": n, "pdf_sha256": sha256_file(src)},
-            f, ensure_ascii=False, indent=2,
-        )
+        json.dump(meta, f, ensure_ascii=False, indent=2)
     with open(os.path.join(task_dir, "state.json"), "w", encoding="utf-8") as f:
         json.dump({"stage": "classify-pending"}, f, ensure_ascii=False, indent=2)
 

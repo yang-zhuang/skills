@@ -68,6 +68,18 @@ def check_skeleton(errors: list, warns: list, policy: str) -> None:
     for f in ROLE_FILES:
         if not os.path.isfile(os.path.join(REFS, f)):
             errors.append(f"缺角色文件 references/{f}")
+
+    # 取源说明书（第 0 步）：流水线从 unpack_pdf <source.pdf> 起，但"PDF 从哪来"必须
+    # 有据可查，否则下一个 agent 只能重新试一遍下载通道。四节缺一不可：
+    # 来源判定 / 版本 / 通道 / 失败对照。
+    src = os.path.join(REFS, "source.md")
+    if not os.path.isfile(src):
+        errors.append("缺取源说明书 references/source.md（第 0 步没依据，agent 会重新试下载）")
+    else:
+        stxt = read(src)
+        for h in ("## 1. 先判属于哪种输入", "## 3. 版本", "## 4. 通道", "## 6. 失败对照表"):
+            if h not in stxt:
+                errors.append(f"references/source.md 缺小节 `{h}`")
     # 未登记的新类型：目录里有、路由表里没有 → WARN（提示补登记与判定信号）
     for name in sorted(os.listdir(os.path.join(REFS, "types"))):
         if name.endswith(".md") and name[:-3] not in TYPES:
