@@ -100,5 +100,19 @@
 - `req-0100.json` at 2026-12-11 16:01:09+0800  model=qwen3.8-flash-next-iq3_s  messages=94  tools=25  channel=conversation  client=5.12.3
 - `req-0101.json` at 2026-12-11 16:01:12+0800  model=qwen3.8-flash-next-iq3_s  messages=96  tools=25  channel=conversation  client=5.12.3
 - `req-0102.json` at 2026-12-11 16:01:17+0800  model=qwen3.8-flash-next-iq3_s  messages=98  tools=25  channel=conversation  client=5.12.3
+- `req-0103.json` at 2026-12-11 16:01:26+0800  model=qwen3.8-flash-next-iq3_s  messages=100  tools=25  channel=conversation  client=5.12.3
+- `req-0104.json` at 2026-12-11 16:01:31+0800  model=qwen3.8-flash-next-iq3_s  messages=102  tools=25  channel=conversation  client=5.12.3
+- `req-0105.json` at 2026-12-11 16:01:33+0800  model=qwen3.8-flash-next-iq3_s  messages=104  tools=25  channel=conversation  client=5.12.3
+- `req-0106.json` at 2026-12-11 16:01:37+0800  model=qwen3.8-flash-next-iq3_s  messages=106  tools=25  channel=conversation  client=5.12.3
+- `req-0107.json` at 2026-12-11 16:01:40+0800  model=qwen3.8-flash-next-iq3_s  messages=108  tools=25  channel=conversation  client=5.12.3
+- `req-0108.json` at 2026-12-11 16:01:43+0800  model=qwen3.8-flash-next-iq3_s  messages=110  tools=25  channel=conversation  client=5.12.3
+- `req-0109.json` at 2026-12-11 16:01:46+0800  model=qwen3.8-flash-next-iq3_s  messages=112  tools=25  channel=conversation  client=5.12.3
+- `req-0110.json` at 2026-12-11 16:01:56+0800  model=qwen3.8-flash-next-iq3_s  messages=114  tools=25  channel=conversation  client=5.12.3
+- `req-0111.json` at 2026-12-11 16:02:02+0800  model=qwen3.8-flash-next-iq3_s  messages=116  tools=25  channel=conversation  client=5.12.3
+- `req-0112.json` at 2026-12-11 16:02:09+0800  model=qwen3.8-flash-next-iq3_s  messages=118  tools=25  channel=conversation  client=5.12.3
+- `req-0113.json` at 2026-12-11 16:03:17+0800  model=qwen3.8-flash-next-iq3_s  messages=120  tools=25  channel=conversation  client=5.12.3
+- `req-0114.json` at 2026-12-11 16:04:04+0800  model=qwen3.8-flash-next-iq3_s  messages=122  tools=25  channel=conversation  client=5.12.3
+- `req-0115.json` at 2026-12-11 16:04:21+0800  model=qwen3.8-flash-next-iq3_s  messages=124  tools=25  channel=conversation  client=5.12.3
+- `req-0116.json` at 2026-12-11 16:04:34+0800  model=qwen3.8-flash-next-iq3_s  messages=126  tools=25  channel=conversation  client=5.12.3
 
 unique system prompts: 3   tools: 25

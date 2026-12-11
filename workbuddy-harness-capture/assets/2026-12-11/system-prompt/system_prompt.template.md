@@ -494,3 +494,7 @@ Note: single-prompt snapshots cannot reconstruct a template — capture more sce
 These are not the main harness (different purpose, much shorter); full text is in `system_prompt.filled.md`:
 
 - 2081 chars, seen in: req-0045.json
+
+## dynamic slots OUTSIDE the system prompt
+
+- skill list (33 skills): injected in tools descriptions (not the system prompt); harvested under [../skills/](../skills/) — index.json, raw block, one file per skill.

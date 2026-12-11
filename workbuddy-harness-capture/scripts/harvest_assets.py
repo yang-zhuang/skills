@@ -413,6 +413,21 @@ def harvest(recs, out_root, date):
                  desc))
         w(os.path.join(snap, "skills", "index.json"),
           json.dumps(sindex, ensure_ascii=False, indent=2, sort_keys=True))
+        # cross-reference: the skill list is a dynamic slot too — but it
+        # lives in the Skill tool's description, not the system prompt,
+        # so the prompt template alone would miss it. Note it in template.
+        tpl_path = os.path.join(snap, "system-prompt",
+                                "system_prompt.template.md")
+        if os.path.isfile(tpl_path):
+            src_note = ("system prompt" if all("from tools" not in b
+                                               for b in raw_blocks)
+                        else "tools descriptions (not the system prompt)")
+            with open(tpl_path, "a", encoding="utf-8") as f:
+                f.write("\n## dynamic slots OUTSIDE the system prompt\n\n"
+                        "- skill list (%d skills): injected in %s; harvested "
+                        "under [../skills/](../skills/) — index.json, raw "
+                        "block, one file per skill.\n"
+                        % (len(sindex), src_note))
 
     # -- diff vs newest older snapshot
     prev = find_prev(out_root, date)
