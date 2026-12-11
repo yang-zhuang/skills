@@ -51,6 +51,10 @@ python scripts/proxy_capture.py --no-forward --out captures/
 回到 自定义模型 → 编辑：接口地址改成 `http://127.0.0.1:8787/v1`，API Key 填
 `empty`（随意），模型名称保持不变。点「测试连接」应通过（代理实现了 `/v1/models`）。
 
+也可以直接改配置文件（免开 UI）：`~/.workbuddy/models.json` 是自定义模型列表，
+把对应条目的 `url` 改成代理地址。**先备份**（`cp models.json models.json.bak-日期`），
+分析完从备份还原。改完注意：正在进行的对话不会立刻生效，见「排错」。
+
 ### 5. 发一条消息，收割请求
 
 在 WorkBuddy 发一句"你好"。代理控制台会打印
@@ -112,4 +116,15 @@ assets/               版本快照库（README.md 说明结构，日期目录由
 - 对话报错但代理有日志：看代理控制台 `upstream HTTP xxx`，多半是 `--upstream`/
   `--model`/`--api-key` 与真实端点没对齐。
 - 换了真实模型端点离线：用 `--no-forward`，捕获不受影响。
-- 改 WorkBuddy 模型设置后不生效：新开一轮对话再试，旧对话可能缓存旧端点。
+- **改端点后进行中的对话不走代理（2026-12-11 实测）**：每个对话由独立 agent
+  进程驱动，进程启动那一刻就把端点读进内存，之后改 `models.json`/UI 对它
+  无效——**必须新开对话**才读新配置。判据：代理日志纹丝不动但对话正常回复
+  = 它没走代理，别怀疑代理。
+- **但 compact 通道例外（意外收获）**：上下文压缩的摘要请求由主程序按
+  **当前** `models.json` 发起——即使老对话的常规请求不走代理，compact 也会
+  撞进代理。请求头 `X-Agent-Purpose: conversation:compact` 可识别这种捕获。
+- 代理被回收：用 `&` 起的后台进程会随 shell 会话结束而死。长跑捕获用
+  托管后台任务或独立终端；每轮开工先 `netstat -ano | grep :8787` 确认活着。
+- 请求头是 metadata 金矿：`X-Agent-Purpose`（通道）、`X-Client-Version`
+  （产品版本，记进 capture-summary）、`X-Conversation-ID`（同一对话的多条
+  请求可归组）。

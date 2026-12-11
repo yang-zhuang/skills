@@ -46,6 +46,18 @@ WorkBuddy（以及几乎所有 Agent 产品）调用模型的方式就是发一�
   `# usage: {"total_tokens": 7}`，全部通过。
 - WorkBuddy 真实 UI 路径（添加模型 → 选中 → 问模型名 → 切端点）与截图一致：
   回答气泡右下角会显示驱动模型名，可用于确认自定义模型确实在驱动对话。
+- **端点缓存的进程模型（2026-12-11 查实）**：每个对话 = 一个独立 agent 子进程
+  （`codebuddy --serve --port ...`），启动时读一次模型配置，此后改
+  `~/.workbuddy/models.json` 不影响它；会话文件里存的是它自己的内部网关
+  端口（`http://127.0.0.1:<随机端口>`），不是真实模型端点。要捕获某对话，
+  必须让该对话进程在代理就位后重新启动（= 新开对话）。
+- **compact 通道真实捕获**：同一老对话，常规请求不走代理，但上下文压缩
+  摘要请求走（主程序按新配置发）。`req-0003`：system prompt 48,050 字符、
+  39 个标签块、25 个工具全 schema、请求体 254,855 字节——证明 harness 全量
+  确实逐字节过线。该请求 `<available_skills>` 清单缺席（compact 通道裁剪），
+  实证 harness 按通道动态组装。
+- 实测版本记录：`X-Client-Version: 5.12.3`、`X-Agent-Runtime: local-agent`、
+  `X-Agent-Purpose: conversation:compact`、`X-Context-Compacted: auto`。
 
 ## 局限
 

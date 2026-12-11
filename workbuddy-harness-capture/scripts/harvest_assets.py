@@ -252,10 +252,14 @@ def harvest(recs, out_root, date):
     # -- capture summary
     lines = ["# capture summary — %s" % date, ""]
     for path, rec, req in recs:
-        lines.append("- `%s` at %s  model=%s  messages=%d  tools=%d" % (
+        hdr = rec.get("headers", {})
+        purpose = hdr.get("X-Agent-Purpose") or hdr.get("x-agent-purpose") or "?"
+        ver = hdr.get("X-Client-Version") or hdr.get("x-client-version") or "?"
+        lines.append("- `%s` at %s  model=%s  messages=%d  tools=%d  "
+                     "channel=%s  client=%s" % (
             os.path.basename(path), rec.get("captured_at", "?"),
             req.get("model"), len(req.get("messages", [])),
-            len(req.get("tools", []))))
+            len(req.get("tools", [])), purpose, ver))
     lines += ["", "unique system prompts: %d   tools: %d" % (len(sysps), len(tools))]
     w(os.path.join(snap, "capture-summary.md"), "\n".join(lines) + "\n")
 
