@@ -28,3 +28,6 @@ python scripts/harvest_assets.py captures/ --out assets
 
 # 6) 改完代理代码先自测
 python scripts/_selftest.py http://127.0.0.1:8787
+
+# 7) 真实操作前全流程彩排（合成数据，起真代理+两天快照+自动diff，看 demo_assets/）
+python scripts/demo_round.py

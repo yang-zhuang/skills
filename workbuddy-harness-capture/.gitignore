@@ -1,5 +1,8 @@
 # 捕获产物与报告不入库（含 WorkBuddy 内部 prompt，按需本地留存）
 captures/
 harness_report/
+# 演示产物（demo_round.py 生成，全部为合成数据，看一次就够）
+demo_captures/
+demo_assets/
 __pycache__/
 *.pyc

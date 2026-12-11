@@ -56,10 +56,17 @@ def brief(s, n=100):
 def load_captures(paths):
     recs = []
     for p in paths:
-        with open(p, "r", encoding="utf-8") as f:
-            rec = json.load(f)
+        if not p.endswith(".json"):
+            print("skip non-json: %s" % p)
+            continue
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                rec = json.load(f)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            print("skip non-json file: %s" % p)
+            continue
         req = rec.get("request", rec)
-        if "messages" not in req:
+        if not isinstance(req, dict) or "messages" not in req:
             continue
         recs.append((p, rec, req))
     return recs
