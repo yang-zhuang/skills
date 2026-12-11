@@ -8,7 +8,9 @@ tracking over time (captures/ itself stays gitignored):
     assets/2026-12-11/
       capture-summary.md         which req files, when, model, counts
       system-prompt/
-        system_prompt.md         every UNIQUE system message, in capture order
+        system_prompt.filled.md    every UNIQUE system message, in capture order
+        system_prompt.template.md  (>=2 prompts) {{var}} placeholders + slots table
+        slots/<var>.md             real captured contents of each {{var}}
         analysis.md              block inventory: tags, sections, sizes
       tools/
         tools.json               full tool definitions (deduped by name)
@@ -168,10 +170,18 @@ def build_template(sysps):
     """Reconstruct the harness template from >=2 differing system prompts.
 
     Align by tag name across all prompts:
-      - same sha in every prompt        -> constant skeleton (kept verbatim)
-      - differs across prompts          -> SLOT (dynamic fill)
-      - present in only some prompts    -> OPTIONAL SLOT (conditional injection)
-    Returns markdown text.
+      - same sha in every prompt      -> constant skeleton (kept verbatim)
+      - differs across prompts        -> {{block_name}} slot
+      - present in only some prompts  -> {{block_name}} slot, kind=optional
+    Every dynamic block becomes a `{{variable}}` placeholder whose variable
+    IS the block name, so the template reads like a real prompt with holes.
+    Each slot's real captured contents are written to
+    `system-prompt/slots/<variable>.md` (one section per distinct value,
+    labelled with sha and which captures it came from).
+    Ends with a round-trip check: skeleton + capture #1 slot values must
+    rebuild capture #1's prompt byte-for-byte (proves alignment lost nothing).
+    Returns (markdown_text, slots) where slots =
+      [(variable, kind, sha, n_variants)] for the summary line.
     """
     views = []  # per prompt: {key: (sha, text)}
     for content, files in sysps:
@@ -188,44 +198,97 @@ def build_template(sysps):
 
     out = ["# harness template — reconstructed from %d unique system prompts" % n,
            "",
-           "Legend: constant blocks are kept verbatim; dynamic regions are",
-           "marked `⟦SLOT⟧`. An OPTIONAL slot appears in only some captures",
-           "(conditional injection: channel, connectors, workspace, memory...).",
+           "Constant blocks are kept verbatim. Every dynamic block is a",
+           "`{{variable}}` placeholder where the variable is that block's",
+           "name; its real captured contents live in `slots/<variable>.md`.",
+           "kind=optional means the block appears in only some captures",
+           "(conditional injection: channel, connectors, workspace, memory).",
            ""]
+    slots = []      # rows for the table / caller writes slot files
     stats = {"constant": 0, "slot": 0, "optional": 0}
     for key in order:
         present = [i for i, v in enumerate(views) if key in v]
         shas = {views[i][key][0] for i in present}
+        lens = sorted(len(views[i][key][1]) for i in present)
+        rng = str(lens[0]) if lens[0] == lens[-1] else "%d-%d" % (lens[0], lens[-1])
         if len(present) == n and len(shas) == 1:
             stats["constant"] += 1
             out.append("<!-- CONSTANT BLOCK: %s -->" % key)
             out.append(views[0][key][1].rstrip())
             out.append("")
-        elif len(present) < n:
-            stats["optional"] += 1
-            lens = sorted(len(views[i][key][1]) for i in present)
-            out.append("⟦OPTIONAL-SLOT: %s | present in %d/%d captures, "
-                       "len %s⟧" % (key, len(present), n,
-                                    lens[0] if lens[0] == lens[-1]
-                                    else "%d-%d" % (lens[0], lens[-1])))
-            out.append("")
-        else:
-            stats["slot"] += 1
-            lens = sorted(len(views[i][key][1]) for i in present)
-            out.append("⟦SLOT: %s | differs in %d captures, "
-                       "len %s⟧" % (key, len(shas),
-                                    lens[0] if lens[0] == lens[-1]
-                                    else "%d-%d" % (lens[0], lens[-1])))
-            out.append("")
+            continue
+        kind = "optional" if len(present) < n else "slot"
+        stats[kind] += 1
+        out.append("{{%s}}" % key)
+        out.append("<!-- fill from: slots/%s.md -->" % key)
+        out.append("")
+        # one entry per distinct captured value of this slot
+        variants = []
+        for sha in dict.fromkeys(views[i][key][0] for i in present):
+            idxs = [i for i in present if views[i][key][0] == sha]
+            files = sorted({f for i in idxs for f in sysps[i][1]})
+            variants.append((sha, files, views[idxs[0]][key][1]))
+        slots.append((key, kind, len(variants),
+                      "%s, len %s" % ("differs in %d captures" % len(shas)
+                                      if kind == "slot"
+                                      else "present in %d/%d captures"
+                                      % (len(present), n), rng),
+                      variants))
     out.append("---")
+    out.append("")
+    out.append("## slots")
+    out.append("")
+    if slots:
+        out.append("| variable | kind | captured values | evidence | contents |")
+        out.append("|---|---|---|---|---|")
+        for key, kind, nv, ev, _ in slots:
+            out.append("| `{{%s}}` | %s | %d | %s | [slots/%s.md](slots/%s.md) |"
+                       % (key, kind, nv, ev, key, key))
+    else:
+        out.append("(no slots — all blocks identical across captures)")
     out.append("")
     out.append("stats: %d constant | %d slot | %d optional"
                % (stats["constant"], stats["slot"], stats["optional"]))
     out.append("")
+
+    # round-trip: skeleton order + capture #1 slot values must rebuild prompt #1
+    rebuilt = "".join(views[0][k][1] for k in order if k in views[0])
+    ok = rebuilt == sysps[0][0]
+    out.append("round-trip check: template + capture #1 slot values rebuilds "
+               "capture #1 (%d chars) **%s**"
+               % (len(sysps[0][0]), "byte-for-byte OK" if ok else "MISMATCH — bug"))
+    out.append("")
     out.append("Note: single-prompt snapshots cannot reconstruct a template — "
                "capture more scenarios (new chat, compact, other workspace, "
                "connectors on/off) and re-harvest.")
-    return "\n".join(out) + "\n"
+    return "\n".join(out) + "\n", slots
+
+
+def write_slot_files(snap, slots):
+    """One markdown file per slot variable, holding its real captured values."""
+    if not slots:
+        return []
+    written = []
+    for key, kind, nv, ev, variants in slots:
+        parts = ["# slot `%s` — kind: %s, %d captured value(s)" % (key, kind, nv),
+                 "",
+                 "These are the real block contents WorkBuddy injected in "
+                 "place of `{{%s}}`, one section per distinct value." % key,
+                 ""]
+        for j, (sha, files, text) in enumerate(variants, 1):
+            parts.append("## value %d/%d — sha `%s`, %d chars"
+                         % (j, len(variants), sha, len(text)))
+            parts.append("")
+            parts.append("seen in: %s" % ", ".join("`%s`" % f for f in files))
+            parts.append("")
+            parts.append("```")
+            parts.append(text.rstrip("\n"))
+            parts.append("```")
+            parts.append("")
+        p = os.path.join(snap, "system-prompt", "slots", key + ".md")
+        w(p, "\n".join(parts) + "\n")
+        written.append(p)
+    return written
 
 
 # ---------------------------------------------------------------- write
@@ -268,7 +331,7 @@ def harvest(recs, out_root, date):
     for i, (content, files) in enumerate(sysps, 1):
         parts.append("<!-- unique system prompt #%d, seen in: %s -->\n\n%s"
                      % (i, ", ".join(files), content))
-    w(os.path.join(snap, "system-prompt", "system_prompt.md"),
+    w(os.path.join(snap, "system-prompt", "system_prompt.filled.md"),
       "\n\n---\n\n".join(parts) + "\n")
 
     ana = ["# system prompt analysis — %s" % date, "",
@@ -289,20 +352,21 @@ def harvest(recs, out_root, date):
     # Only align harness-scale prompts: tiny light-channel prompts (e.g.
     # purpose=conversation_topic: 2KB, 0 tools — just titles the chat)
     # would make every real block look "optional". They stay in
-    # system_prompt.md and are listed in the template as separate channels.
+    # system_prompt.filled.md and are listed in the template as separate channels.
     if len(sysps) >= 2:
         maxlen = max(len(c) for c, _ in sysps)
         main = [(c, f) for c, f in sysps if len(c) >= maxlen * 0.25]
         light = [(c, f) for c, f in sysps if len(c) < maxlen * 0.25]
-        tpl = build_template(main)
+        tpl, slots = build_template(main)
         if light:
             extra = ["", "## excluded light-channel prompts", "",
                      "These are not the main harness (different purpose, "
-                     "much shorter); full text is in `system_prompt.md`:", ""]
+                     "much shorter); full text is in `system_prompt.filled.md`:", ""]
             for c, f in light:
                 extra.append("- %d chars, seen in: %s" % (len(c), ", ".join(f)))
             tpl += "\n".join(extra) + "\n"
-        w(os.path.join(snap, "system-prompt", "template.md"), tpl)
+        w(os.path.join(snap, "system-prompt", "system_prompt.template.md"), tpl)
+        write_slot_files(snap, slots)
 
     # -- tools
     w(os.path.join(snap, "tools", "tools.json"),
@@ -401,11 +465,11 @@ def diff_vs_prev(out_root, prev, cur, snap):
     diff_set("skills", sk_old, sk_new)
 
     def sys_lines(p):
-        f = os.path.join(p, "system-prompt", "system_prompt.md")
+        f = os.path.join(p, "system-prompt", "system_prompt.filled.md")
         return open(f, encoding="utf-8").read().splitlines() if os.path.isfile(f) else []
     d = list(difflib.unified_diff(sys_lines(pdir), sys_lines(cdir),
-                                  fromfile=prev + "/system_prompt.md",
-                                  tofile=cur + "/system_prompt.md", lineterm=""))
+                                  fromfile=prev + "/system_prompt.filled.md",
+                                  tofile=cur + "/system_prompt.filled.md", lineterm=""))
     out.append("## system prompt diff (unified, first 300 lines)")
     out.append("")
     if not d:

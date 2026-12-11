@@ -1,8 +1,10 @@
 # harness template — reconstructed from 2 unique system prompts
 
-Legend: constant blocks are kept verbatim; dynamic regions are
-marked `⟦SLOT⟧`. An OPTIONAL slot appears in only some captures
-(conditional injection: channel, connectors, workspace, memory...).
+Constant blocks are kept verbatim. Every dynamic block is a
+`{{variable}}` placeholder where the variable is that block's
+name; its real captured contents live in `slots/<variable>.md`.
+kind=optional means the block appears in only some captures
+(conditional injection: channel, connectors, workspace, memory).
 
 <!-- CONSTANT BLOCK: preamble -->
 This conversation is powered by qwen3.8-flash-next-iq3_s
@@ -361,7 +363,8 @@ When creating or modifying HTML, perform moderate validation as needed, but avoi
 
 IMPORTANT: You have access to three independent memory layers, each with a different scope and write policy.
 
-⟦SLOT: memory_system | differs in 2 captures, len 3688-3884⟧
+{{memory_system}}
+<!-- fill from: slots/memory_system.md -->
 
 <!-- CONSTANT BLOCK: user_memory -->
 <user_memory>
@@ -474,12 +477,20 @@ douta-ai 的 5 条产品线流程推进与双目录版本同步；reliability-re
 
 ---
 
+## slots
+
+| variable | kind | captured values | evidence | contents |
+|---|---|---|---|---|
+| `{{memory_system}}` | slot | 2 | differs in 2 captures, len 3688-3884 | [slots/memory_system.md](slots/memory_system.md) |
+
 stats: 30 constant | 1 slot | 0 optional
+
+round-trip check: template + capture #1 slot values rebuilds capture #1 (48050 chars) **byte-for-byte OK**
 
 Note: single-prompt snapshots cannot reconstruct a template — capture more scenarios (new chat, compact, other workspace, connectors on/off) and re-harvest.
 
 ## excluded light-channel prompts
 
-These are not the main harness (different purpose, much shorter); full text is in `system_prompt.md`:
+These are not the main harness (different purpose, much shorter); full text is in `system_prompt.filled.md`:
 
 - 2081 chars, seen in: req-0045.json

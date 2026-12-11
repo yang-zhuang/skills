@@ -87,13 +87,19 @@ assets/ 里上一个日期 diff。产品升级后再跑一轮，新增一个日�
 块，清单藏在 **`Skill` 工具的 description** 里（harvest 会同时扫 system prompt
 和全部工具 description，按 sha 去重）。
 
-**模板反推**：同一轮 harvest 里有 ≥2 份不同的 system prompt 时，额外产出
-`system-prompt/template.md`——按标签块对齐，sha 恒定的块=模板骨架（原样保留），
-各份不同的块=`⟦SLOT⟧`（动态填充槽），只在部分场景出现的块=`⟦OPTIONAL-SLOT⟧`
-（条件注入）。轻通道请求（如 `conversation_topic`：给对话起标题用的 2KB 小
-prompt、不带 tools）会被自动排除出对齐、单独列出，避免污染骨架判定。每发一条
-不同场景的消息就是一个探针：换工作区、开关 connector、新会话/compact 各来一条，
-抓的场景越多，骨架与槽分得越准。
+**模板反推**：同一轮 harvest 里有 ≥2 份不同的 system prompt 时，产出
+`system-prompt/system_prompt.filled.md`（填充后的原文）与
+`system-prompt/system_prompt.template.md`（骨架）——按标签块对齐，sha 恒定的
+块=模板骨架（原样保留），会变的块一律写成 **`{{块名}}` 占位符**（变量名就是
+块名），每个占位符的真实捕获内容单独存放在
+**`system-prompt/slots/<块名>.md`**（一个值一节，标 sha 与出处 req 文件）。
+模板末尾自动做**回环校验**：骨架+某次捕获的槽值必须逐字节重建该次捕获的
+prompt（实测 byte-for-byte OK），证明反推没丢内容；slots 表带链接指向槽文件。
+kind=optional 表示该块只在部分场景出现（条件注入）。轻通道请求（如
+`conversation_topic`：给对话起标题用的 2KB 小 prompt、不带 tools）会被自动
+排除出对齐、单独列出，避免污染骨架判定。每发一条不同场景的消息就是一个探针：
+换工作区、开关 connector、新会话/compact 各来一条，抓的场景越多，
+骨架与槽分得越准。
 
 ### 7. 用完改回
 
@@ -106,7 +112,7 @@ scripts/
   proxy_capture.py    捕获代理：OpenAI 兼容，落盘+转发，纯标准库，零依赖
   inspect_harness.py  分析单条捕获：拆出 system prompt / tools / messages
   harvest_assets.py   多条捕获 -> assets/YYYY-MM-DD/ 快照：sha 指纹、
-                      自动跨日期 diff、≥2 份 prompt 时反推 template.md
+                      自动跨日期 diff、≥2 份 prompt 时反推 template（{{占位符}}）
   _selftest.py        假客户端自测：改完代理先跑它
   run.sh              CLI 用法备忘
 references/

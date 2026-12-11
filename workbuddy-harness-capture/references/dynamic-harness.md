@@ -109,11 +109,16 @@ assets/
 原理：每条"场景消息"就是一个探针，注入一个变量；harvest 时 ≥2 份不同的
 system prompt 会按**标签名对齐**，逐块比 sha1：
 
-| 判定 | 条件 | 含义 |
+| 判定 | 条件 | 模板里的写法 |
 |---|---|---|
-| CONSTANT | 所有份 sha 相同 | 模板骨架（原样写进 template.md） |
-| `⟦SLOT⟧` | 所有份都有但 sha 不同 | 动态填充槽（记忆、connector 列表…） |
-| `⟦OPTIONAL-SLOT⟧` | 只在部分份出现 | 条件注入（compact 通道砍 skills 清单等） |
+| CONSTANT | 所有份 sha 相同 | 原样保留（`<!-- CONSTANT BLOCK: 名称 -->`） |
+| 动态槽 | 所有份都有但 sha 不同 | `{{块名}}` 占位符 |
+| 条件注入 | 只在部分份出现 | `{{块名}}` 占位符，slots 表标 kind=optional |
+
+`{{xxx}}` 里的 xxx 就是该块的变量名（如 `{{memory_system}}`）；每个变量的
+**真实捕获内容单独存放**在 `system-prompt/slots/<变量名>.md`——一个捕获值
+一节，带 sha、长度、出处 req 文件，直接可读。模板末尾的 round-trip check
+自动验证：骨架+槽值能逐字节重建原 prompt（不 OK = 反推有 bug）。
 
 最小探针集（各发一条消息即可）：
 
@@ -123,7 +128,8 @@ system prompt 会按**标签名对齐**，逐块比 sha1：
 # 3) 换个空目录开新会话      → workspace/目录相关槽
 # 4) 开关某插件后再发一条    → connector/插件相关槽
 python scripts/harvest_assets.py captures/ --out assets
-# → assets/<date>/system-prompt/template.md（≥2 份不同 prompt 时自动生成）
+# → assets/<date>/system-prompt/system_prompt.template.md
+#   + system-prompt/slots/<变量名>.md（≥2 份不同 prompt 时自动生成）
 ```
 
 探针越多分得越准，但 2 份就能出第一版。analysis.md 现在每块带 sha 列：
