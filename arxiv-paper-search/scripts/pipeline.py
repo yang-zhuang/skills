@@ -59,6 +59,10 @@ def build_commands(args, steps: list[str]) -> dict[str, list[str]]:
             cmd += ["--days", str(args.days)]
         if args.date:
             cmd += ["--date", args.date]
+        if args.max_age_months is not None:
+            cmd += ["--max-age-months", str(args.max_age_months)]
+        if args.pages is not None:
+            cmd += ["--pages", str(args.pages)]
         commands["search"] = cmd
 
     if "metadata" in steps:
@@ -134,6 +138,10 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=None,
                         help="search papers submitted in the last N days (e.g. 30 for a month; default: search_arxiv's own default)")
     parser.add_argument("--date", help="search a fixed date range, e.g. 2025-10-2025-11")
+    parser.add_argument("--max-age-months", type=int, default=None,
+                        help="recency cap for keyword searches (default 3 in search_arxiv.py; 0 disables)")
+    parser.add_argument("--pages", type=int, default=None,
+                        help="how many 100-paper batches the search step fetches (0 = until exhausted)")
     parser.add_argument("--ledger", default=str(DEFAULT_OUTPUT_DIR / DEFAULT_LEDGER_NAME))
     parser.add_argument("--bundle", default=str(DEFAULT_OUTPUT_DIR / "metadata_bundle.jsonl"))
     parser.add_argument("--preview-dir", default=str(DEFAULT_OUTPUT_DIR / "preview_pdfs"))
