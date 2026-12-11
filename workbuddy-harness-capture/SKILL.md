@@ -91,6 +91,7 @@ scripts/
   inspect_harness.py  分析单条捕获：拆出 system prompt / tools / messages
   harvest_assets.py   多条捕获 -> assets/YYYY-MM-DD/ 版本快照 + 自动跨日期 diff
   demo_round.py       全流程彩排：合成 harness 跑两天场景菜单，产出 demo_assets/
+                      （demo_assets/ 里是合成假 prompt，远短于真实，只看管线）
   _selftest.py        假客户端自测：改完代理先跑它
   run.sh              CLI 用法备忘
 references/

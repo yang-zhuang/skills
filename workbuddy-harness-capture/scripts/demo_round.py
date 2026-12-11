@@ -211,6 +211,12 @@ def main():
     shutil.rmtree(CAP, ignore_errors=True)
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(CAP)
+    with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8") as f:
+        f.write("# ⚠ SYNTHETIC DEMO DATA — 非真实捕获\n\n"
+                "本目录由 scripts/demo_round.py 生成：模型名 demo-model-v1，"
+                "system prompt 为合成骨架（远短于真实 WorkBuddy 的几万字符），"
+                "仅用于验证 捕获→快照→diff 管线。\n"
+                "真实数据请用 proxy_capture.py + harvest_assets.py，产出在 ../assets/。\n")
 
     # one proxy for the whole demo; day batches are separated by file sets
     proxy = start_proxy(CAP)

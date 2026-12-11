@@ -53,6 +53,18 @@ skills under folder: <folder path>
 index.json 里 `truncated: true` 标记）。要完整 description 得读 skill 的
 SKILL.md 源文件，system prompt 只能给你目录级信息。
 
+### skill 正文层：怎么钓出完整 SKILL.md
+
+清单层（名称+目录+描述）在 system prompt 里；**正文层（SKILL.md 全文）是
+懒加载的，不在普通请求里**。它的必经通道：Skill 工具被调用后，SKILL.md
+全文作为 tool result 进入 messages，随下一条请求原样发给端点。
+
+钓法：在 WorkBuddy 里明确说"用 <技能名> 技能帮我做一件该技能擅长的小事"。
+下一条捕获的 `messages` 里就有该技能包全文（messages.json 里按
+role=tool 的消息可定位）。想收割整套内置技能：对清单里的每个名称各触发
+一次，一轮下来 messages 会很长，harvest 时原始 req 文件照常保留在
+captures/，正文从 messages.json 里取即可。
+
 ## 四、对比差异：三层 diff 自动做
 
 `harvest_assets.py` 每次自动与 assets/ 里**最近的上一个日期**对比，产出
