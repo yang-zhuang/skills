@@ -97,3 +97,29 @@ assets/
 - 同一天多次 harvest：第二次自动命名为 `2026-12-11-02/`，不覆盖。
 - 想追别人机器的差异（不同账号/插件集），把对方机器的 assets 日期目录
   合并进来即可——diff 只认日期先后，机器名写在 capture-summary.md 里自己备注。
+
+## 六、探测脚本：从填充后 prompt 反推模板
+
+网络上只传**填充后**的 prompt，模板从不出现在请求里——但可以反推。
+原理：每条"场景消息"就是一个探针，注入一个变量；harvest 时 ≥2 份不同的
+system prompt 会按**标签名对齐**，逐块比 sha1：
+
+| 判定 | 条件 | 含义 |
+|---|---|---|
+| CONSTANT | 所有份 sha 相同 | 模板骨架（原样写进 template.md） |
+| `⟦SLOT⟧` | 所有份都有但 sha 不同 | 动态填充槽（记忆、connector 列表…） |
+| `⟦OPTIONAL-SLOT⟧` | 只在部分份出现 | 条件注入（compact 通道砍 skills 清单等） |
+
+最小探针集（各发一条消息即可）：
+
+```bash
+# 1) 新会话、本工作区        → 常规完整 harness
+# 2) 同会话触发 compact      → 通道差异（已实测：砍 available_skills）
+# 3) 换个空目录开新会话      → workspace/目录相关槽
+# 4) 开关某插件后再发一条    → connector/插件相关槽
+python scripts/harvest_assets.py captures/ --out assets
+# → assets/<date>/system-prompt/template.md（≥2 份不同 prompt 时自动生成）
+```
+
+探针越多分得越准，但 2 份就能出第一版。analysis.md 现在每块带 sha 列：
+跨日期 diff 时 sha 相同 = 该块升级没碰过，不用看 diff 正文。

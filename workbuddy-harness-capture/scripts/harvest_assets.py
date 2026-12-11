@@ -132,17 +132,100 @@ H2_RE = re.compile(r"^#{1,3} .*$", re.M)
 
 
 def block_inventory(text):
-    """Top-level XML-ish tag blocks + markdown headings, with sizes."""
+    """Top-level XML-ish tag blocks + markdown headings, with sizes + sha."""
     rows = []
     starts = [(m.start(), m.group(1)) for m in TOP_TAG_RE.finditer(text)]
     for i, (pos, tag) in enumerate(starts):
         end = starts[i + 1][0] if i + 1 < len(starts) else len(text)
-        rows.append((tag, end - pos))
+        rows.append((tag, end - pos, sha1(text[pos:end])))
     heads = [(m.start(), m.group(0)) for m in H2_RE.finditer(text)]
     for i, (pos, head) in enumerate(heads):
         end = heads[i + 1][0] if i + 1 < len(heads) else len(text)
-        rows.append((head, end - pos))
+        rows.append((head, end - pos, sha1(text[pos:end])))
     return rows
+
+
+def split_blocks(text):
+    """Segment by top-level XML tag blocks -> [(key, text)] in order.
+
+    Text before the first tag becomes "preamble". This coarser split (vs
+    block_inventory's overlapping view) is what template alignment uses:
+    tag names are stable keys to match the same block across captures.
+    """
+    starts = [(m.start(), m.group(1)) for m in TOP_TAG_RE.finditer(text)]
+    if not starts:
+        return [("whole", text)]
+    blocks = []
+    if starts[0][0] > 0:
+        blocks.append(("preamble", text[:starts[0][0]]))
+    for i, (pos, tag) in enumerate(starts):
+        end = starts[i + 1][0] if i + 1 < len(starts) else len(text)
+        blocks.append((tag, text[pos:end]))
+    return blocks
+
+
+def build_template(sysps):
+    """Reconstruct the harness template from >=2 differing system prompts.
+
+    Align by tag name across all prompts:
+      - same sha in every prompt        -> constant skeleton (kept verbatim)
+      - differs across prompts          -> SLOT (dynamic fill)
+      - present in only some prompts    -> OPTIONAL SLOT (conditional injection)
+    Returns markdown text.
+    """
+    views = []  # per prompt: {key: (sha, text)}
+    for content, files in sysps:
+        views.append({k: (sha1(t), t) for k, t in split_blocks(content)})
+    n = len(views)
+    # key order: prompt #1 order first, then new keys in later prompts
+    order = list(views[0].keys())
+    seen = set(order)
+    for v in views[1:]:
+        for k in v:
+            if k not in seen:
+                order.append(k)
+                seen.add(k)
+
+    out = ["# harness template — reconstructed from %d unique system prompts" % n,
+           "",
+           "Legend: constant blocks are kept verbatim; dynamic regions are",
+           "marked `⟦SLOT⟧`. An OPTIONAL slot appears in only some captures",
+           "(conditional injection: channel, connectors, workspace, memory...).",
+           ""]
+    stats = {"constant": 0, "slot": 0, "optional": 0}
+    for key in order:
+        present = [i for i, v in enumerate(views) if key in v]
+        shas = {views[i][key][0] for i in present}
+        if len(present) == n and len(shas) == 1:
+            stats["constant"] += 1
+            out.append("<!-- CONSTANT BLOCK: %s -->" % key)
+            out.append(views[0][key][1].rstrip())
+            out.append("")
+        elif len(present) < n:
+            stats["optional"] += 1
+            lens = sorted(len(views[i][key][1]) for i in present)
+            out.append("⟦OPTIONAL-SLOT: %s | present in %d/%d captures, "
+                       "len %s⟧" % (key, len(present), n,
+                                    lens[0] if lens[0] == lens[-1]
+                                    else "%d-%d" % (lens[0], lens[-1])))
+            out.append("")
+        else:
+            stats["slot"] += 1
+            lens = sorted(len(views[i][key][1]) for i in present)
+            out.append("⟦SLOT: %s | differs in %d captures, "
+                       "len %s⟧" % (key, len(shas),
+                                    lens[0] if lens[0] == lens[-1]
+                                    else "%d-%d" % (lens[0], lens[-1])))
+            out.append("")
+    out.append("---")
+    out.append("")
+    out.append("stats: %d constant | %d slot | %d optional"
+               % (stats["constant"], stats["slot"], stats["optional"]))
+    out.append("")
+    out.append("Note: single-prompt snapshots cannot reconstruct a template — "
+               "capture more scenarios (new chat, compact, other workspace, "
+               "connectors on/off) and re-harvest.")
+    return "\n".join(out) + "\n"
 
 
 # ---------------------------------------------------------------- write
@@ -184,17 +267,23 @@ def harvest(recs, out_root, date):
     w(os.path.join(snap, "system-prompt", "system_prompt.md"),
       "\n\n---\n\n".join(parts) + "\n")
 
-    ana = ["# system prompt analysis — %s" % date, ""]
+    ana = ["# system prompt analysis — %s" % date, "",
+           "sha = first 16 hex of sha1(block text) — identical sha across "
+           "snapshots means the block is untouched.", ""]
     for i, (content, files) in enumerate(sysps, 1):
         ana.append("## system prompt #%d  (%d chars, %d occurrence(s))"
                    % (i, len(content), len(files)))
         ana.append("")
-        ana.append("| block | chars |")
-        ana.append("|---|---|")
-        for tag, size in block_inventory(content):
-            ana.append("| %s | %d |" % (tag.replace("|", "\\|"), size))
+        ana.append("| block | chars | sha |")
+        ana.append("|---|---|---|")
+        for tag, size, h in block_inventory(content):
+            ana.append("| %s | %d | `%s` |" % (tag.replace("|", "\\|"), size, h))
         ana.append("")
     w(os.path.join(snap, "system-prompt", "analysis.md"), "\n".join(ana) + "\n")
+
+    # -- reconstructed template (needs >=2 distinct prompts to align)
+    if len(sysps) >= 2:
+        w(os.path.join(snap, "system-prompt", "template.md"), build_template(sysps))
 
     # -- tools
     w(os.path.join(snap, "tools", "tools.json"),

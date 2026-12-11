@@ -75,9 +75,16 @@ python scripts/harvest_assets.py captures/ --out assets   # 默认今天日期
 ```
 
 产出 `assets/2026-12-11/{system-prompt, tools, skills, diff-vs-上一日期.md}`：
-system prompt 按 sha1 去重、skill 块正则切成每技能一个文件、工具 schema
-存 manifest 指纹，并自动与 assets/ 里上一个日期 diff。产品升级后再跑一轮，
-新增一个日期目录，漂移一目了然。
+system prompt 按 sha1 去重、每个块记 sha 指纹（升级后 sha 未变=没动过）、
+skill 块正则切成每技能一个文件、工具 schema 存 manifest 指纹，并自动与
+assets/ 里上一个日期 diff。产品升级后再跑一轮，新增一个日期目录，漂移一目了然。
+
+**模板反推**：同一轮 harvest 里有 ≥2 份不同的 system prompt 时，额外产出
+`system-prompt/template.md`——按标签块对齐，sha 恒定的块=模板骨架（原样保留），
+各份不同的块=`⟦SLOT⟧`（动态填充槽），只在部分场景出现的块=`⟦OPTIONAL-SLOT⟧`
+（条件注入，如 compact 通道会砍掉 skills 清单）。每发一条不同场景的消息就是
+一个探针：换工作区、开关 connector、新会话/compact 各来一条，抓的场景越多，
+骨架与槽分得越准。
 
 ### 7. 用完改回
 
@@ -89,9 +96,8 @@ system prompt 按 sha1 去重、skill 块正则切成每技能一个文件、工
 scripts/
   proxy_capture.py    捕获代理：OpenAI 兼容，落盘+转发，纯标准库，零依赖
   inspect_harness.py  分析单条捕获：拆出 system prompt / tools / messages
-  harvest_assets.py   多条捕获 -> assets/YYYY-MM-DD/ 版本快照 + 自动跨日期 diff
-  demo_round.py       全流程彩排：合成 harness 跑两天场景菜单，产出 demo_assets/
-                      （demo_assets/ 里是合成假 prompt，远短于真实，只看管线）
+  harvest_assets.py   多条捕获 -> assets/YYYY-MM-DD/ 快照：sha 指纹、
+                      自动跨日期 diff、≥2 份 prompt 时反推 template.md
   _selftest.py        假客户端自测：改完代理先跑它
   run.sh              CLI 用法备忘
 references/
