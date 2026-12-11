@@ -49,9 +49,14 @@ skills under folder: <folder path>
 - `index.json` —— `{skill: {folder, sha(description)}}`，diff 的根据
 - `<folder-slug>/<skill>.md` —— 每个技能包一个文件，含截断标记
 
-⚠️ 已知限制：description 在 system prompt 里**可能被截断**（以 `…` 结尾，
-index.json 里 `truncated: true` 标记）。要完整 description 得读 skill 的
-SKILL.md 源文件，system prompt 只能给你目录级信息。
+⚠️ 已知限制：description 可能被截断（以 `…` 结尾，index.json 里
+`truncated: true` 标记）。要完整 description 得读 skill 的 SKILL.md 源文件。
+
+⚠️ 清单的位置随版本变（2026-12-11 实测）：WorkBuddy 5.12.3 的 system prompt
+里**没有** `<available_skills>` 块——技能清单藏在 **`Skill` 工具的
+description 里**（8,914 字符，含完整块）。`harvest_assets.py` 因此同时扫描
+system prompt 和所有工具的 description（按 sha 去重）。找清单的正确顺序：
+先 grep tools/tools.json，再看 system-prompt/system_prompt.md。
 
 ### skill 正文层：怎么钓出完整 SKILL.md
 

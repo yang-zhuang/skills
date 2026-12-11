@@ -83,12 +83,17 @@ system prompt 按 sha1 去重、每个块记 sha 指纹（升级后 sha 未变=�
 skill 块正则切成每技能一个文件、工具 schema 存 manifest 指纹，并自动与
 assets/ 里上一个日期 diff。产品升级后再跑一轮，新增一个日期目录，漂移一目了然。
 
+技能清单的位置随版本变：5.12.3 实测 system prompt 里没有 `<available_skills>`
+块，清单藏在 **`Skill` 工具的 description** 里（harvest 会同时扫 system prompt
+和全部工具 description，按 sha 去重）。
+
 **模板反推**：同一轮 harvest 里有 ≥2 份不同的 system prompt 时，额外产出
 `system-prompt/template.md`——按标签块对齐，sha 恒定的块=模板骨架（原样保留），
 各份不同的块=`⟦SLOT⟧`（动态填充槽），只在部分场景出现的块=`⟦OPTIONAL-SLOT⟧`
-（条件注入，如 compact 通道会砍掉 skills 清单）。每发一条不同场景的消息就是
-一个探针：换工作区、开关 connector、新会话/compact 各来一条，抓的场景越多，
-骨架与槽分得越准。
+（条件注入）。轻通道请求（如 `conversation_topic`：给对话起标题用的 2KB 小
+prompt、不带 tools）会被自动排除出对齐、单独列出，避免污染骨架判定。每发一条
+不同场景的消息就是一个探针：换工作区、开关 connector、新会话/compact 各来一条，
+抓的场景越多，骨架与槽分得越准。
 
 ### 7. 用完改回
 

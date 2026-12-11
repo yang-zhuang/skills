@@ -285,9 +285,24 @@ def harvest(recs, out_root, date):
         ana.append("")
     w(os.path.join(snap, "system-prompt", "analysis.md"), "\n".join(ana) + "\n")
 
-    # -- reconstructed template (needs >=2 distinct prompts to align)
+    # -- reconstructed template (needs >=2 distinct prompts to align).
+    # Only align harness-scale prompts: tiny light-channel prompts (e.g.
+    # purpose=conversation_topic: 2KB, 0 tools — just titles the chat)
+    # would make every real block look "optional". They stay in
+    # system_prompt.md and are listed in the template as separate channels.
     if len(sysps) >= 2:
-        w(os.path.join(snap, "system-prompt", "template.md"), build_template(sysps))
+        maxlen = max(len(c) for c, _ in sysps)
+        main = [(c, f) for c, f in sysps if len(c) >= maxlen * 0.25]
+        light = [(c, f) for c, f in sysps if len(c) < maxlen * 0.25]
+        tpl = build_template(main)
+        if light:
+            extra = ["", "## excluded light-channel prompts", "",
+                     "These are not the main harness (different purpose, "
+                     "much shorter); full text is in `system_prompt.md`:", ""]
+            for c, f in light:
+                extra.append("- %d chars, seen in: %s" % (len(c), ", ".join(f)))
+            tpl += "\n".join(extra) + "\n"
+        w(os.path.join(snap, "system-prompt", "template.md"), tpl)
 
     # -- tools
     w(os.path.join(snap, "tools", "tools.json"),
@@ -298,11 +313,28 @@ def harvest(recs, out_root, date):
       json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True))
 
     # -- skills
-    raw_blocks, skill_rows = [], []
+    # Skill lists hide in two places: the system prompt (older builds) AND
+    # tool descriptions — e.g. the `Skill` tool's description carries a full
+    # <available_skills> block (verified 2026-12-11: 8,914 chars in desc,
+    # zero in system prompt). Scan both; dedupe blocks by sha.
+    raw_blocks, skill_rows, seen_blocks = [], [], set()
+
+    def scan(text, source):
+        for m in SKILLS_RE.finditer(text or ""):
+            h = sha1(m.group(0))
+            if h in seen_blocks:
+                continue
+            seen_blocks.add(h)
+            raw_blocks.append(m.group(0)
+                              if source == "system-prompt"
+                              else "<!-- from tools: %s -->\n\n%s"
+                              % (source, m.group(0)))
+            skill_rows.extend(parse_skills(m.group(2)))
+
     for content, files in sysps:
-        for m in SKILLS_RE.finditer(content):
-            raw_blocks.append(m.group(0))
-            skill_rows += parse_skills(m.group(2))
+        scan(content, "system-prompt")
+    for name, t in tools.items():
+        scan(t.get("function", t).get("description"), name)
     if raw_blocks:
         w(os.path.join(snap, "skills", "available_skills.raw.md"),
           "\n\n<!-- next capture -->\n\n".join(raw_blocks) + "\n")
