@@ -2,7 +2,7 @@
 
 sha = first 16 hex of sha1(block text) — identical sha across snapshots means the block is untouched.
 
-## system prompt #1  (48050 chars, 1 occurrence(s))
+## system prompt #1  (48050 chars, 40 occurrence(s))
 
 | block | chars | sha |
 |---|---|---|

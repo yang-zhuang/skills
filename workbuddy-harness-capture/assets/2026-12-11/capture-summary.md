@@ -1,5 +1,44 @@
 # capture summary — 2026-12-11
 
 - `req-0003.json` at 2026-12-11 15:37:17+0800  model=qwen3.8-flash-next-iq3_s  messages=3  tools=25  channel=conversation:compact  client=5.12.3
+- `req-0004.json` at 2026-12-11 15:37:40+0800  model=qwen3.8-flash-next-iq3_s  messages=5  tools=25  channel=conversation:compact  client=5.12.3
+- `req-0005.json` at 2026-12-11 15:37:47+0800  model=qwen3.8-flash-next-iq3_s  messages=7  tools=25  channel=conversation:compact  client=5.12.3
+- `req-0006.json` at 2026-12-11 15:37:59+0800  model=qwen3.8-flash-next-iq3_s  messages=9  tools=25  channel=conversation:compact  client=5.12.3
+- `req-0007.json` at 2026-12-11 15:38:03+0800  model=qwen3.8-flash-next-iq3_s  messages=11  tools=25  channel=conversation:compact  client=5.12.3
+- `req-0008.json` at 2026-12-11 15:38:24+0800  model=qwen3.8-flash-next-iq3_s  messages=13  tools=25  channel=conversation:compact  client=5.12.3
+- `req-0009.json` at 2026-12-11 15:38:35+0800  model=qwen3.8-flash-next-iq3_s  messages=15  tools=25  channel=conversation:compact  client=5.12.3
+- `req-0010.json` at 2026-12-11 15:38:44+0800  model=qwen3.8-flash-next-iq3_s  messages=17  tools=25  channel=conversation:compact  client=5.12.3
+- `req-0011.json` at 2026-12-11 15:41:46+0800  model=qwen3.8-flash-next-iq3_s  messages=19  tools=25  channel=conversation  client=5.12.3
+- `req-0012.json` at 2026-12-11 15:43:00+0800  model=qwen3.8-flash-next-iq3_s  messages=21  tools=25  channel=conversation  client=5.12.3
+- `req-0013.json` at 2026-12-11 15:43:03+0800  model=qwen3.8-flash-next-iq3_s  messages=21  tools=25  channel=conversation  client=5.12.3
+- `req-0014.json` at 2026-12-11 15:43:07+0800  model=qwen3.8-flash-next-iq3_s  messages=23  tools=25  channel=conversation  client=5.12.3
+- `req-0015.json` at 2026-12-11 15:43:36+0800  model=qwen3.8-flash-next-iq3_s  messages=25  tools=25  channel=conversation  client=5.12.3
+- `req-0016.json` at 2026-12-11 15:43:44+0800  model=qwen3.8-flash-next-iq3_s  messages=28  tools=25  channel=conversation  client=5.12.3
+- `req-0017.json` at 2026-12-11 15:43:55+0800  model=qwen3.8-flash-next-iq3_s  messages=30  tools=25  channel=conversation  client=5.12.3
+- `req-0018.json` at 2026-12-11 15:44:04+0800  model=qwen3.8-flash-next-iq3_s  messages=32  tools=25  channel=conversation  client=5.12.3
+- `req-0019.json` at 2026-12-11 15:44:07+0800  model=qwen3.8-flash-next-iq3_s  messages=34  tools=25  channel=conversation  client=5.12.3
+- `req-0020.json` at 2026-12-11 15:44:16+0800  model=qwen3.8-flash-next-iq3_s  messages=36  tools=25  channel=conversation  client=5.12.3
+- `req-0021.json` at 2026-12-11 15:44:22+0800  model=qwen3.8-flash-next-iq3_s  messages=38  tools=25  channel=conversation  client=5.12.3
+- `req-0022.json` at 2026-12-11 15:44:30+0800  model=qwen3.8-flash-next-iq3_s  messages=40  tools=25  channel=conversation  client=5.12.3
+- `req-0023.json` at 2026-12-11 15:44:38+0800  model=qwen3.8-flash-next-iq3_s  messages=42  tools=25  channel=conversation  client=5.12.3
+- `req-0024.json` at 2026-12-11 15:44:50+0800  model=qwen3.8-flash-next-iq3_s  messages=44  tools=25  channel=conversation  client=5.12.3
+- `req-0025.json` at 2026-12-11 15:45:25+0800  model=qwen3.8-flash-next-iq3_s  messages=46  tools=25  channel=conversation  client=5.12.3
+- `req-0026.json` at 2026-12-11 15:45:33+0800  model=qwen3.8-flash-next-iq3_s  messages=48  tools=25  channel=conversation  client=5.12.3
+- `req-0027.json` at 2026-12-11 15:45:46+0800  model=qwen3.8-flash-next-iq3_s  messages=51  tools=25  channel=conversation  client=5.12.3
+- `req-0028.json` at 2026-12-11 15:45:59+0800  model=qwen3.8-flash-next-iq3_s  messages=53  tools=25  channel=conversation  client=5.12.3
+- `req-0029.json` at 2026-12-11 15:46:08+0800  model=qwen3.8-flash-next-iq3_s  messages=55  tools=25  channel=conversation  client=5.12.3
+- `req-0030.json` at 2026-12-11 15:46:15+0800  model=qwen3.8-flash-next-iq3_s  messages=57  tools=25  channel=conversation  client=5.12.3
+- `req-0031.json` at 2026-12-11 15:46:21+0800  model=qwen3.8-flash-next-iq3_s  messages=59  tools=25  channel=conversation  client=5.12.3
+- `req-0032.json` at 2026-12-11 15:46:27+0800  model=qwen3.8-flash-next-iq3_s  messages=61  tools=25  channel=conversation  client=5.12.3
+- `req-0033.json` at 2026-12-11 15:46:34+0800  model=qwen3.8-flash-next-iq3_s  messages=63  tools=25  channel=conversation  client=5.12.3
+- `req-0034.json` at 2026-12-11 15:46:51+0800  model=qwen3.8-flash-next-iq3_s  messages=65  tools=25  channel=conversation  client=5.12.3
+- `req-0035.json` at 2026-12-11 15:47:25+0800  model=qwen3.8-flash-next-iq3_s  messages=67  tools=25  channel=conversation  client=5.12.3
+- `req-0036.json` at 2026-12-11 15:47:31+0800  model=qwen3.8-flash-next-iq3_s  messages=69  tools=25  channel=conversation  client=5.12.3
+- `req-0037.json` at 2026-12-11 15:47:38+0800  model=qwen3.8-flash-next-iq3_s  messages=71  tools=25  channel=conversation  client=5.12.3
+- `req-0038.json` at 2026-12-11 15:47:43+0800  model=qwen3.8-flash-next-iq3_s  messages=73  tools=25  channel=conversation  client=5.12.3
+- `req-0039.json` at 2026-12-11 15:48:43+0800  model=qwen3.8-flash-next-iq3_s  messages=75  tools=25  channel=conversation  client=5.12.3
+- `req-0040.json` at 2026-12-11 15:48:50+0800  model=qwen3.8-flash-next-iq3_s  messages=77  tools=25  channel=conversation  client=5.12.3
+- `req-0041.json` at 2026-12-11 15:48:54+0800  model=qwen3.8-flash-next-iq3_s  messages=79  tools=25  channel=conversation  client=5.12.3
+- `req-0042.json` at 2026-12-11 15:49:08+0800  model=qwen3.8-flash-next-iq3_s  messages=81  tools=25  channel=conversation  client=5.12.3
 
 unique system prompts: 1   tools: 25
