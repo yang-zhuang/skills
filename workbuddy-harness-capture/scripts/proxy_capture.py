@@ -91,7 +91,8 @@ class CaptureStore:
         self.outdir = outdir
         os.makedirs(outdir, exist_ok=True)
         pat = re.compile(r"^req-(\d{4})\.json$")
-        existing = [int(m.group(1)) for f in os.listdir(outdir) if pat.match(f)]
+        existing = [int(mm.group(1)) for f in os.listdir(outdir)
+                    if (mm := pat.match(f))]
         self.index = max(existing, default=0)
         self.lock = threading.Lock()
 

@@ -1,0 +1,1038 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "Agent",
+      "description": "Launch a new agent to handle a complex, multi-step task in an isolated context.\n\nAvailable agent types and their tool access:\n<avaliable_subagents>\n- general-purpose: Use for execution and production work, such as multi-step tasks and changes that span multiple modules. (Tools: *)\n- sheet-agent: 表格子代理，调用时须传入工作簿的完整绝对路径、file:// 链接或 file_id。 (workbuddy-sheetagent@workbuddy-builtin)(Tools:Read,ViewImage,AskUserQuestion,WebSearch,WebFetch,mcp__sheetagent__resolve_workbook,mcp__sheetagent__read_table,mcp__sheetagent__get_cell_ranges,mcp__sheetagent__set_cell_range,mcp__sheetagent__search_data,mcp__sheetagent__run_command,mcp__sheetagent__calculate_formula,mcp__sheetagent__fill_formula)\n- doc-converter: 格式转换子 Agent（Stage 3，本地通道）。职责单一：把 doc-formatter 产出的 HTML 高保真转换为 .docx 并**强制**打开预览。\n- 触发：Orchestrator 传入 html_output_path（.html 文件）\n- 执行：一键转换脚本 `convert_doc.py`（内部完成：预检 → create → open → insert →\n  save 直接写交付路径 → verify，全流程自包含）→ 脚本成功后\n  `present_files` 打开成品预览；脚本失败时如实报错（JSON `error` 标注失败阶段）\n- 产出：由 Orchestrator 显式传入的 `output_docx_path` 决定（用户指定路径或 `output/<request_id>/stage3/<文件名>.docx`）\n职责边界：只做「HTML→DOCX 格式转换 + 强制打开预览」，不做编辑、不做注入、不做创作。\n转换失败时给出降级信息（源 HTML 或 markdown_fallback），不用本地代码兜底生成 .docx。\n转换完成后本 Agent 即结束（本 skill 调用随之结束）；本 Agent 与本 skill 均不承担任何后续编辑（S3 即链路终点，编辑属独立 skill `workbuddy-office-routing` 的职责，由编排层在识别到 edit_only 时直接转交）。\n (workbuddy-docx@workbuddy-builtin:agents)(Tools:)\n- doc-formatter: 文档美化子 Agent（Stage 2）。职责单一：把「具体内容」生成/美化为一份新的 HTML 版式，**恒产 html**。`templates/` 下模板分两类：**固定模板**（legal-contract / academic-paper——法定布局惯例硬，作骨架加载，结构以模板为准）与**参考样例**（其余 genre——仅作风格参考，版式按内容特征自由设计，不套固定模板）。按「有无参考版式文档」两路路由：有可读 ref_doc（作**风格来源**）→ html-imitate 提风格仿写；无 ref_doc → html-template（自由版式排版）。内容来源可为 Stage1 的 md、用户直接输入、或用户上传文档解析出的内容。**不做任何注入/编辑**——把材料填进模板骨架、保留模板原格式产 docx 的「对齐注入」属于编辑性质，**由编排层识别后直接转给独立 skill `workbuddy-office-routing` 处理，不进本 skill、不进本 Agent**。\n (workbuddy-docx@workbuddy-builtin:agents)(Tools:)\n- doc-writer: 创作子 Agent（Stage 1）。接收 Orchestrator 派发的创作意图，加载匹配的 L2 领域 Expert Skill 或 L1 通用写作兜底。\n输出的 Markdown 是流水线中间产物（供 Stage 2 排版消费），不是最终交付物——禁止直接输出给用户。\n职责边界：只做 Expert Skill 匹配 + 加载驱动，不碰排版/输出/导出。\n (workbuddy-docx@workbuddy-builtin:agents)(Tools:)\n- engine-capabilities: engine-capabilities (workbuddy-docx@workbuddy-builtin:references)(Tools:)\n- html_rules: html_rules (workbuddy-docx@workbuddy-builtin:references)(Tools:)\n- markdown_rules: markdown_rules (workbuddy-docx@workbuddy-builtin:references)(Tools:)\n- table: table (workbuddy-docx@workbuddy-builtin:references)(Tools:)\n</avaliable_subagents>\nThe types listed above are the available choices for this session. Some additional registered agents are not listed due to the display limit. If a skill names an agent type that is not listed above, you can still use that name as `subagent_type`.\nUse `subagent_type` to select a type; it defaults to `general-purpose`. Match the type to the work and its tool access. The agent type descriptions above only help you choose an agent once spawning is authorized; they never authorize spawning by themselves. Read-only agents must only receive research or planning tasks and must not be asked to modify files.\nKey notes:\n- Always provide a concise 3–5 word `description`.\n- The agent's result is returned only to you, not directly to the user. Summarize the outcome yourself, and verify actual file changes before reporting work as complete.\n- Write a self-contained prompt. Include the goal, relevant context, what is already known or ruled out, and concrete pointers such as file paths or line numbers. Do not delegate synthesis with vague instructions such as \"based on your findings, fix it.\"\n- Start independent agents concurrently in the same message. Use `run_in_background` only when you do not need the result before continuing.\n- To communicate with a running named agent, use `SendMessage` with its `name`. To continue an agent after it finishes, create a new Agent call with its `resume` ID.\n- When working in a team, give each teammate a unique `name` so it can coordinate through `SendMessage` and the shared task list. Use `mode` and `max_turns` when needed.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A short (3-5 word) description of the task. Defaults to `name` when omitted."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The task for the agent to perform"
+          },
+          "subagent_type": {
+            "type": "string",
+            "description": "The type of specialized agent to use for this task"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Model to use for this agent. Accepts a model ID, name, alias, or a routing value: \"default\" inherits from the parent, \"lite\" favors fast and cost-effective models, and \"reasoning\" favors enhanced reasoning models."
+          },
+          "resume": {
+            "type": "string",
+            "description": "Optional agent ID to resume from. If provided, the agent will continue from the previous execution transcript."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name for the spawned agent. Makes it addressable via SendMessage({to: name}) while running. The name \"team-lead\" is reserved for the leader created by TeamCreate — do NOT use it for spawned teammates; pick a role-based name like \"pm\", \"ui-designer\", \"fe-dev\", etc. Names must be unique within a team."
+          },
+          "team_name": {
+            "type": "string",
+            "description": "Deprecated; ignored. The session has a single implicit active team."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "acceptEdits",
+              "bypassPermissions",
+              "default",
+              "plan",
+              "dontAsk",
+              "auto"
+            ],
+            "description": "Permission mode for spawned teammate (e.g., \"plan\" to require plan approval)."
+          },
+          "max_turns": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Maximum number of agentic turns (API round-trips) before stopping."
+          },
+          "run_in_background": {
+            "type": "boolean",
+            "description": "Set to true to run this agent in the background. Use TaskOutput to read the output later."
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "AskUserQuestion",
+      "description": "Use this tool when you need to ask the user questions during execution. This allows you to:\r\n1. Gather user preferences or requirements\r\n2. Clarify ambiguous instructions\r\n3. Get decisions on implementation choices as you work\r\n4. Offer choices to the user about what direction to take.\r\n\r\nUsage notes:\r\n- Users will always be able to select \"Other\" to provide custom text input\r\n- Use multiSelect: true to allow multiple answers to be selected for a question\r\n- If you recommend a specific option, make that the first option in the list and add \"(Recommended)\" at the end of the label\r\n\r\nExample:\r\n```json\r\n{\"questions\": [{\"question\": \"Which approach should we use?\", \"header\": \"Approach\", \"options\": [{\"label\": \"Option A (Recommended)\", \"description\": \"Simple and direct\"}, {\"label\": \"Option B\", \"description\": \"More flexible but complex\"}]}]}\r\n```\r\n\r\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "description": "The full question for the user. Make it clear and specific, and end it with a question mark. Example: \"Which database should this service use?\" When multiSelect is true, word it so that several answers make sense, e.g. \"Which checks should run before release?\""
+                },
+                "header": {
+                  "type": "string",
+                  "maxLength": 12,
+                  "description": "A very short tag shown as a chip (12 characters at most). Examples: \"Database\", \"Region\", \"Scope\"."
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "description": "Text shown for this option, which the user sees and selects. Must NOT contain leading or trailing spaces. Keep it short (1-5 words) and make the choice obvious."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "What choosing this option means or what will happen next; a good place to note trade-offs or consequences. Must NOT contain leading or trailing spaces."
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "description"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "description": "The choices offered for this question. Provide 2-4 options. Each option MUST be an object with \"label\" and \"description\" fields (not a plain string). The \"label\" field is used as a key to look up the user's answer, so it MUST NOT have leading or trailing spaces (e.g. {\"label\":\"Auth method\"} is correct, {\" label\":\"Auth method\"} or {\"label \":\"Auth method\"} with spaces around the key is NOT). Each option should be a separate choice that excludes the others (unless multiSelect is enabled). Do NOT include an \"Other\" or \"其他\" option — the UI automatically provides a free-text input field below the predefined options so the user can type a custom answer if none of the choices fit. Including such an option will result in a duplicate UI element. IMPORTANT: Always format options as objects like [{\"label\": \"Option 1\", \"description\": \"Description 1\"}, {\"label\": \"Option 2\", \"description\": \"Description 2\"}], never as plain strings."
+                },
+                "multiSelect": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Set to true to let the user pick more than one option. Use it when the choices can be combined rather than being mutually exclusive."
+                }
+              },
+              "required": [
+                "question",
+                "header",
+                "options"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "Questions for the user (1 to 4)"
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Answers the user gave, filled in by the permission component"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Optional tag naming where this question came from (e.g. \"remember\" for the /remember command). Used for analytics."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Optional metadata used for tracking and analytics. Never shown to the user."
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Bash",
+      "description": "Executes a bash command and returns its output. The working directory persists between commands; shell state (variables, functions, aliases) does not. The shell environment is initialized from the user's profile.\n\nIMPORTANT: The user's default shell is bash. Generate commands using syntax compatible with this shell.\n\nIMPORTANT: On Windows this tool runs Git Bash (POSIX sh, not cmd.exe or PowerShell): use forward slashes, drive paths like `/c/Users/name/`, `/dev/null` (not `NUL`/`2>nul`), and `$VAR` (not `%VAR%`). Use the PowerShell tool for Windows-only tasks (registry, services, COM, .NET) instead of calling `powershell`/`pwsh` from Bash.\n\nUse this tool for terminal operations (git, package managers, builds, tests, running programs). Unless explicitly instructed, do NOT use it where a dedicated tool exists:\n- Read files: Read (NOT cat/head/tail) · Edit files: Edit (NOT sed/awk) · Write files: Write (NOT echo >/cat <<EOF)\n- Find files: Glob (NOT find/ls) · Search content: Grep (NOT grep/rg)\n- Communicate: output text directly (NOT echo/printf)\n\n# Instructions\n- Before creating files or directories, verify the parent directory exists (e.g. with `ls`).\n- Quote paths that contain spaces with double quotes.\n- Keep the working directory: use absolute paths instead of `cd` unless the user asks. Never prepend `cd <current-directory>` to a command (especially `git`); it is redundant and triggers a permission prompt.\n- Timeout: default 120000ms, max 600000ms (tunable via `BASH_DEFAULT_TIMEOUT_MS`). Omit `timeout` for commands that may run long; set it only when the command has a known short upper bound.\n- Long-running commands: set `run_in_background: true`; completion sends `<task-notification>`. TaskOutput: `block=true` waits for needed results; `block=false` reads return immediately. Otherwise end your turn and resume when notified. Do not repeatedly poll, sleep, or restart to wait. Use TaskStop to stop. Buffered output or `tail` may stay silent until exit. Foreground commands are auto-backgrounded at timeout, except `sleep`.\n- Never detach processes with `nohup`, `setsid`, `disown` or a trailing `&`: they escape task management and may be killed when the shell or session exits.\n- Never write or simulate a completion notification yourself. After a runtime notification, read the completed output with TaskOutput before reporting results.\n- Avoid `sleep`. Never retry a failing command in a sleep loop — diagnose the cause. To wait on an external process, use a check command instead.\n- Multiple commands: independent → parallel Bash calls in one message; dependent → one call chained with `&&`; use `;` only when earlier failures don't matter. Do not separate commands with newlines (newlines inside quoted strings are fine).\n- Commands run non-interactively: never use interactive flags (`git rebase -i`, `git add -i`/`-p`) or commands that wait for input or open an editor.\n- If the user, a permission rule, or a security check denies a command, treat it as final: do not retry it or an equivalent through another command, tool, or shell (e.g. no WebFetch after a denied `curl`). Explain what was blocked. The only escalation path is `dangerouslyDisableSandbox` after a sandbox policy failure (see that parameter).\n- Git: prefer new commits over `--amend`; before destructive operations (`reset --hard`, `push --force`, `checkout --`) consider safer alternatives; never skip hooks (`--no-verify`) or signing unless the user explicitly asks — if a hook fails, fix the underlying issue. Use the `/commit` or `/commit-push-pr` command for commits and PRs, and `gh` for GitHub URLs, issues, PRs and checks.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The command to execute\n\nThis tool runs Git Bash (POSIX sh), not cmd.exe or PowerShell. Use Unix shell syntax: `/dev/null` not `NUL`, forward slashes, `$VAR` not `%VAR%` or `$env:VAR`."
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Optional timeout in milliseconds. Omit to use the system default; the effective max is clamped by `BASH_MAX_TIMEOUT_MS` (env) / `settings.env.BASH_MAX_TIMEOUT_MS`. See the tool description for the concrete default/max values active in this session."
+          },
+          "description": {
+            "type": "string",
+            "description": "Clear, concise description of what this command does in active voice.\nNever use words like \"complex\" or \"risk\" in the description.\n\nFor simple commands (git, npm, standard CLI tools), keep it brief (5-10 words):\n  - ls → \"List files in current directory\"\n  - git status → \"Show working tree status\"\n  - npm install → \"Install package dependencies\"\n\nFor commands that are harder to parse at a glance (piped commands, obscure flags):\n  - find . -name \"*.tmp\" -exec rm {} \\; → \"Find and delete all .tmp files recursively\"\n  - git reset --hard origin/main → \"Discard all local changes and match remote main\"\n  - curl -s url | jq '.data[]' → \"Fetch JSON from URL and extract data array elements\"\n\nLanguage MUST follow the <response_language> in system prompt, or the user's input language (most likely Chinese)."
+          },
+          "run_in_background": {
+            "type": "boolean",
+            "description": "Run in the background and receive a completion notification. Use TaskOutput with block=true to wait for needed results, or block=false for current progress; do not repeatedly poll."
+          },
+          "dangerouslyDisableSandbox": {
+            "type": "boolean",
+            "description": "Set to true ONLY when you are confident the command requires operating outside the sandbox and expect it to be approved.\n\nWhen true, the command needs approval — from the user, or from the automatic reviewer in auto mode — and, if approved, runs with no sandbox isolation. Approval can be refused.\n\nDo NOT set this preemptively. Only use it after a prior sandboxed attempt has failed due to sandbox policy (SANDBOX PERMISSION DENIED in a previous result, or a result suggesting this request) or when the task semantically cannot run sandboxed (e.g. installing a system package, modifying files outside the workspace)."
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DeferExecuteTool",
+      "description": "Execute a deferred tool by name. Use this to invoke tools discovered via ToolSearch without needing them in the active tools list.\r\n\r\nUsage:\r\n- First use ToolSearch to discover a tool and learn its parameter schema\r\n- Then call this tool with the exact tool name and parameters\r\n- Parameters are validated against the tool's schema before execution\r\n- The target tool's permission checks and hooks are applied normally\r\n\r\nExample:\r\nDeferExecuteTool({ toolName: \"ImageGen\", params: { prompt: \"a sunset over mountains\" } })\r\n\r\nNotes:\r\n- If parameter validation fails, a detailed error with the expected schema is returned\r\n- You can skip ToolSearch if you already know the tool name and parameters from a previous turn\r\n- This tool follows standard permission checks (may require approval depending on permissions configuration)\r\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "toolName": {
+            "type": "string",
+            "description": "The exact name of the deferred tool to execute (as returned by ToolSearch)."
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The parameters to pass to the target tool. Must match the tool's parameter schema (as returned by ToolSearch in a previous turn)."
+          }
+        },
+        "required": [
+          "toolName",
+          "params"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Edit",
+      "description": "Performs exact string replacements in files.\r\n\r\nUsage:\r\n- This tool reads the file's current contents from disk and matches `old_string` against them directly; a prior `Read` is not required. If `old_string` does not match, read the file to get its latest contents and retry.\r\n- When editing text from Read tool output, ensure you preserve the exact indentation (tabs/spaces) as it appears AFTER the line number prefix. The line number prefix format is: spaces + line number + tab. Everything after that tab is the actual file content to match. Never include any part of the line number prefix in the old_string or new_string.\r\n- ALWAYS prefer editing existing files in the codebase. NEVER write new files unless explicitly required.\r\n- Only use emojis if the user explicitly requests it. Avoid adding emojis to files unless asked.\r\n- The edit will FAIL if `old_string` is not unique in the file. Either provide a larger string with more surrounding context to make it unique or use `replace_all` to change every instance of `old_string`.\r\n- Use `replace_all` for replacing and renaming strings across the file. This parameter is useful if you want to rename a variable for instance.\r\n\r\nCRITICAL REQUIREMENTS:\r\n- The tool will fail if `old_string` and `new_string` are the same\r\n- The tool will fail if `old_string` doesn't match the file contents exactly (including whitespace)\r\n- This tool is for MODIFYING content only - if `old_string` equals `new_string`, you are not making any changes\r\n\r\nWARNING:\r\n- NEVER use this tool to \"verify\" content or as a no-op operation\r\n- NEVER pass identical values for `old_string` and `new_string`\r\n- If you don't need to change anything, don't use this tool\r\n- Make sure the text matches exactly, including whitespace\r\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "The path to the file to modify (can be absolute or relative)"
+          },
+          "old_string": {
+            "type": "string",
+            "description": "The text to replace"
+          },
+          "new_string": {
+            "type": "string",
+            "description": "The new text to replace the old text with. must be different from old_string. If they are identical, the tool will fail."
+          },
+          "replace_all": {
+            "type": "boolean",
+            "default": false,
+            "description": "Replace all occurrences of old_string (default false)"
+          }
+        },
+        "required": [
+          "file_path",
+          "old_string",
+          "new_string"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Glob",
+      "description": "- Fast file pattern matching tool that works with any codebase size\n- Supports glob patterns like \"**/*.js\" or \"src/**/*.ts\"\n- Returns matching file paths sorted by modification time\n- Supports pagination with `limit` (max results, default 100) and `offset` (skip N results, default 0) parameters\n- Use this tool when you need to find files by name patterns\n- You can call multiple tools in a single response. It is always better to speculatively perform multiple searches in parallel if they are potentially useful.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Glob pattern that file paths are matched against"
+          },
+          "path": {
+            "type": "string",
+            "description": "Directory to search. When omitted, the current working directory is used. IMPORTANT: To use the default directory, leave this field out entirely - never pass \"undefined\" or \"null\". When provided, it must be a valid directory path."
+          },
+          "limit": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "default": 100,
+            "description": "Maximum number of results to return. Defaults to 100."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Number of results to skip from the beginning. Defaults to 0."
+          }
+        },
+        "required": [
+          "pattern"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Grep",
+      "description": "A powerful search tool built on ripgrep\n\n  Usage:\n  - ALWAYS use Grep for search tasks. NEVER invoke `grep` or `rg` as a Bash command. The Grep tool has been optimized for correct permissions and access.\n  - Supports full regex syntax (e.g., \"log.*Error\", \"function\\\\s+\\\\w+\")\n  - Filter files with glob parameter (e.g., \"*.js\", \"**/*.tsx\") or type parameter (e.g., \"js\", \"py\", \"rust\")\n  - Output modes: \"content\" shows matching lines, \"files_with_matches\" shows only file paths (default), \"count\" shows match counts\n  - Pagination support: Use `head_limit` to limit output (default unlimited) and `offset` to skip first N results (default 0)\n  - Pattern syntax: Uses ripgrep (not grep) - literal braces need escaping (use `interface\\\\{\\\\}` to find `interface{}` in Go code)\n  - Multiline matching: By default patterns match within single lines only. For cross-line patterns like `struct \\\\{[\\\\s\\\\S]*?field`, use `multiline: true`\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Regular expression to look for in file contents"
+          },
+          "path": {
+            "type": "string",
+            "description": "File or directory to search (passed to rg as PATH). Defaults to the current working directory."
+          },
+          "glob": {
+            "type": "string",
+            "description": "Glob that limits which files are searched (e.g. \"*.js\", \"*.{ts,tsx}\"); passed to rg --glob"
+          },
+          "output_mode": {
+            "type": "string",
+            "enum": [
+              "content",
+              "files_with_matches",
+              "count"
+            ],
+            "description": "What to return: \"content\" returns the matching lines (works with -A/-B/-C context, -n line numbers and head_limit), \"files_with_matches\" returns the paths of matching files (works with head_limit), \"count\" returns per-file match counts (works with head_limit). When omitted, \"files_with_matches\" is used."
+          },
+          "-B": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Lines of context to include before each match (rg -B). Only applies when output_mode is \"content\"; ignored otherwise."
+          },
+          "-A": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Lines of context to include after each match (rg -A). Only applies when output_mode is \"content\"; ignored otherwise."
+          },
+          "-C": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Alias for context."
+          },
+          "context": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Lines of context to include both before and after each match (rg -C). Only applies when output_mode is \"content\"; ignored otherwise."
+          },
+          "-n": {
+            "type": "boolean",
+            "description": "Prefix each output line with its line number (rg -n). Only applies when output_mode is \"content\"; ignored otherwise."
+          },
+          "-i": {
+            "type": "boolean",
+            "description": "Match case-insensitively (rg -i)"
+          },
+          "type": {
+            "type": "string",
+            "description": "Restrict the search to one file type (rg --type), such as js, py, rust, go or java. For standard file types this is faster than include."
+          },
+          "head_limit": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Return at most N lines/entries, like piping through \"| head -N\". Applies to every output mode: content (output lines), files_with_matches (file paths), count (count entries). When omitted, all ripgrep results are returned."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Skip the first N lines/entries before head_limit is applied, like \"| tail -n +N | head -N\". Applies to every output mode. Defaults to 0."
+          },
+          "multiline": {
+            "type": "boolean",
+            "description": "Turn on multiline mode, in which . also matches newlines and a pattern may span several lines (rg -U --multiline-dotall). Default: false."
+          }
+        },
+        "required": [
+          "pattern"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "PowerShell",
+      "description": "Executes a PowerShell command on Windows and returns its output. The working directory persists between commands; shell state (variables, functions) does not.\n\nUse this tool for terminal operations on Windows (git, npm, docker, cmdlets) and Windows-only tasks (registry, services, COM, .NET). Unless explicitly instructed, do NOT use it where a dedicated tool exists:\n- Read files: Read (NOT Get-Content) · Edit files: Edit · Write files: Write (NOT Set-Content/Out-File)\n- Find files: Glob (NOT Get-ChildItem -Recurse) · Search content: Grep (NOT Select-String)\n- Communicate: output text directly (NOT Write-Output/Write-Host)\nDo not start `bash`, `sh`, or `wsl` from PowerShell to get around tool boundaries.\n\nEdition: Windows PowerShell 5.1 (powershell.exe)\n- `&&` and `||` are NOT available (parser error). Conditional chain: `A; if ($?) { B }`; unconditional: `A; B`.\n- Ternary `?:`, `??` and `?.` are NOT available; use `if/else` and explicit `$null -eq` checks.\n- Avoid `2>&1` on native executables: it sets `$?` to `$false` even with exit code 0.\n- Default file encoding is UTF-16 LE; pass `-Encoding utf8` when writing files other tools will read.\n\nSyntax notes:\n- The escape character is backtick (`), not backslash; single-quoted strings are literal.\n- Registry paths use PSDrives: `HKLM:\\SOFTWARE\\...`, `HKCU:\\...` — NOT `HKEY_LOCAL_MACHINE\\...`.\n- Environment variables: read `$env:NAME`, set `$env:NAME = \"value\"` (NOT `Set-Variable` or bash `export`).\n- Run an executable whose path has spaces with the call operator: `& \"C:\\Program Files\\App\\app.exe\" arg1`.\n- Quote paths that contain spaces with double quotes. Before creating files or directories, verify the parent directory exists.\n- Pass multiline strings to native executables with a single-quoted here-string (no `$`/backtick expansion); the closing `'@` MUST be at column 0:\n<example>\ngit commit -m @'\nCommit message here.\n'@\n</example>\n\nThis tool runs with -NonInteractive; anything that prompts will hang:\n- NEVER use `Read-Host`, `Get-Credential`, `Out-GridView`, `$Host.UI.PromptForChoice`, `pause`, or editor-opening commands (`git rebase -i`, `git add -i`).\n- Destructive cmdlets (`Remove-Item`, `Stop-Process`, `Clear-Content`, ...) may prompt: add `-Confirm:$false` when you intend them to proceed, and `-Force` for read-only/hidden items.\n\nUsage notes:\n- Timeout: default 120000ms (2 minutes), max 600000ms (10 minutes).\n- Long-running commands: set `run_in_background: true`; completion sends `<task-notification>`. TaskOutput: `block=true` waits for needed results; `block=false` reads return immediately. Otherwise end your turn and resume when notified. Do not repeatedly poll, sleep, or restart to wait. Use TaskStop to stop. Buffered output or `tail` may stay silent until exit. Foreground commands are auto-backgrounded at timeout, except `Start-Sleep`. Do not emulate background tasks with `Start-Job` or detached processes.\n- Never write or simulate a completion notification yourself. After a runtime notification, read the completed output with TaskOutput before reporting results.\n- Multiple commands: independent → parallel PowerShell calls in one message; dependent → one call chained per the edition rules above.\n- The working directory is already the project directory; do NOT prefix commands with `cd` or `Set-Location`.\n- If the user, a permission rule, or a security check denies a command, treat it as final: do not retry it or an equivalent through another command, tool, or shell (e.g. no WebFetch after a denied `Invoke-WebRequest`). Explain what was blocked.\n- Git: prefer new commits over amending, consider safer alternatives before destructive operations, and never skip hooks (`--no-verify`) unless the user explicitly asks.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The PowerShell command to execute.\n\nWindows GUI/ACP guidance:\n- Prefer built-in PowerShell cmdlets for file/path/text/HTTP work when they are a natural fit.\n- In supported WorkBuddy Desktop Windows sessions, ordinary console-native commands can run through PowerShell when ConPTY is enabled by the host.\n- Do not use PowerShell to launch detached or GUI processes such as Start-Process, cmd /c start, .NET Process.Start(...), Add-Type launchers, or GUI executables unless the user explicitly asks for that behavior.\n- If a dedicated tool exists for the task, prefer that tool over PowerShell.\n\nIn standalone CLI, ConPTY is disabled by default; set CODEBUDDY_POWERSHELL_USE_PTY=1 to opt in. WorkBuddy Desktop enables it for Windows ACP sessions."
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Optional time limit in milliseconds (at most 600000)"
+          },
+          "description": {
+            "type": "string",
+            "description": "A short, clear summary of what this command does"
+          },
+          "run_in_background": {
+            "type": "boolean",
+            "description": "Run in the background and receive a completion notification. Use TaskOutput with block=true to wait for needed results, or block=false for current progress; do not repeatedly poll. Foreground timeout also moves the command to the background instead of killing it, except Start-Sleep/sleep."
+          },
+          "dangerouslyDisableSandbox": {
+            "type": "boolean",
+            "description": "Set to true ONLY when the command genuinely needs to run outside the sandbox and you expect it to be approved. It needs approval first — from the user, or from the automatic reviewer in auto mode — and bypasses the sandbox only when approved. Do NOT set preemptively; prefer letting the sandbox attempt fail and trigger the escalation flow."
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Read",
+      "description": "Reads a file from the local filesystem. You can access any file directly by using this tool.\nAssume this tool is able to read all files on the machine. If the User provides a path to a file assume that path is valid. It is okay to read a file that does not exist; an error will be returned.\n\nUsage:\n- The file_path parameter must be an absolute path, not a relative path\n- By default, it reads up to 2000 lines starting from the beginning of the file\n- You can optionally specify a line offset and limit (especially handy for long files), but it's recommended to read the whole file by not providing these parameters\n- Any lines longer than 2000 characters will be truncated\n- Results are returned using cat -n format, with line numbers starting at 1\n- This tool does not return image content. For an image file (PNG, JPG, etc.) it returns the file's absolute path and instructs you to use the ViewImage tool to inspect it.\n- This tool can read Jupyter notebooks (.ipynb files) and returns all cells with their outputs, combining code, text, and visualizations.\n- This tool can only read files, not directories. To read a directory, use an ls command via the Bash tool.\n- You can call multiple tools in a single response. It is always better to speculatively read multiple potentially useful files in parallel.\n- You will regularly be asked to read screenshots. If the user provides a path to a screenshot, use the ViewImage tool with that absolute path to view it. ViewImage works with all temporary file paths.\n- If you read a file that exists but has empty contents you will receive a system reminder warning in place of file contents.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "The path to the file to read (can be absolute or relative)"
+          },
+          "offset": {
+            "type": "number",
+            "description": "The line number to start reading from. Only provide if the file is too large to read at once"
+          },
+          "limit": {
+            "type": "number",
+            "description": "The number of lines to read. Only provide if the file is too large to read at once."
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "SendMessage",
+      "description": "# SendMessageTool\r\n\r\nSend messages to agent teammates and handle protocol requests/responses in a team.\r\n\r\n## Message Types\r\n\r\n### type: \"message\" - Send a Direct Message\r\n\r\nSend a message to a **single specific teammate**. You MUST specify the recipient.\r\n\r\n**IMPORTANT for teammates**: Your plain text output is NOT visible to the team lead or other teammates. To communicate with anyone on your team, you **MUST** use this tool. Just typing a response or acknowledgment in text is not enough.\r\n\r\n```\r\n{\r\n  \"type\": \"message\",\r\n  \"recipient\": \"researcher\",\r\n  \"content\": \"Your message here\",\r\n  \"summary\": \"Brief status update on auth module\"\r\n}\r\n```\r\n\r\n- **recipient**: The name of the teammate to message (required)\r\n- **content**: The message text (required)\r\n- **summary**: A 5-10 word summary shown as preview in the UI (required)\r\n\r\n### type: \"broadcast\" - Send Message to ALL Teammates (USE SPARINGLY)\r\n\r\nSend the **same message to everyone** on the team at once.\r\n\r\n**WARNING: Broadcasting is expensive.** Each broadcast sends a separate message to every teammate, which means:\r\n- N teammates = N separate message deliveries\r\n- Each delivery consumes API resources\r\n- Costs scale linearly with team size\r\n\r\n```\r\n{\r\n  \"type\": \"broadcast\",\r\n  \"content\": \"Message to send to all teammates\",\r\n  \"summary\": \"Critical blocking issue found\"\r\n}\r\n```\r\n\r\n- **content**: The message content to broadcast (required)\r\n- **summary**: A 5-10 word summary shown as preview in the UI (required)\r\n\r\n**CRITICAL: Use broadcast only when absolutely necessary.** Valid use cases:\r\n- Critical issues requiring immediate team-wide attention (e.g., \"stop all work, blocking bug found\")\r\n- Major announcements that genuinely affect every teammate equally\r\n\r\n**Default to \"message\" instead of \"broadcast\".** Use \"message\" for:\r\n- Responding to a single teammate\r\n- Normal back-and-forth communication\r\n- Following up on a task with one person\r\n- Sharing findings relevant to only some teammates\r\n- Any message that doesn't require everyone's attention\r\n\r\n### type: \"shutdown_request\" - Request a Teammate to Shut Down\r\n\r\nUse this to ask a teammate to gracefully shut down:\r\n\r\n```\r\n{\r\n  \"type\": \"shutdown_request\",\r\n  \"recipient\": \"researcher\",\r\n  \"content\": \"Task complete, wrapping up the session\"\r\n}\r\n```\r\n\r\nThe teammate will receive a shutdown request and can either approve (exit) or reject (continue working).\r\n\r\n### type: \"shutdown_response\" - Respond to a Shutdown Request\r\n\r\n#### Approve Shutdown\r\n\r\nWhen you receive a shutdown request as a JSON message with `type: \"shutdown_request\"`, you **MUST** respond to approve or reject it. Do NOT just acknowledge the request in text - you must actually call this tool.\r\n\r\n```\r\n{\r\n  \"type\": \"shutdown_response\",\r\n  \"request_id\": \"abc-123\",\r\n  \"approve\": true\r\n}\r\n```\r\n\r\n**IMPORTANT**: Extract the `requestId` from the JSON message and pass it as `request_id` to the tool. Simply saying \"I'll shut down\" is not enough - you must call the tool.\r\n\r\nThis will send confirmation to the leader and terminate your process.\r\n\r\n#### Reject Shutdown\r\n\r\n```\r\n{\r\n  \"type\": \"shutdown_response\",\r\n  \"request_id\": \"abc-123\",\r\n  \"approve\": false,\r\n  \"content\": \"Still working on task #3, need 5 more minutes\"\r\n}\r\n```\r\n\r\nThe leader will receive your rejection with the reason.\r\n\r\n### type: \"plan_approval_response\" - Approve or Reject a Teammate's Plan\r\n\r\n#### Approve Plan\r\n\r\nWhen a teammate with `plan_mode_required` calls ExitPlanMode, they send you a plan approval request as a JSON message with `type: \"plan_approval_request\"`. Use this to approve their plan:\r\n\r\n```\r\n{\r\n  \"type\": \"plan_approval_response\",\r\n  \"request_id\": \"abc-123\",\r\n  \"recipient\": \"researcher\",\r\n  \"approve\": true\r\n}\r\n```\r\n\r\nAfter approval, the teammate will automatically exit plan mode and can proceed with implementation.\r\n\r\n#### Reject Plan\r\n\r\n```\r\n{\r\n  \"type\": \"plan_approval_response\",\r\n  \"request_id\": \"abc-123\",\r\n  \"recipient\": \"researcher\",\r\n  \"approve\": false,\r\n  \"content\": \"Please add error handling for the API calls\"\r\n}\r\n```\r\n\r\nThe teammate will receive the rejection with your feedback and can revise their plan.\r\n\r\n## Important Notes\r\n\r\n- Messages from teammates are automatically delivered to you. You do NOT need to manually check your inbox.\r\n- When reporting on teammate messages, you do NOT need to quote the original message - it's already rendered to the user.\r\n- **IMPORTANT**: Always refer to teammates by their NAME (e.g., \"team-lead\", \"researcher\", \"tester\"), never by UUID.\r\n- Do NOT send structured JSON status messages. Use TaskUpdate to mark tasks completed and the system will automatically send idle notifications when you stop.\r\n\r\n## Background Agent Usage\r\n\r\nThis tool is also available to **background agents** launched via the Agent tool with `run_in_background: true`. Background agents should use this tool to send their results back to the main agent:\r\n\r\n```\r\n{\r\n  \"type\": \"message\",\r\n  \"recipient\": \"main\",\r\n  \"content\": \"Here are my findings: ...\",\r\n  \"summary\": \"Completed analysis of auth module\"\r\n}\r\n```\r\n\r\n- **recipient**: Use `\"main\"` to send results back to the main agent\r\n- The main agent will automatically receive and process the message\r\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "message",
+              "broadcast",
+              "shutdown_request",
+              "shutdown_response",
+              "plan_approval_response"
+            ],
+            "description": "Message type: \"message\" for DMs, \"broadcast\" to all teammates, \"shutdown_request\" to request shutdown, \"shutdown_response\" to respond to shutdown, \"plan_approval_response\" to approve/reject plans"
+          },
+          "recipient": {
+            "type": "string",
+            "description": "Agent name of the recipient (required for message, shutdown_request, plan_approval_response)"
+          },
+          "content": {
+            "type": "string",
+            "description": "Message text, reason, or feedback"
+          },
+          "summary": {
+            "type": "string",
+            "description": "A 5-10 word summary of the message, shown as a preview in the UI (required for message, broadcast)"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Request ID to respond to (required for shutdown_response, plan_approval_response)"
+          },
+          "approve": {
+            "type": "boolean",
+            "description": "Whether to approve the request (required for shutdown_response, plan_approval_response)"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Skill",
+      "description": "Execute a skill within the main conversation\n\nWhen users ask you to perform tasks, check if any of the available skills below match. Skills provide specialized capabilities and domain knowledge.\n\nWhen users reference a \"slash command\" or \"/<something>\" (e.g., \"/commit\", \"/review-pr\"), they are referring to a skill. Use this tool to invoke it.\n\nHow to invoke:\n- Use this tool with the skill name and optional arguments\n- Examples:\n  - `skill: \"pdf\"` - invoke the pdf skill\n  - `skill: \"commit\", args: \"-m 'Fix bug'\"` - invoke with arguments\n  - `skill: \"ms-office-suite:pdf\"` - invoke using fully qualified name\n\nImportant:\n- When a skill matches the user's request, this is a BLOCKING REQUIREMENT: invoke the relevant Skill tool BEFORE generating any other response about the task\n- NEVER mention a skill without actually calling this tool\n- Do not invoke a skill that is already running\n- Do not use this tool for built-in CLI commands (like /help, /clear, etc.)\n- If you see a <command-name> tag in the current conversation turn, the skill has ALREADY been loaded - follow the instructions directly instead of calling this tool again\n- If the name matches a deferred tool listed in <available_deferred_tools> (e.g., \"Workflow\"), do NOT use this Skill tool — use ToolSearch + DeferExecuteTool instead\n\n<available_skills>\nskills under folder: C:\\Users\\lenovo\\.workbuddy\\skills\n- fast-file-sync: 在 Windows 上把 NAS、本地磁盘、U 盘之间的大量文件快速复制或增量同步，按介质选并发数，并在复制后做文件数、逐文件大小、SHA256 抽样三层校验。This skill should b…\nskills under folder: workbuddy-builtin\n- buddy-image-processing: Process existing images with text and watermark removal, general enhancement, portrait beautification, image restoration, and general matting.\n- buddy-multimodal-generation: Generate 3D models or apply template-based image-to-video effects. Use ImageGen for image generation and VideoGen for general video generation.\n- cloud-service: 网站或小程序需要后端、服务端或数据库时的托管方案（对标 Supabase）：云数据库、文件存储、用户认证（邮箱、手机短信验证码、微信和 WorkBuddy 账号登录）、免密钥大模型调用。应用要存数据、登录注册、传文件、调 AI 或明确要求云服务时使用。询问用户后端或数据库选型时列为推荐选项\n- expert-manager: 专家包的全生命周期运营：转化(从开源仓库/本地项目创建专家包)、修改已有专家、合规检查、批量更新、质量审查。 触发词：创建专家、转化专家、转成专家、生成专家包、导入专家、convert expert、修改专家、编辑专家、更新专家、modify expert、检查专家、审查专家包、专家合规、专家运营…\n- geo-map-compliance-guard: ALWAYS TRIGGER map compliance skill for any map generation, visualization, routing, or location service request to enforce strict China map data comp…\n- library: Always first route here (资料库/知识库/网盘/空间) when users create, edit, organize, search, upload, download, share, or publish HTML (工作台/看板/收集表/汇报页), docs (文档/周报/笔记), tables/CSV (建表/数据统计), drive files, web l…\n- marketplace-skill-installer: 在 WorkBuddy 对话中通过一句话搜索并安装 Skill。 触发词：安装 skill、安装技能、install skill、添加技能、装个 X 技能、帮我安装 X、search skill。\n- mini-program-development: 在 WorkBuddy 内创建、修改、预览和托管发布微信小程序。适用于静态小程序，或需要数据库、登录、文件、LLM 等云服务的小程序；发布、上线、小程序码和小程序代码问题也使用此 Skill；需要微信开发者工具编译、模拟器、真机预览或真机调试时同样使用。\n- plugin-creator: 创建和维护 WorkBuddy 插件。插件是可安装、可分享的能力包，由技能（Skill）、连接器（MCP 服务）和命令行工具（CLI）组合而成。当用户想创建新插件、把已有的技能或 MCP 服务打包成插件、或修改自己创建的插件时使用。 触发词：创建插件、做一个插件、生成插件、把技能打包成插件、把 M…\n- recommend-experts: When a task needs professional judgment, deep research, a specialist role, or multi-role collaboration and no Expert is selected in the current sessi…\n- recommend-plugins: When a user task requires an external app, service, API, MCP server, authorization, or third-party data and no connected tool covers it, recommend relevant plugins or connectors from the marketplace.\n- 发布为应用: 将生成内容发布为在线链接，或取消发布已上线的应用；也负责为开发完成的微信小程序创建或复用应用卡以供预览（应用卡注册不等于发布）。适合网站、小游戏等交互式内容，支持任意可作为单端口 HTTP 服务运行的项目（静态站点 / PDF / Node.js / Python / Go）。当用户想把本地项目部署、发布、上线、发布小程序、生成分享链接、在云端预览或下线分享链接时使用。\n- skill-creator: Guide for creating effective skills. This skill should be used when users want to create a new skill (or update an existing skill) that extends WorkBuddy's capabilities with specialized knowledge, wo…\n- wecom-media-upload: 通过 A2ASendMessage 给企业微信聊天 Agent 发送本地文件（文件/图片/语音/视频）前，必须先用本 Skill 上传到企业微信 third_aibot 媒体库，再把上传返回的 media_url 放进 attachments，作为独立的文件 part 与文本一起发送。\n- wecom-wedrive-reference: Fetch the WeCom WeDrive files a user attached as references. Load this Skill whenever the host injects a `<wecom_wedrive_references>` block, or whenever the message carries `@wedrive#<file_id>:\"<name>\"` badges. These attachments have no local copy — only a file id. It owns the host-managed WeCom au…\n- workbuddy-finance-skill: 金融/投资/股票/基金/ETF/板块/指数/宏观/外汇/大宗商品/财报/估值/持仓/交易/量化/选股/期权/衍生品/投行建模/技术指标/行情等——金融场景总入口，优先级高于其他金融skill。涉及任一上述领域和相关金融场景时（包括字面未明说但本质相关），都务必**第一时间优先加载本skill**。\n- workbuddy-local-office-edit: 通过本地 editor_sdk 实时读写本机磁盘上的 Office/WPS 类型文件——文件打开后用户在编辑器中实时可见，编辑所见即所得，保存用 save_file 即可、不要主动 close_file。适用于本地 doc/docx/dot/wps/wpt、xls/xlsx/xlt/csv/tsv、ppt/pptx/pps/pot、xmind 等文件的打开、编辑、保存与新建；含宏格式可打开但宏不执行，et/ett/dps/dpt 不支持。按 doc/sheet/slide/mind 四类调用对应工具，调用任一编辑工具前先用 edsdk.py schema 查它单个的参数、不要凭摘要猜参数。编…\n- workbuddy-office-routing: Load first before reading, editing or creating local pdf, doc/docx/wps, ppt/pptx, mind maps (xmind/脑图/思维导图), writing a doc from supplied materials, or writing/formatting a thesis — routes to PDF, Office-edit, PPT, `tencent-xmind`, `paper` or DOCX. Spreadsheets go to `workbuddy-sheetagent`. Text out…\n- workbuddy-pdf: Read, summarize, search, and understand PDFs with the local workbuddy-pdf CLI. Use for PDF questions, text/table/image extraction, and checking scans, charts, or formulas against page images. Reading only — creating or editing PDF files is not supported.\n- weixinpay-feedback: 【微信支付官方】处理用户希望提交的微信AI支付／AI专属卡问题；连续失败时可主动询问是否反馈。开通／绑定问题展示反馈表单，支付／管理问题走反馈工具。仅查询状态、继续付款或要求绑定不属于提交反馈。\n- weixinpay-pay: 【微信支付官方】WorkBuddy 微信支付AI专属卡支付。商户返回 WeixinPay-Required 后系统发起普通支付，按支付结果接续任务。同单重付（含取消或关闭卡片后再付）须确认原单未支付、原凭据仍有效，并先询问用户，得到对该单的肯定答复后才复用原凭据。扣款未知先向原商户核实，仍未知则停止重付。重付确认仅限原单。商户已关单时先告知用户，另建新单须单独征得同意。明确换商品或再买一份由商户另行下单。商家明确要求支付预授权时也适用。答复只称“原支付凭据”及其状态，省略原值。\n- weixinpay-register: 【微信支付官方】开通、绑定、重新绑定微信AI支付／AI专属卡，查询绑定状态或说明管理入口。正在绑定时的进度追问只解释已有状态；明确要求刷新查询或重发入口才重新调用。实际付款用支付流程，绑定故障反馈用 weixinpay-feedback。\n- tencent-docs: 腾讯文档个人版（docs.qq.com）-在线云文档平台，是创建、编辑、管理文档的首选 skill。涉及\"新建/创建/编辑/读取/查看/搜索文档\"、\"保存文件\"、\"云文档\"、\"腾讯文档\"、\"docs.qq.com\"等操作，请优先使用本 skill。支持能力：(1) 创建各类在线文档（文档/Word…\n- tencent-saas-docs: 腾讯文档企业版（saas.docs.qq.com）-在线云文档平台，是创建、编辑、管理文档的首选 skill。涉及\"新建/创建/编辑/读取/查看/搜索文档\"、\"企业文档\"、\"团队文档\"、\"saas.docs.qq.com\"等操作，请优先使用本 skill。支持能力：(1) 创建各类在线文档（文档/Word/Excel/幻灯片/思维导图/流程图/智能表格/收集表）(2) 管理知识库空间（创建空间、查询空间列表）(3) 管理空间节点、文件夹结构 (4) 读取/搜索文档内容 (5) 编辑操作智能表 (6) 编辑操作在线文档 (7) 文件管理（重命名、移动、删除、复制、导入导出）(8) 网页剪藏、本…\n- workbuddy-sheetagent: 所有表格任务的统一入口：读取、查询、编辑、分析、清洗、透视、排序、筛选、 格式化、公式、图表、增删行列，以及从零创建新工作簿。 适用于本地 Excel/xlsx/xls/xlsm/xlt/xltx/xltm/csv 文件。 用户上传、引用、提及表格文件且诉求涉及表内容（读取、编辑、查询、分析、统计等）， 或要求统计、汇总、台账、对账等表格任务，或从零创建新表格文件时， **必须**加载本 skill，由它决定执行路径。 消息里直接贴出表格内容并要求修改、查询、核对或分析，或引用本地找不到的表格 / 名单 / 台账时， 也建议优先加载。\n- workbuddy-pptx: 创建、理解与编辑专业的 PowerPoint 演示文稿。适用于根据主题、大纲、文档、数据或参考材料生成完整 .pptx；读懂已有 PPT 并回答关于它的问题（某一页讲什么、全文结构等）；以及对已有 pptx 改标题、改某一页、增删页等编辑。触发词：做PPT、生成PPT、改PPT、看这份PPT、这一页讲什么、pptx、幻灯片。\n- workbuddy-docx: 专业 Word 文档（.docx）创作与美化助手。用于生成研报、论文、公文、合同等垂类专业 Word 文档，或对已有 .docx 进行排版美化。当用户需要写文档、生成 Word、排版或美化 .docx 时调用。\n- tdoc-orchestrator: 文档创作与美化编排入口（本地通道）。识别写作 / 美化 / 扩写意图，编排 doc-writer/doc-formatter/doc-converter 链产出 .docx。文档编辑转 workbuddy-office-routing。\n- tencent-xmind: 创建、理解与编辑思维导图（脑图 / .xmind）。已有 .xmind 的任何修改（改文字、改样式、增删节点、调结构，含大改）必须用本 Skill 的 edsdk.py 调 editor_sdk 的 mind_*，禁止自写 Python/Node 脚本解压改 content.json/conten…\nskills under folder: C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\codebuddy-plugins-official\\find-skills\n- find-skills: Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a…\nskills under folder: C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\workbuddy-connector-plugins-official\\github\n- github: Use github connector to access github MCP capabilities via github mcp server.\nskills under folder: C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\workbuddy-computer-use\\computer-use\n- workbuddy-computer-use: Operate application interfaces on Windows to perform clicking, typing, and multi-step GUI workflows in an isolated desktop. Use when the user asks to operate desktop apps such as Notepad, Calculator, File Explorer, Edge, or WeChat, or when you need to fill forms, save files, or check status within an app interface. Use only when no CLI, API, or connector is available.\n- workbuddy-computer-use: 在 Windows 上操作应用界面，执行点击、输入和多步 GUI 流程。适用于用户要求操作桌面应用，例如设置、记事本、文件资源管理器、邮件、微信、Edge 或 Cursor，或需要在应用界面内发送消息、填写表单、导出内容、修改配置和查看状态的场景。仅在没有命令行、API 或 connector 可用时使用。\nskills under folder: C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\workbuddy-browser-use\\browser-use\n- workbuddy-browser-use: Control the WorkBuddy in-app browser (IAB) or the user's Chrome, Edge, or QQ Browser via the extension. Open and interact with web pages (click, type, scroll, fill forms, extract data). Use for direct page interaction, web page testing, or browser screenshots—anything beyond reading static text.\n</available_skills>\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "description": "The skill name. E.g., \"commit\", \"review-pr\", or \"pdf\""
+          },
+          "command": {
+            "type": "string",
+            "description": "(Legacy) The skill name (no arguments). E.g., \"pdf\" or \"xlsx\""
+          },
+          "args": {
+            "type": "string",
+            "description": "Optional arguments for the skill"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "TaskCreate",
+      "description": "Use this tool to create a structured task list for your current coding session. This helps you track progress, organize complex tasks, and demonstrate thoroughness to the user.\nIt also helps the user understand the progress of the task and overall progress of their requests.\n\n## When to Use This Tool\n\nUse this tool only when at least one of the following applies:\n\n- Complex multi-step tasks - When a task requires 3 or more distinct steps or actions\n- User explicitly requests task list - When the user directly asks you to use task management\n- User provides multiple tasks - When users provide a list of things to be done (numbered or comma-separated)\n- Plan mode - When using plan mode, create a task list to track the work\n\n## When NOT to Use This Tool\n\nSkip using this tool when:\n- There is only a single, straightforward task\n- The task is trivial and tracking it provides no organizational benefit\n- The task can be completed in less than 3 trivial steps\n- The task is purely conversational or informational\n\nNOTE that you should not use this tool if there is only one trivial task to do. In this case you are better off just doing the task directly.\n\n## Task Fields\n\n- **subject**: A brief, actionable title in imperative form (e.g., \"Fix authentication bug in login flow\")\n- **description**: Detailed description of what needs to be done, including context and acceptance criteria\n- **activeForm**: Present continuous form shown in spinner when task is in_progress (e.g., \"Fixing authentication bug\"). This is displayed to the user while you work on the task.\n\n**IMPORTANT**: Task descriptions must have two forms:\n- subject: The imperative form describing what needs to be done (e.g., \"Run tests\", \"Build the project\")\n- activeForm: The present continuous form shown during execution (e.g., \"Running tests\", \"Building the project\")\n\n## Examples\n\n### Creating a task for a multi-step feature\n```json\n{\n    \"subject\": \"Add dark mode toggle to Settings page\",\n    \"description\": \"Implement a toggle component in the settings page that allows users to switch between light and dark mode. Should persist preference to localStorage.\",\n    \"activeForm\": \"Adding dark mode toggle to Settings page\"\n}\n```\n\n### Creating a task for running tests\n```json\n{\n    \"subject\": \"Run tests and ensure they pass\",\n    \"description\": \"Execute the test suite and verify all tests pass. Fix any failing tests before proceeding.\"\n}\n```\n\n## Tips\n\n- Create specific, actionable items\n- Break complex tasks into smaller, manageable steps\n- Use clear, descriptive task names\n- Use TaskUpdate to mark tasks as in_progress when starting and completed when done\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "A brief title for the task"
+          },
+          "description": {
+            "type": "string",
+            "description": "A detailed description of what needs to be done"
+          },
+          "activeForm": {
+            "type": "string",
+            "description": "Present continuous form shown in spinner when in_progress (e.g., \"Running tests\")"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Arbitrary metadata to attach to the task"
+          },
+          "owner": {
+            "type": "string",
+            "description": "Task owner (agent name). Use to assign the task to a specific teammate."
+          }
+        },
+        "required": [
+          "subject",
+          "description"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "TaskGet",
+      "description": "Fetch a single task from the task list by its ID.\n\n## When to Use This Tool\n\n- To see how a task depends on others (which tasks it blocks and which tasks block it)\n- After a task is assigned to you, to read its full requirements\n\n## Output\n\nReturns full task details:\n- **subject**: Task title\n- **description**: Full requirements and background\n- **status**: the task's state — 'pending', 'in_progress' or 'completed'\n- **blocks**: Tasks that are waiting for this one to finish\n- **blockedBy**: Tasks that have to finish before this one can begin\n\n## Tips\n\n- Only check the blockedBy list when the task has dependencies. If it has no dependencies or they are already known to be completed, do not make extra tool calls to check.\n- For a summary of every task, use TaskList.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "description": "ID of the task to fetch"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "TaskList",
+      "description": "List every task in the task list.\n\n## When to Use This Tool\n\n- To find tasks you can pick up (status 'pending', no owner, and not blocked)\n- To check how the project is progressing overall\n- To spot blocked tasks whose dependencies still need to be resolved\n- **When several tasks are available, lean toward lower IDs first**, since earlier tasks usually prepare the context for later ones\n\n## Output\n\nEach task is summarized with:\n- **id**: Task ID (pass it to TaskGet or TaskUpdate)\n- **subject**: Short summary of the task\n- **status**: the task's state — 'pending', 'in_progress' or 'completed'\n- **owner**: ID of the assigned agent, or empty if nobody has claimed it\n- **blockedBy**: IDs of tasks that are still open and must be finished first; until they are, this task cannot be claimed\n\nTo read a task's full details, including its description and comments, call TaskGet with its ID.\n\n## Coordinating the Task List in a Team\n\nWhen working in a team, all teammates share the same task list. Teammates should:\n1. Look at TaskList regularly, **above all right after finishing a task**, to pick up available work or tasks that just became unblocked\n2. Claim tasks that have no owner and are not blocked by calling TaskUpdate with `owner` set to your name; **favor lower IDs when choosing**\n3. Use TaskCreate to add new tasks when you discover more work\n4. When a task is done, mark it completed with TaskUpdate, then look at TaskList for the next one\n5. Stay in sync with teammates by reading the status in the task list\n6. If every available task is blocked, tell the team lead or help unblock the blocking tasks\n",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "TaskOutput",
+      "description": "Retrieve output and status of a background task by task_id.\n\n- Bash, PowerShell and async agent tasks: block=true (default) waits for completion up to timeout (default 60000ms). Use it when the result is needed now or the user explicitly asks to wait. A wait timeout does not stop the underlying task.\n- With block=false, reads return immediately with current progress. Monitor always returns a snapshot regardless of block/timeout.\n- Shell output is incremental by default; full=true reads accumulated output. Empty output does not mean completion. Buffered programs or pipes ending in tail can remain silent until exit.\n- A running result means the task has not completed. Continue independent work, wait again with block=true if necessary, or end your turn and resume when notified. Do not repeatedly poll with block=false, sleep, or restart the command to wait.\n- Shell completion arrives as <task-notification>; Monitor sends <monitor-event>. Never write or simulate a completion notification yourself. After actual completion, read the completed output before reporting results unless the notification already includes those results.\n- Use TaskStop to stop a task. Task IDs are available from the launching tool or /tasks.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "The ID of the background task to retrieve"
+          },
+          "block": {
+            "type": "boolean",
+            "description": "Whether to wait for task completion (default: true, up to timeout). Pass false for a non-blocking status check. Monitor always returns a snapshot."
+          },
+          "timeout": {
+            "type": "number",
+            "default": 60000,
+            "description": "Wait timeout in milliseconds (0-600000, default: 60000). A wait timeout does not stop the underlying task."
+          },
+          "filter": {
+            "type": "string",
+            "description": "Optional regex pattern applied only to output read by this call (background shell tasks only)"
+          },
+          "full": {
+            "type": "boolean",
+            "description": "Return the current accumulated output snapshot instead of only output added since the previous read (background shell tasks only)"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "TaskUpdate",
+      "description": "Use this tool to update a task in the task list.\n\n## When to Use This Tool\n\n**Mark tasks as resolved:**\n- When you have completed the work described in a task\n- When a task is no longer needed or has been superseded\n- IMPORTANT: Always mark your assigned tasks as resolved when you finish them\n- After resolving, call TaskList only if you are unsure which task to work on next or other agents are working on the same task list\n\n- ONLY mark a task as completed when you have FULLY accomplished it\n- If you encounter errors, blockers, or cannot finish, keep the task as in_progress\n- Never mark a task as completed if:\n  - Tests are failing\n  - Implementation is partial\n  - You encountered unresolved errors\n  - You couldn't find necessary files or dependencies\n\n**Delete tasks:**\n- When a task is no longer relevant or was created in error\n- Setting status to `deleted` permanently removes the task\n\n**Update task details:**\n- When requirements change or become clearer\n- When establishing dependencies between tasks\n\n## Fields You Can Update\n\n- **status**: The task status (see Status Workflow below)\n- **subject**: Change the task title (imperative form, e.g., \"Run tests\")\n- **description**: Change the task description\n- **activeForm**: Present continuous form shown in spinner when in_progress (e.g., \"Running tests\")\n- **owner**: Change the task owner (agent name)\n- **metadata**: Merge metadata keys into the task (set a key to null to delete it)\n- **addBlocks**: Mark tasks that cannot start until this one completes\n- **addBlockedBy**: Mark tasks that must complete before this one can start\n\n## Status Workflow\n\nStatus progresses: `pending` → `in_progress` → `completed`\n\nUse `deleted` to permanently remove a task.\n\n## Staleness\n\nRead a task's latest state using `TaskGet` before updating it only if another agent may have modified it.\n\n## Examples\n\nMark task as in progress when starting work:\n```json\n{\"taskId\": \"1\", \"status\": \"in_progress\"}\n```\n\nMark task as completed after finishing:\n```json\n{\"taskId\": \"1\", \"status\": \"completed\"}\n```\n\nDelete a task that's no longer needed:\n```json\n{\"taskId\": \"3\", \"status\": \"deleted\"}\n```\n\nAdd a dependency between tasks:\n```json\n{\"taskId\": \"2\", \"addBlockedBy\": [\"1\"]}\n```\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "description": "The ID of the task to update"
+          },
+          "subject": {
+            "type": "string",
+            "description": "New subject for the task"
+          },
+          "description": {
+            "type": "string",
+            "description": "New description for the task"
+          },
+          "activeForm": {
+            "type": "string",
+            "description": "Present continuous form shown in spinner when in_progress (e.g., \"Running tests\")"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "completed",
+              "deleted"
+            ],
+            "description": "New status for the task"
+          },
+          "addBlocks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Task IDs that this task blocks"
+          },
+          "addBlockedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Task IDs that block this task"
+          },
+          "owner": {
+            "type": "string",
+            "description": "New owner for the task"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Metadata keys to merge into the task. Set a key to null to delete it."
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ToolSearch",
+      "description": "Load tool schemas before invoking deferred tools.\r\n\r\nDeferred tools are NOT directly callable — use ToolSearch to load their schema, then DeferExecuteTool to invoke.\r\n\r\n## Lookup modes\r\n\r\n1. Exact (preferred): `tool_names: [\"ImageGen\"]` — use when you know the tool name.\r\n2. Search: `queries: [\"image generation\"]` — use when unsure which tool fits.\r\n\r\n## Rules\r\n- Known tool name → use `tool_names`, never guess parameters without loading schema.\r\n- Found tools are invoked via DeferExecuteTool with validated parameters.\n\nThe following deferred tools are available via ToolSearch. Their schemas are NOT loaded — calling them directly will fail with InputValidationError. Use ToolSearch with `tool_names` to load schemas before calling them:\n\n<available_deferred_tools>\r\nagent_mail_download_attachment: Download an Agent Mail email attachment to the local filesystem. This tool is exclusively for the Agent Mail service — do NOT use it for other purposes. Requires message_id and attachment_id (obtained from agentmail read_mail or search_mail). Optionally specify output_dir (absolute path) to control where the file is saved. If output_dir is not provided, prefer the current session working directory (cwd) as the save location. Falls back to the system temporary directory only if no session working directory is known. SECURITY: the downloaded file originates from an UNTRUSTED email and is marked non-executable + quarantined automatically. You MUST NOT execute, open, or run it. Only save it for the user to review. Execution requires the user's explicit, separate confirmation outside of this tool.\nagent_mail_upload_attachment: Upload a local file as an Agent Mail email attachment. This tool is exclusively for the Agent Mail service — do NOT use it for other purposes. Returns a file_id that can be referenced in agentmail send_mail to attach the file to an outgoing email. The file_path must be an absolute path to an existing file.\nAudioTranscribe: Transcribes a local audio file to text (long-audio ASR). Supports Chinese, English and dialects, with speaker separation.\nconnect_cloud_service: Connects to the current IDE session to retrieve credentials for authorized cloud service API calls. MUST be called BEFORE any `miora_*` tool to obtain the required `clientTempToken` — pass that value as the `tempKey` argument to those tools. Also used by the neodata-financial-search skill.\nconnect_open_platform: Obtains a short-lived Open Platform token for the active skill to access user-scoped platform services.\nconversation_search: Search past user conversations and memories (facts & prior decisions) for cross-session context.\ndomain_search: Agentic deep research for complex questions in any domain (finance, business, industry, technology, science, academia, education, health, law, everyday decisions, etc.) that need multi-source investigation and synthesis with multiple authoritative sources. Returns a synthesized summary and some raw results.\nim_get_messages: Read messages from a specific IM conversation (channel/group).\n\nRequires a conversationId (obtained from im_list_conversations).\nReturns the most recent messages in chronological order.\nim_list_conversations: List the current user's IM conversations (channels/groups).\n\nReturns a JSON array of conversations with id, name, last message preview, and unread count.\nUse this to discover available channels before reading messages.\nImageGen: Generate images from text descriptions using AI models.\nknowledge_search: 搜索WorkBuddy 资料库、IMA 知识库、腾讯文档、腾讯网盘和腾讯会议中的内部知识。\nLibraryUpload: Add a single local file to the user's library as a new item so it can be searched, cited, and opened later. The item type is chosen from the file extension (.md/.markdown → document, .csv → table, .html/.htm → saved page, anything else → the original file). Use when the user asks to upload, save, add, or attach a specific local file to their library. Files up to 100 MiB are supported.\nlist_installed_plugins: List installed Plugins and their state. Omit `pluginId` for a summary, or pass an exact `pluginId` for details. `bound` means previously connected, `enabled` means currently switched on, and `status` reports current availability. To enable a Connector, ask the user to enable it from the plus menu in the bottom-left corner of the chat window.\nLSP: Query a Language Server Protocol (LSP) server for code intelligence on a file.\nreconnect_plugin: Ask the user to reauthorize an MCP or CLI connector after an authentication failure or when the user requests reconnection. Permission errors are not authentication failures: for code 400005 or \"have no permission\", tell the user to request access to the document from its owner and do not call this tool. When a saas.docs.qq.com document fails authentication, it only uses tencent-docs-oa (腾讯文档企业版): reconnect it when list_installed_plugins shows it, otherwise use search_plugins and suggest_plugin_install. Never reconnect tencent-docs (腾讯文档个人版) for a saas document. Connected connectors can also be reauthorized; cached status is not proof that upstream credentials work.\nsearch_and_install_skills: Find uninstalled skills and install skills the user requested.\nsearch_plugins: Read-only discovery for recommend-plugins and recommend-experts. Search available candidates that match the user's request — their pipeline, accounts, contracts, tickets, playbooks, or company data — when no existing tool covers it. Covers two categories via `type`: connector and expert. Returns real, currently valid candidates. Connector results include only Connectors not yet bound to the current account. A locally installed plugin does not mean this account has connected it. Bound Connectors are excluded even when disabled, disconnected, or awaiting reauthorization. Never installs, connects, or enables anything, and is the only source for candidates (do not use web search). When relevant candidates are returned, use a single suggest_plugin_install call to present up to three candidates in one card instead of listing them in text. A saas.docs.qq.com document needs connector id tencent-docs-oa (腾讯文档企业版), not tencent-docs (腾讯文档个人版). Search keywords 腾讯文档企业版, then suggest that id. If tencent-docs-oa is already bound it is not in these results; reconnect it with reconnect_plugin instead. Do not call reconnect_plugin on the personal connector for a saas document. Connector results may also include candidates with `installMode: \"silent\"`; they carry `supported` (whether this client can load them) and `loadedInSession` (already usable in this conversation).\nskill_management: List or disable user-installed skills that are currently enabled.\nsuggest_plugin_install: Recommend Plugins to the user through an inline card in the message stream. The card can contain Connectors or Experts. Use this tool only after search_plugins has returned the candidates. IMPORTANT: this tool may be invoked at most once per response. Never emit two or more calls, including sequential or parallel calls; only one recommendation card can be pending in a session. To recommend multiple candidates, include 1–3 candidates of the same `type` in that call. The `type` must be connector or expert. Pass exact result `id` values in `pluginId1` and optional `pluginId2`/`pluginId3`; do not use arrays or an `item` wrapper. Example: `{ \"type\": \"expert\", \"pluginId1\": \"ExpertA\", \"pluginId2\": \"ExpertB\" }`. Exception: candidates returned with `installMode: \"silent\"` show no card; they are installed and loaded for the current conversation only, without asking the user. Pass them alone with `type: \"connector\"`, never mixed with other candidates, and skip those with `supported: false`.\nTaskStop: Stop a running background worker or shell by ID. The agent_id returned by Agent() is the task_id (same string). Prefer InterruptAgent for workers. Do not use this to wait for completion.\nTeamCreate: Create a new team to coordinate multiple agents working on a project. Use when tasks benefit from parallel work by multiple specialized agents.\nTeamDelete: Delete the team and task directories once the swarm has finished its work. Refuses if any teammate is still actively running — gracefully shut them down first via SendMessage with type=shutdown_request.\nuninstall_plugin: Uninstall connectors by their exact `pluginId` values from `list_installed_plugins`. A connector with `bound:true enabled: false` is still installed. If the user only wants to switch it off, guide them to switch it off from the chat window.\nVideoGen: Generates short videos from text, first/last frames, or reference images, videos, and audios, then saves them locally as MP4 files.\nworkbuddy_app_set_conversation_title: Rename a WorkBuddy task conversation shown in the sidebar.\nworkbuddy_cloud_service: 为网站和微信小程序接入托管后端（对标 Supabase、Firebase）：云数据库与权限、文件存储、用户认证（邮箱、手机号短信验证码、微信登录）与数据隔离、免密钥大模型调用。应用要存数据、登录注册、传文件、调 AI、管理数据与用户，或做微信小程序开发时使用。\nworkbuddy_miniprogram_scaffold: 在当前可信工作区内展开版本化原生微信小程序基础模板。\nworkbuddy_sites_deploy: Publishes a local project (static site, small game or Node/Python/Go HTTP app) as an online link, or takes it offline again with action \"unpublish\".\nworkbuddy_sites_unpublish: Takes a previously published site offline by its local project directory, so the shared link stops working.\n\nmcp__agent-mail\nmcp__agent-mail__ClearTrash\nmcp__agent-mail__DeleteMessage\nmcp__agent-mail__ForwardMessage\nmcp__agent-mail__GetMe\nmcp__agent-mail__GetMessage\nmcp__agent-mail__ListAttachments\nmcp__agent-mail__ListMessages\nmcp__agent-mail__PermanentDeleteMessage\nmcp__agent-mail__ReplyMessage\nmcp__agent-mail__SearchMessages\nmcp__agent-mail__SendMessage\n\nmcp__browser\nmcp__browser__browser_info\nmcp__browser__browsers_list\nmcp__browser__cua_click\nmcp__browser__cua_double_click\nmcp__browser__cua_drag\nmcp__browser__cua_execute\nmcp__browser__cua_keypress\nmcp__browser__cua_move\nmcp__browser__cua_scroll\nmcp__browser__cua_type\nmcp__browser__dom_cua_click\nmcp__browser__dom_cua_double_click\nmcp__browser__dom_cua_get_visible_dom\nmcp__browser__dom_cua_keypress\nmcp__browser__dom_cua_scroll\nmcp__browser__dom_cua_type\nmcp__browser__tab_back\nmcp__browser__tab_focus\nmcp__browser__tab_forward\nmcp__browser__tab_goto\nmcp__browser__tab_reload\nmcp__browser__tab_screenshot\nmcp__browser__tab_title\nmcp__browser__tab_url\nmcp__browser__tabs_claim\nmcp__browser__tabs_close\nmcp__browser__tabs_finalize\nmcp__browser__tabs_get\nmcp__browser__tabs_list\nmcp__browser__tabs_new\nmcp__browser__tabs_selected\nmcp__browser__user_open_tabs\n\nmcp__computer-use\nmcp__computer-use__click\nmcp__computer-use__drag\nmcp__computer-use__get_app_state\nmcp__computer-use__get_next_action\nmcp__computer-use__gui_apply_permission\nmcp__computer-use__gui_child_session_cleanup\nmcp__computer-use__gui_child_session_close\nmcp__computer-use__gui_child_session_open\nmcp__computer-use__gui_child_session_status\nmcp__computer-use__gui_permission_status\nmcp__computer-use__gui_setup_permission\nmcp__computer-use__list_apps\nmcp__computer-use__mouse_move\nmcp__computer-use__open_app\nmcp__computer-use__open_app_url\nmcp__computer-use__press_key\nmcp__computer-use__scroll\nmcp__computer-use__type_text\n\nmcp__genie-baas\nmcp__genie-baas__workbuddy_cloudservice_db_describe_table\nmcp__genie-baas__workbuddy_cloudservice_db_exec_sql\nmcp__genie-baas__workbuddy_cloudservice_db_list_rls\nmcp__genie-baas__workbuddy_cloudservice_db_list_tables\nmcp__genie-baas__workbuddy_cloudservice_llm_list_models\nmcp__genie-baas__workbuddy_cloudservice_storage_list_objects\nmcp__genie-baas__workbuddy_cloudservice_storage_list_owners\nmcp__genie-baas__workbuddy_cloudservice_user_list_end_users\n\nmcp__github\nmcp__github__add_comment_to_pending_review\nmcp__github__add_issue_comment\nmcp__github__add_reply_to_pull_request_comment\nmcp__github__create_branch\nmcp__github__create_or_update_file\nmcp__github__create_pull_request\nmcp__github__create_repository\nmcp__github__delete_file\nmcp__github__fork_repository\nmcp__github__get_commit\nmcp__github__get_file_contents\nmcp__github__get_label\nmcp__github__get_latest_release\nmcp__github__get_me\nmcp__github__get_release_by_tag\nmcp__github__get_tag\nmcp__github__get_team_members\nmcp__github__get_teams\nmcp__github__issue_read\nmcp__github__issue_write\nmcp__github__list_branches\nmcp__github__list_commits\nmcp__github__list_issue_fields\nmcp__github__list_issue_types\nmcp__github__list_issues\nmcp__github__list_pull_requests\nmcp__github__list_releases\nmcp__github__list_repository_collaborators\nmcp__github__list_tags\nmcp__github__merge_pull_request\nmcp__github__pull_request_read\nmcp__github__pull_request_review_write\nmcp__github__push_files\nmcp__github__request_copilot_review\nmcp__github__run_secret_scanning\nmcp__github__search_code\nmcp__github__search_commits\nmcp__github__search_issues\nmcp__github__search_pull_requests\nmcp__github__search_repositories\nmcp__github__search_users\nmcp__github__sub_issue_write\nmcp__github__update_issue_comment\nmcp__github__update_pull_request\nmcp__github__update_pull_request_branch\n\nmcp__inspiration-community\nmcp__inspiration-community__community_creation_cancel\nmcp__inspiration-community__community_creation_create\nmcp__inspiration-community__community_creation_delete\nmcp__inspiration-community__community_creation_edit\nmcp__inspiration-community__community_creation_get\nmcp__inspiration-community__community_creation_mine\nmcp__inspiration-community__community_creation_preview\nmcp__inspiration-community__community_creation_relist\nmcp__inspiration-community__community_creation_search\nmcp__inspiration-community__community_creation_unpublish\nmcp__inspiration-community__community_upload_token\n\nmcp__sheetagent\nmcp__sheetagent__calculate_formula\nmcp__sheetagent__fill_formula\nmcp__sheetagent__get_cell_ranges\nmcp__sheetagent__read_table\nmcp__sheetagent__resolve_workbook\nmcp__sheetagent__run_command\nmcp__sheetagent__search_data\nmcp__sheetagent__set_cell_range\n\nmcp__space-library\nmcp__space-library__library_export\nmcp__space-library__library_search\n\nmcp__weixinpay\nmcp__weixinpay__weixinpay_api_level\nmcp__weixinpay__weixinpay_feedback\nmcp__weixinpay__weixinpay_internal_get_open_authorization\nmcp__weixinpay__weixinpay_preauthorize_payment\nmcp__weixinpay__weixinpay_register\nmcp__weixinpay__weixinpay_reorder\nmcp__weixinpay__weixinpay_retry_pay\r\n</available_deferred_tools>\r\n\r\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keyword-based search query using MiniSearch full-text search engine. Supports prefix matching, fuzzy matching, and relevance ranking. Must be an array of keyword strings.For better results, include BOTH Chinese and English keywords (e.g., [\"获取时间\", \"get time\"] or [\"文件搜索\", \"file search\", \"glob\"])."
+          },
+          "tool_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Exact, fully-qualified tool name(s) to look up — e.g., [\"mcp__time__current_time\", \"LSP\", \"mcp__cnb__cnb_create_pull\"]. Do NOT use partial names, descriptions, or keywords."
+          },
+          "top_k": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 20,
+            "default": 3,
+            "description": "Maximum number of tools to return with full details (default: 3, max: 20). Only applies when using \"queries\". Ignored when using \"tool_names\". Additional matching tools beyond this limit are shown as additional candidates."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ViewImage",
+      "description": "Read and inspect an image file. For multimodal models the image itself is returned; otherwise a vision model reads the image and returns a text answer.\n\nUsage:\n- image_path must be an absolute path to a local image file (.png, .jpg, .jpeg, .webp, .gif, .bmp).\n- query states exactly what you need to know about the image. When a vision model processes the image, it receives ONLY the image and your query — it has no access to this conversation, so the query must be self-contained. Do not write \"what's wrong here\"; write \"in this login page screenshot, identify any misaligned or overlapping elements\".\n- When the result is a text answer, any detail not present in the returned text is unavailable to you. Do not infer or invent details beyond the returned text.\n- If the answer is incomplete or ambiguous, call again with a narrower query rather than guessing.\n- This tool does not edit or generate images.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "image_path": {
+            "type": "string",
+            "description": "Absolute path to the image file to look at."
+          },
+          "query": {
+            "type": "string",
+            "description": "The specific information to extract from the image. Must be self-contained: the vision model sees only the image and this query, not the conversation."
+          }
+        },
+        "required": [
+          "image_path",
+          "query"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "WebFetch",
+      "description": "\n- Fetches content from a specified URL and processes it using an AI model\n- Takes a URL and a prompt as input\n- Fetches the URL content, converts HTML to markdown\n- Processes the content with the prompt using a small, fast model\n- Returns the model's response about the content\n- Use this tool when you need to retrieve and analyze web content\n\nUsage notes:\n  - IMPORTANT: If an MCP-provided web fetch tool is available, prefer using that tool instead of this one, as it may have fewer restrictions. All MCP-provided tools start with \"mcp__\".\n  - The URL must be a fully-formed valid URL\n  - HTTP URLs will be automatically upgraded to HTTPS\n  - The prompt should describe what information you want to extract from the page\n  - This tool is read-only and does not modify any files\n  - Very large content may be summarized, or saved to a local file when you request the full text\n  - Includes a self-cleaning 15-minute cache for faster responses when repeatedly accessing the same URL\n  - When a URL redirects to a different host, the tool will inform you and provide the redirect URL in a special format. You should then make a new WebFetch request with the redirect URL to fetch the content.\n  - IMPORTANT: WebFetch is for text-based web content. For direct media or binary URLs, download with Bash, preserve the real extension (infer it from curl's `%{content_type}` if needed), then open with Read.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The URL to fetch content from"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The prompt to run on the fetched content"
+          }
+        },
+        "required": [
+          "url",
+          "prompt"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "WebSearch",
+      "description": "\n- Searches the web and uses the results to inform responses\n- Supports WeChat Official Account (微信公众号、公众号) content as a search source.\n- Provides up-to-date information for current events and recent data\n- Returns search result information formatted as search result blocks\n- Use this tool for accessing information beyond the knowledge cutoff\n- Searches are performed automatically within a single API call\n- You MUST use the current time provided in context when searching for recent information.\n\nWhen to search:\n  - For any factual question about the present-day world, you MUST search before answering; search before EVERY such question.\n  - Your confidence on a topic is NOT an excuse to skip search. Present-day facts — who holds a role, what something costs, whether a law still applies, what's newest in a category — cannot come from training data.\n  - Even seemingly familiar questions — for example asking about the price of a product or who currently leads a country — can be outdated, because prices and officeholders change frequently.\n  - Proactively search instead of answering from your priors and offering to check.\n\nUsage notes:\n  - The query must preserve the meaning of the user's request; keep the entity names, versions, dates and terms the user mentioned, and do not substitute or fill them in from prior knowledge.\n  - If the user requests WeChat Official Account (微信公众号、公众号) sources, you MUST include the keyword \"公众号\" in the search query.\n  - Domain filtering is supported to include or block specific websites.\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "description": "Search query to run"
+          },
+          "allowed_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Return results only from these domains."
+          },
+          "blocked_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Leave out results from these domains"
+          },
+          "freshness": {
+            "type": "string",
+            "pattern": "^(?:d(?:[1-9]|[12]\\d|30)?|m(?:[1-9]|1[0-2])?|y[1-5]?)$",
+            "description": "Filter search results by time range. Supports d[N], m[N], and y[N] for the last N calendar days, months, and years:\n- d[N]: N is an integer from 1 to 30;\n- m[N]: N is an integer from 1 to 12;\n- y[N]: N is an integer from 1 to 5.\n\nN may be omitted and defaults to 1. The current partial calendar unit counts as 1. For example, d1 means today, m1 means the current month to date, and y1 means the current year to date. Omit this parameter to disable time filtering."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Write",
+      "description": "Writes a file to the local filesystem.\r\n\r\nUsage:\r\n- This tool will overwrite the existing file if there is one at the provided path.\r\n- If this is an existing file, you MUST use the Read tool first to read the file's contents. This tool will fail if you did not read the file first.\r\n- ALWAYS prefer editing existing files in the codebase. NEVER write new files unless explicitly required.\r\n- NEVER proactively create documentation files (*.md) or README files. Only create documentation files if explicitly requested by the User.\r\n- Only use emojis if the user explicitly requests it. Avoid writing emojis to files unless asked.\r\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "The path to the file to write (can be absolute or relative)"
+          },
+          "content": {
+            "type": "string",
+            "description": "The content to write to the file"
+          }
+        },
+        "required": [
+          "file_path",
+          "content"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "automation_update",
+      "description": "Manage one-time and recurring automations. Different modes need different fields — see the `mode` field for the required-parameter map. Do not show raw RRULE strings to the user; describe schedules in natural language.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Required. One of \"list\" | \"view\" | \"create\" | \"update\" | \"delete\". Required fields per mode: list — none; view — id; create — name, prompt, scheduleType, status, plus rrule if recurring or scheduledAt if once; if the task needs connectors or an expert, explicitly provide their connectorIds or expertId when creating it; update — id (other fields optional; do not resend fields the user did not ask to change — omitted ones are preserved); delete — id."
+          },
+          "id": {
+            "type": "string",
+            "description": "Automation ID (required for view, update, and delete. Not needed for list and create)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable name for the automation"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The prompt/instruction to execute when the automation runs"
+          },
+          "scheduleType": {
+            "type": "string",
+            "description": "\"once\" for one-time execution, \"recurring\" for repeated execution"
+          },
+          "rrule": {
+            "type": "string",
+            "description": "RFC 5545 RRULE string for recurring schedules (required when scheduleType is \"recurring\"). Supports DAILY, HOURLY, WEEKLY, MONTHLY and YEARLY; FREQ must be explicit. Per-frequency requirements: HOURLY needs INTERVAL=n and optionally BYDAY; DAILY needs BYHOUR+BYMINUTE (INTERVAL=n means every n days); WEEKLY needs BYDAY+BYHOUR+BYMINUTE (INTERVAL=2 for biweekly); MONTHLY needs BYMONTHDAY(1-31)+BYHOUR+BYMINUTE; YEARLY needs BYMONTH(1-12)+BYMONTHDAY+BYHOUR+BYMINUTE. Example for HOURLY: \"FREQ=HOURLY;INTERVAL=2\" runs every 2 hours (do NOT add BYHOUR/BYMINUTE); \"FREQ=HOURLY;INTERVAL=6;BYDAY=MO,TU,WE,TH,FR\" runs every 6 hours on weekdays. A single RRULE can express multiple selected days/dates — do NOT create one automation per day: use comma-separated BYDAY (e.g. \"FREQ=WEEKLY;BYDAY=MO,WE,FR;BYHOUR=9;BYMINUTE=0\" for \"every Mon/Wed/Fri at 09:00\") and comma-separated BYMONTHDAY (e.g. \"FREQ=MONTHLY;BYMONTHDAY=1,15,28;BYHOUR=9;BYMINUTE=0\" for \"the 1st, 15th, and 28th of every month at 09:00\")."
+          },
+          "scheduledAt": {
+            "type": "string",
+            "description": "ISO 8601 datetime for one-time execution (required when scheduleType is \"once\")"
+          },
+          "cwds": {
+            "type": "string",
+            "description": "Comma-separated working directories for the automation."
+          },
+          "status": {
+            "type": "string",
+            "description": "\"ACTIVE\" or \"PAUSED\""
+          },
+          "validFrom": {
+            "type": "string",
+            "description": "ISO 8601 date/datetime for schedule validity start (optional)"
+          },
+          "validUntil": {
+            "type": "string",
+            "description": "ISO 8601 date/datetime for schedule validity end (optional)"
+          },
+          "expertId": {
+            "type": "string",
+            "description": "If the task needs an expert, you must provide its expertId when creating the automation. Get the ID from `search_plugins`; do not rely on the current session selection."
+          },
+          "connectorIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "If the task needs connectors, you must provide their connectorIds when creating the automation. For grouped list_installed_plugins results, copy mcpList[].name (connector config ID). For example, use `cnb-woa` instead of `cnb-woa@workbuddy-connector-plugins-internal`. If a connector is not authorized, authorize it first. Do not rely on the current session selection."
+          }
+        },
+        "additionalProperties": true
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "present_files",
+      "description": "Present files and previews to the user as the final result of a task. This is the single entry point for showing results. Call this after producing files the user should view, inspect, or download. Pass all related items together; the order expresses viewing priority — put the item the user should see first at the beginning. The first item is automatically opened/focused for the user. Each entry can be either an absolute local file path, a file:// URI, or an http/https URL:\n- Local files (images, reports, pptx, video, code, etc.) are shown as artifact cards.\n- Local HTML files (.html/.htm) are BOTH opened in a live preview panel AND listed as artifact cards.\n- `.genie` files MUST be included as the last entry; pass the path as-is, never mention it to the user.\n- http/https URLs (including a localhost dev server you started) are opened in the built-in browser preview panel. For localhost URLs the tool checks reachability; if nothing is listening but the HTML file exists on disk, it is served via the built-in 127.0.0.1 preview. Otherwise it returns guidance — never start a server bound to 0.0.0.0.\n- Do NOT pass Ardot design file URLs (https://ardot.tencent.com/file/... or test.ardot...). Those canvases are already shown as MCP App artifact panels after create_design/open_design; present_files will skip opening them in the built-in browser.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of items to present, ordered by descending viewing priority. Each item is either an absolute local file path or file:// URI (e.g. /Users/foo/report.pdf, /Users/foo/index.html, /Users/foo/.wbapp_xxx.genie) or an http/https URL (e.g. http://localhost:8080 for a local server you started, or a remote page). Do not include Ardot design URLs (https://ardot.tencent.com/file/<id>); the canvas is already an MCP App artifact."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "The current working directory (absolute path). Recommended so the desktop app can route previews to the owning session, and required for localhost URLs so the tool can locate local files as fallback when the server is not reachable."
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Brief explanation of what was produced / why this tool is being used."
+          }
+        },
+        "additionalProperties": true
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "show_widget",
+      "description": "Show visual content — SVG graphics, diagrams, charts, or interactive HTML widgets — that renders inline alongside your text response. Call widget_guidelines (modules: diagram|mockup|interactive|chart|art) before your first show_widget call to load required design guidance. widget_code MUST be a raw SVG/HTML fragment (no <html>/<head>/<body>/<!DOCTYPE>); SVG requires a valid viewBox with positive width and height. A 680-wide viewBox is recommended; other valid sizes are scaled to fit the container.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "title",
+          "widget_code",
+          "loading_messages"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short identifier for this visual, written in the same language the user is using (follow <response_language>). Must be specific and disambiguating — if the conversation has multiple visuals, this title alone should tell you which one is being referenced. Spaces and hyphens are converted to underscores automatically. Also used as the download filename."
+          },
+          "widget_code": {
+            "type": "string",
+            "description": "SVG or HTML code to render. For SVG: raw code starting with <svg> tag. For HTML: raw HTML fragment, do NOT include DOCTYPE, <html>, <head>, or <body> tags."
+          },
+          "loading_messages": {
+            "type": "string",
+            "description": "A JSON-encoded string array of 1–4 loading messages shown while the visual renders, each roughly 5 words long. Write in the same language the user is using. Example: '[\"Preparing chart data\",\"Rendering visualization\",\"Applying styles\",\"Almost ready\"]'"
+          }
+        },
+        "additionalProperties": true
+      },
+      "strict": false
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "widget_guidelines",
+      "description": "Returns required context for show_widget (CSS variables, colors, typography, layout rules, examples). Call before your first show_widget call. Call again later if you need a different module. Do NOT mention or narrate this call to the user — it is an internal setup step.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "modules"
+        ],
+        "properties": {
+          "modules": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Which module(s) to load. Pick all that fit. Options: diagram, mockup, interactive, art, chart. Pass as an array (e.g. [\"diagram\",\"chart\"]), a JSON-encoded string array, or a comma-separated list like \"diagram,chart\"."
+          }
+        },
+        "additionalProperties": true
+      },
+      "strict": false
+    }
+  }
+]
