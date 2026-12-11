@@ -294,8 +294,10 @@ def write_slot_files(snap, slots):
 # ---------------------------------------------------------------- write
 
 def w(path, text):
+    # newline="\n": on Windows the default text mode would write CRLF,
+    # making on-disk files differ from their sha1 in analysis.md
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
 
@@ -434,7 +436,7 @@ def harvest(recs, out_root, date):
             src_note = ("system prompt" if all("from tools" not in b
                                                for b in raw_blocks)
                         else "tools descriptions (not the system prompt)")
-            with open(tpl_path, "a", encoding="utf-8") as f:
+            with open(tpl_path, "a", encoding="utf-8", newline="\n") as f:
                 f.write("\n## dynamic slots OUTSIDE the system prompt\n\n"
                         "- skill list (%d skills): injected in %s; harvested "
                         "under [../skills/](../skills/) — index.json, raw "

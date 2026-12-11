@@ -26,6 +26,10 @@ system prompt 不是一段固定文本，而是 WorkBuddy 每次请求**现拼�
 ## 二、为什么要多条合并（harvest 的去重逻辑）
 
 同一场景连发几条，system prompt 往往逐字节相同（只有时间戳变），
+**跨会话同样成立**（2026-12-11 实测：3 个新会话的完整 harness prompt 仅
+`memory_system` 一块不同——内容就是工作区 memory 目录路径；其余 30 块
+逐字节一致）。所以想钓出新的槽，靠的不是多开会话，而是换**场景维度**：
+工作区、通道、插件开关、版本。
 `harvest_assets.py` 按 sha1 去重，只保留 unique 版本；不同场景之间
 system prompt 不同，全部保留并各自做块清单（`analysis.md`）。
 所以**宁可多抓**：重复的会被丢掉，不重复的就是新信息。
