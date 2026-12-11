@@ -1,0 +1,6 @@
+output/
+output_backup_*/
+work/
+__pycache__/
+*.pyc
+.env

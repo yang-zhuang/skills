@@ -1,0 +1,11 @@
+# 每行一个微信公众号文章链接，以 # 开头的行会被忽略
+# 换成你要抓取的文章即可；也可以直接把链接作为命令行参数传入
+https://mp.weixin.qq.com/s/ODRSkTsJV9Cdwgj2wFM6mA
+https://mp.weixin.qq.com/s/Pi6KOcDAqnolmdnO5FXv_A
+https://mp.weixin.qq.com/s/pIDhF8RI9uyntkJjy7DnmQ
+https://mp.weixin.qq.com/s/QkoIWY2tFju9CRrSeTXADw
+https://mp.weixin.qq.com/s/Nevx4Hccreib_r3cApPqkA
+https://mp.weixin.qq.com/s/XEo9wCapa_PcrPhd9A8zBA
+https://mp.weixin.qq.com/s/X4MDGpQh5n7xyT7_Sn2JRg
+https://mp.weixin.qq.com/s/PwxGUePGWirCNEJgrLShyw
+https://mp.weixin.qq.com/s/zHTg7CJ0O5iYwZdKCatVFg
