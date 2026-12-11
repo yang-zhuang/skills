@@ -136,6 +136,10 @@ assets/               版本快照库（README.md 说明结构，日期目录由
   撞进代理。请求头 `X-Agent-Purpose: conversation:compact` 可识别这种捕获。
 - 代理被回收：用 `&` 起的后台进程会随 shell 会话结束而死。长跑捕获用
   托管后台任务或独立终端；每轮开工先 `netstat -ano | grep :8787` 确认活着。
+- **代理死了 → WorkBuddy 里自定义模型显示"不可用"（2026-12-11 实测）**：
+  models.json 的 url 指着代理，代理进程一没，端点就是无人监听的死端口，
+  不是网络故障。**兜底做法**：models.json 是列表，保留一条 url 直连真实
+  上游的副本条目；代理挂了就 UI 切直连条目，秒级恢复，不用改文件。
 - 请求头是 metadata 金矿：`X-Agent-Purpose`（通道）、`X-Client-Version`
   （产品版本，记进 capture-summary）、`X-Conversation-ID`（同一对话的多条
   请求可归组）。
