@@ -6,3 +6,4 @@ demo_captures/
 demo_assets/
 __pycache__/
 *.pyc
+proxy.log
