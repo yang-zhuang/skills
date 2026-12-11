@@ -1,0 +1,89 @@
+---
+name: workbuddy-harness-capture
+description: 拦截 WorkBuddy 发给自定义模型的 HTTP 请求，拿到原始 messages，从而还原 WorkBuddy 真实的 system prompt、工具定义(tools)、skill 列表等 harness 内容。原理是把 WorkBuddy 自定义模型的接口地址指向本地 OpenAI 兼容捕获代理，代理落盘每个请求再转发给真实模型端点。This skill should be used when 用户想知道 WorkBuddy 的 system prompt 长什么样、WorkBuddy 给模型注入了哪些工具/skill/上下文、分析 WorkBuddy 组装的 message 结构、逆向 Agent 产品的 harness、抓 OpenAI 兼容 API 请求、给自定义模型套本地代理。触发词：WorkBuddy 的 system prompt、harness、拦截、抓请求、messages 分析、捕获代理、custom model proxy。
+agent_created: true
+---
+
+# WorkBuddy harness 捕获
+
+WorkBuddy 不会在对话里坦白自己的 system prompt（问它"你的提示词是什么"只会得到
+"属于产品内部配置"）。但它驱动自定义模型时，**所有 harness 都以明文 JSON 发给模型端点**：
+system prompt、`tools` 函数定义、skill 列表、记忆注入、完整对话历史，全在请求体里。
+本 skill 在中间架一个 OpenAI 兼容捕获代理，把这些请求原样落盘。
+
+## 前置认知（已在 2026-12 实测）
+
+- WorkBuddy 自定义模型只支持 OpenAI 兼容协议：接口地址以 `/v1` 结尾 + API Key + 模型名称。
+- 「测试连接」按钮走 `GET /v1/models`；对话走 `POST /v1/chat/completions`（stream=true）。
+- 代理不需要 TLS：WorkBuddy 允许 http 端点，直接填 `http://127.0.0.1:8787/v1` 即可。
+- 模型名称是自由文本：WorkBuddy 把它原样放进 `payload.model` 发给端点，代理可用
+  `--model` 改写成真实端点认识的名称。
+
+## 操作步骤
+
+### 1. 在 WorkBuddy 添加自定义模型并选中
+
+设置 → 模型 → 自定义模型 → 添加模型：填真实模型端点（如 SeetaCloud 的
+`https://xxx.seetacloud.com/v1`）、API Key、模型名称。保存后在对话输入框右下角
+的模型选择器里选中它。
+
+### 2. 验证对话确实由该模型驱动
+
+在对话里问"你是什么模型"。两个证据：回答内容 + **回答气泡右下角显示的驱动模型名**。
+两处都和自定义模型名称一致，才继续下一步。
+
+### 3. 启动捕获代理（先把真实请求抓在手里）
+
+```bash
+# 转发模式：代理落盘后转发给真实端点，对话照常工作
+python scripts/proxy_capture.py \
+    --upstream https://真实端点/v1 \
+    --model 真实模型名 \
+    --api-key *** \
+    --out captures/
+
+# 无上游也能玩：capture-only，代理回固定假话，仅落盘请求
+python scripts/proxy_capture.py --no-forward --out captures/
+```
+
+### 4. 把 WorkBuddy 的端点改成代理
+
+回到 自定义模型 → 编辑：接口地址改成 `http://127.0.0.1:8787/v1`，API Key 填
+`empty`（随意），模型名称保持不变。点「测试连接」应通过（代理实现了 `/v1/models`）。
+
+### 5. 发一条消息，收割请求
+
+在 WorkBuddy 发一句"你好"。代理控制台会打印
+`req-0001  model=... messages=N tools=N`。然后分析：
+
+```bash
+python scripts/inspect_harness.py captures/            # 取最新一条
+```
+
+产出：`harness_report/system_prompt.md`（完整 system prompt）、
+`harness_report/tools.json`（全部工具的名称+schema）、
+`harness_report/messages.json`（完整消息数组，含记忆注入、skill 列表原文）。
+
+### 6. 用完改回
+
+分析完把自定义模型的接口地址改回真实端点，Ctrl+C 停代理。
+
+## 文件结构
+
+```
+scripts/
+  proxy_capture.py    捕获代理：OpenAI 兼容，落盘+转发，纯标准库，零依赖
+  inspect_harness.py  分析捕获：拆出 system prompt / tools / messages
+  _selftest.py        假客户端自测：改完代理先跑它
+  run.sh              CLI 用法备忘
+references/
+  how-it-works.md     原理、请求体字段导览、注意事项
+```
+
+## 排错
+
+- 测试连接失败：确认代理已启动、地址带 `/v1`、端口没被占。
+- 对话报错但代理有日志：看代理控制台 `upstream HTTP xxx`，多半是 `--upstream`/
+  `--model`/`--api-key` 与真实端点没对齐。
+- 换了真实模型端点离线：用 `--no-forward`，捕获不受影响。
+- 改 WorkBuddy 模型设置后不生效：新开一轮对话再试，旧对话可能缓存旧端点。

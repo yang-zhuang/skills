@@ -1,0 +1,5 @@
+# 捕获产物与报告不入库（含 WorkBuddy 内部 prompt，按需本地留存）
+captures/
+harness_report/
+__pycache__/
+*.pyc
