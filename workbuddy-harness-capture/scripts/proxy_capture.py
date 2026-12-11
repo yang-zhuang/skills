@@ -85,36 +85,86 @@ def summarize_sse(buf):
 
 
 class CaptureStore:
-    """Saves each intercepted request as captures/req-NNNN.json (+ .reply.txt)."""
+    """Per-conversation capture layout (added after flat layout bit us):
+
+        captures/
+          index.jsonl                    one JSON line per capture (traceability)
+          <conversation-id>/             one dir per WorkBuddy conversation
+            req-0123-conversation.json          main chat thread
+            req-0124-conversation_topic.json    auxiliary thread (titler)
+            req-0125-conversation_compact.json  auxiliary thread (compactor)
+            req-0126-conversation_subagent.json subagent thread (if any)
+
+    Conversation comes from X-Conversation-ID; the thread kind from
+    X-Agent-Purpose / X-Agent-Type. Requests without conversation headers
+    land in _noconv/. The global req-NNNN counter is kept across dirs so
+    ordering is still obvious, and index.jsonl maps idx -> file + grouping.
+    """
 
     def __init__(self, outdir):
         self.outdir = outdir
         os.makedirs(outdir, exist_ok=True)
-        pat = re.compile(r"^req-(\d{4})\.json$")
-        existing = [int(mm.group(1)) for f in os.listdir(outdir)
-                    if (mm := pat.match(f))]
+        pat = re.compile(r"^req-(\d{4})(?:-[a-z_]+)?\.json$")
+        existing = []
+        for root, _dirs, files in os.walk(outdir):
+            for f in files:
+                mm = pat.match(f)
+                if mm:
+                    existing.append(int(mm.group(1)))
         self.index = max(existing, default=0)
         self.lock = threading.Lock()
+        self.paths = {}  # idx -> request file path
+
+    @staticmethod
+    def _hget(headers, name):
+        for k, v in headers.items():
+            if k.lower() == name:
+                return v
+        return None
 
     def save_request(self, path, payload, raw_headers, note=None):
+        conv = self._hget(raw_headers, "x-conversation-id") or "_noconv"
+        conv = re.sub(r"[^\w.\-]", "_", conv)[:40]
+        purpose = (self._hget(raw_headers, "x-agent-purpose") or "unknown")
+        atype = (self._hget(raw_headers, "x-agent-type") or "?")
+        slug = re.sub(r"[^\w]", "_", purpose)[:30]
         with self.lock:
             self.index += 1
             idx = self.index
-        fname = "req-%04d.json" % idx
+        fname = "req-%04d-%s.json" % (idx, slug)
+        cdir = os.path.join(self.outdir, conv)
+        os.makedirs(cdir, exist_ok=True)
+        full = os.path.join(cdir, fname)
         record = {
             "captured_at": now_str(),
             "request_path": path,
+            "conversation_id": conv if conv != "_noconv" else None,
+            "agent_purpose": purpose,
+            "agent_type": atype,
+            "root_request_id": self._hget(raw_headers, "x-root-request-id"),
             "headers": headers_for_log(raw_headers),
             "note": note,
             "request": payload,
         }
-        full = os.path.join(self.outdir, fname)
         with open(full, "w", encoding="utf-8") as f:
             json.dump(record, f, ensure_ascii=False, indent=2)
+        self.paths[idx] = full
+        with open(os.path.join(self.outdir, "index.jsonl"), "a",
+                  encoding="utf-8") as f:
+            f.write(json.dumps({
+                "idx": idx, "file": os.path.relpath(full, self.outdir).replace("\\", "/"),
+                "captured_at": record["captured_at"],
+                "conversation_id": record["conversation_id"],
+                "agent_purpose": purpose, "agent_type": atype,
+                "root_request_id": record["root_request_id"],
+            }, ensure_ascii=False) + "\n")
         return idx, full
 
     def save_response(self, idx, text, usage=None):
-        full = os.path.join(self.outdir, "req-%04d.reply.txt" % idx)
+        reqpath = self.paths.get(idx) or os.path.join(
+            self.outdir, "req-%04d.json" % idx)
+        full = reqpath[:-len(".json")] + ".reply.txt" if reqpath.endswith(".json") \
+            else reqpath + ".reply.txt"
         with open(full, "w", encoding="utf-8") as f:
             if usage:
                 f.write("# usage: %s\n\n" % json.dumps(usage, ensure_ascii=False))
@@ -138,6 +188,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):  # silence default access log
         pass
+
+    def handle(self):
+        # WorkBuddy closes keep-alive connections abruptly (WinError 10054);
+        # stdlib socketserver dumps a scary traceback for it — swallow those.
+        try:
+            super().handle()
+        except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
+            pass
 
     # ---- small utilities
 
@@ -194,8 +252,12 @@ class Handler(BaseHTTPRequestHandler):
         n_msgs = len(payload.get("messages", [])) if isinstance(payload, dict) else 0
         n_tools = len(payload.get("tools", [])) if isinstance(payload, dict) else 0
         stream = bool(payload.get("stream")) if isinstance(payload, dict) else False
-        print("[%s] req-%04d  model=%s  messages=%d  tools=%d  stream=%s -> %s"
-              % (now_str(), idx, model, n_msgs, n_tools, stream, path), flush=True)
+        conv = (self.headers.get("X-Conversation-ID") or "?")[:13]
+        purpose = self.headers.get("X-Agent-Purpose") or "?"
+        print("[%s] req-%04d  conv=%s  purpose=%s  model=%s  messages=%d  "
+              "tools=%d  stream=%s -> %s"
+              % (now_str(), idx, conv, purpose, model, n_msgs, n_tools,
+                 stream, path), flush=True)
 
         if self.no_forward:
             self._fake_response(stream, idx)

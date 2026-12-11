@@ -31,7 +31,15 @@ WorkBuddy（以及几乎所有 Agent 产品）调用模型的方式就是发一�
 - 只实现 WorkBuddy 实际用到的两个路由：`GET /v1/models`、
   `POST /v1/chat/completions`（其他路径 404/405 无所谓）。
 - SSE 透传用 chunked encoding 逐行转发，WorkBuddy 端打字机效果不受影响。
-- 落盘文件名 `req-NNNN` 单调递增，重启代理会扫描已有文件续号，不覆盖。
+- 落盘按会话分目录（解决全平铺无法区分 session 的问题）：
+  `captures/<conversation-id>/req-NNNN-<purpose>.json`，如
+  `req-0130-conversation.json`（主线程）、`req-0119-conversation_topic.json`
+  （起标题辅助线程）。conversation 取 `X-Conversation-ID`，purpose 取
+  `X-Agent-Purpose`；无这些头的落 `_noconv/`。全局 `req-NNNN` 计数器跨目录
+  递增保序，`captures/index.jsonl` 每行记录 idx→文件+会话+通道，可 grep。
+  同一会话内 main/auxiliary/subagent 线程靠 purpose 与 `X-Agent-Type`、
+  `X-Root-Request-ID` 区分。
+- 落盘文件名 `req-NNNN` 单调递增，重启代理会递归扫描已有文件续号，不覆盖。
 - 请求里的 `Authorization`、`Cookie` 落盘前脱敏（只留 6 字符前缀）。
 - `--model` 只改写 `payload["model"]` 这一个字段，其余原样转发。
 - 转发失败（上游挂了）返回 502 JSON，WorkBuddy 会报错，但请求已经落盘——

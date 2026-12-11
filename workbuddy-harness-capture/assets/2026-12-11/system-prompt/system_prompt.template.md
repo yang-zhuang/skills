@@ -485,7 +485,7 @@ douta-ai 的 5 条产品线流程推进与双目录版本同步；reliability-re
 
 stats: 30 constant | 1 slot | 0 optional
 
-round-trip check: template + capture #1 slot values rebuilds capture #1 (48050 chars) **byte-for-byte OK**
+round-trip check: template + capture #1 slot values rebuilds capture #1 (48246 chars) **byte-for-byte OK**
 
 Note: single-prompt snapshots cannot reconstruct a template — capture more scenarios (new chat, compact, other workspace, connectors on/off) and re-harvest.
 
@@ -493,7 +493,7 @@ Note: single-prompt snapshots cannot reconstruct a template — capture more sce
 
 These are not the main harness (different purpose, much shorter); full text is in `system_prompt.filled.md`:
 
-- 2081 chars, seen in: req-0045.json
+- 2081 chars, seen in: req-0119-conversation_topic.json
 
 ## dynamic slots OUTSIDE the system prompt
 

@@ -316,13 +316,19 @@ def harvest(recs, out_root, date):
     lines = ["# capture summary — %s" % date, ""]
     for path, rec, req in recs:
         hdr = rec.get("headers", {})
-        purpose = hdr.get("X-Agent-Purpose") or hdr.get("x-agent-purpose") or "?"
+        purpose = (rec.get("agent_purpose")
+                   or hdr.get("X-Agent-Purpose") or hdr.get("x-agent-purpose") or "?")
         ver = hdr.get("X-Client-Version") or hdr.get("x-client-version") or "?"
+        conv = (rec.get("conversation_id")
+                or hdr.get("X-Conversation-ID") or hdr.get("x-conversation-id")
+                or "?")
+        atype = (rec.get("agent_type") or hdr.get("X-Agent-Type")
+                 or hdr.get("x-agent-type") or "?")
         lines.append("- `%s` at %s  model=%s  messages=%d  tools=%d  "
-                     "channel=%s  client=%s" % (
+                     "channel=%s  type=%s  conv=%s  client=%s" % (
             os.path.basename(path), rec.get("captured_at", "?"),
             req.get("model"), len(req.get("messages", [])),
-            len(req.get("tools", [])), purpose, ver))
+            len(req.get("tools", [])), purpose, atype, str(conv)[:13], ver))
     lines += ["", "unique system prompts: %d   tools: %d" % (len(sysps), len(tools))]
     w(os.path.join(snap, "capture-summary.md"), "\n".join(lines) + "\n")
 
@@ -511,7 +517,10 @@ def main():
     paths = []
     for s in srcs:
         if os.path.isdir(s):
-            paths += sorted(glob.glob(os.path.join(s, "req-*.json")))
+            # recursive: works with both flat req-*.json and the newer
+            # per-conversation layout captures/<conv-id>/req-NNNN-*.json
+            paths += sorted(glob.glob(os.path.join(s, "**", "req-*.json"),
+                                      recursive=True))
         else:
             paths.append(s)
     recs = load_captures(paths)

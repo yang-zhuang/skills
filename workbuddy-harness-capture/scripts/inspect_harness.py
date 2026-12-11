@@ -27,7 +27,9 @@ import sys
 
 
 def find_latest(captures_dir):
-    files = sorted(glob.glob(os.path.join(captures_dir, "req-*.json")))
+    # recursive: flat req-*.json and per-conversation captures/<conv>/req-*.json
+    files = sorted(glob.glob(os.path.join(captures_dir, "**", "req-*.json"),
+                             recursive=True))
     if not files:
         sys.exit("no req-*.json found in %s — run proxy_capture.py first "
                  "and send one message in WorkBuddy" % captures_dir)
