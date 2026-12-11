@@ -64,7 +64,22 @@ python scripts/inspect_harness.py captures/            # 取最新一条
 `harness_report/tools.json`（全部工具的名称+schema）、
 `harness_report/messages.json`（完整消息数组，含记忆注入、skill 列表原文）。
 
-### 6. 用完改回
+### 6. 建立按日期的版本快照库（harness 会随产品升级漂移）
+
+单次捕获只是照片，`assets/` 才是版本史。按 `references/dynamic-harness.md`
+的场景菜单发多条消息（不同目录/记忆/connector 状态各钓一类动态块），
+然后 harvest 成一个日期目录：
+
+```bash
+python scripts/harvest_assets.py captures/ --out assets   # 默认今天日期
+```
+
+产出 `assets/2026-12-11/{system-prompt, tools, skills, diff-vs-上一日期.md}`：
+system prompt 按 sha1 去重、skill 块正则切成每技能一个文件、工具 schema
+存 manifest 指纹，并自动与 assets/ 里上一个日期 diff。产品升级后再跑一轮，
+新增一个日期目录，漂移一目了然。
+
+### 7. 用完改回
 
 分析完把自定义模型的接口地址改回真实端点，Ctrl+C 停代理。
 
@@ -73,11 +88,14 @@ python scripts/inspect_harness.py captures/            # 取最新一条
 ```
 scripts/
   proxy_capture.py    捕获代理：OpenAI 兼容，落盘+转发，纯标准库，零依赖
-  inspect_harness.py  分析捕获：拆出 system prompt / tools / messages
+  inspect_harness.py  分析单条捕获：拆出 system prompt / tools / messages
+  harvest_assets.py   多条捕获 -> assets/YYYY-MM-DD/ 版本快照 + 自动跨日期 diff
   _selftest.py        假客户端自测：改完代理先跑它
   run.sh              CLI 用法备忘
 references/
   how-it-works.md     原理、请求体字段导览、注意事项
+  dynamic-harness.md  动态 harness：场景菜单、去重合并、正则切 skill、diff 判读
+assets/               版本快照库（README.md 说明结构，日期目录由脚本生成）
 ```
 
 ## 排错

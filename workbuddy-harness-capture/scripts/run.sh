@@ -20,5 +20,11 @@ python scripts/proxy_capture.py --no-forward --out captures/
 # 4) WorkBuddy 发一条消息后分析（取 captures/ 最新一条）
 python scripts/inspect_harness.py captures/ --out harness_report
 
-# 5) 改完代理代码先自测
+# 5) 一轮场景菜单跑完，收进按日期的版本快照库（自动 diff 上一日期）
+python scripts/harvest_assets.py captures/ --out assets
+# 指定日期 / 指定多个文件：
+# python scripts/harvest_assets.py captures/ --date 2026-12-20 --out assets
+# python scripts/harvest_assets.py captures/req-0001.json captures/req-0003.json --out assets
+
+# 6) 改完代理代码先自测
 python scripts/_selftest.py http://127.0.0.1:8787

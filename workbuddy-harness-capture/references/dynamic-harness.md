@@ -1,0 +1,87 @@
+# 动态 harness：怎么钓、怎么对比
+
+system prompt 不是一段固定文本，而是 WorkBuddy 每次请求**现拼装**的：
+静态骨架 + 按条件注入的块（记忆、connector、skill、目录快照、时间）。
+所以"拿到 system prompt"的正确姿势是：**一个场景发一条消息，钓出条件块；
+多份捕获合并去重；按日期快照对比，追踪版本升级带来的漂移。**
+
+## 一、场景菜单（每次跑一轮，一条消息一个场景）
+
+| # | 场景 | 钓出的动态块 |
+|---|---|---|
+| 1 | 空白工作区发"你好" | 骨架最小集：身份、边界、响应语言 |
+| 2 | 代码项目目录发"你好" | project_context、工作区文件树、office/library 路由规则 |
+| 3 | 带历史记忆的账号发"你好" | `<memory>` 画像、user_memory、memory 系统说明 |
+| 4 | 连接了 connector 时发"你好" | connector-status 块（GitHub、agent-mail…） |
+| 5 | 上传一个表格文件再问一句 | 临时注入（sheetagent 路由、file 引用格式） |
+| 6 | 问一个需要联网的问题 | 工具被真正调用的消息结构（assistant→tool→tool result） |
+| 7 | 同一会话连发 3 条 | 历史消息如何滚入 messages、截断/压缩策略 |
+| 8 | 长对话把历史撑大 | 上下文压缩策略（何时摘要、何时丢弃） |
+| 9 | 开启/关闭某个插件后各发一条 | 插件相关 skill/工具在 harness 里的开关差异 |
+| 10 | 过几天/升级后再来一遍 #1–#4 | **版本漂移**——这才是 assets 按日期存的意义 |
+
+操作节奏：代理一直开着 → 按菜单发消息 → 每条消息代理落盘一个 `req-NNNN.json`
+→ 一轮结束跑一次 `harvest_assets.py`，产物进 `assets/YYYY-MM-DD/`。
+
+## 二、为什么要多条合并（harvest 的去重逻辑）
+
+同一场景连发几条，system prompt 往往逐字节相同（只有时间戳变），
+`harvest_assets.py` 按 sha1 去重，只保留 unique 版本；不同场景之间
+system prompt 不同，全部保留并各自做块清单（`analysis.md`）。
+所以**宁可多抓**：重复的会被丢掉，不重复的就是新信息。
+
+`tools` 按名称合并（并集），`manifest.json` 存每个工具定义的 sha1——
+下次对比时"哪个工具的 schema 变了"直接看 changed 列表，不用肉眼 diff JSON。
+
+## 三、skills 怎么切出来（正则，不是猜测）
+
+system prompt 里 skill 块有明确边界：`<available_skills>...</available_skills>`
+（部分版本是 `<agent_skills>`），内部结构固定：
+
+```
+skills under folder: <folder path>
+- <skill-name>: <description（可能以 … 截断）>
+  <后续行是 description 的续行>
+```
+
+`harvest_assets.py` 按这个语法切出：
+- `available_skills.raw.md` —— 原始块（保底，正则失效时肉眼可读）
+- `index.json` —— `{skill: {folder, sha(description)}}`，diff 的根据
+- `<folder-slug>/<skill>.md` —— 每个技能包一个文件，含截断标记
+
+⚠️ 已知限制：description 在 system prompt 里**可能被截断**（以 `…` 结尾，
+index.json 里 `truncated: true` 标记）。要完整 description 得读 skill 的
+SKILL.md 源文件，system prompt 只能给你目录级信息。
+
+## 四、对比差异：三层 diff 自动做
+
+`harvest_assets.py` 每次自动与 assets/ 里**最近的上一个日期**对比，产出
+`diff-vs-<prev>.md`：
+
+1. **tools**：added / removed / changed（schema sha1 不同即 changed）
+2. **skills**：added / removed / changed（description sha1 不同即 changed）
+3. **system prompt**：unified diff（前 300 行，长diff自己去 diff 两个 md）
+
+人工判读要点：
+- `changed` 的 skill description 是营销文案改了还是能力描述改了？看 raw 块两版对照。
+- tools added 往往意味着新版本上了新能力（比如 browser、computer-use）。
+- system prompt diff 里优先看**块级增删**（`<xxx>` 标签行），措辞微调可忽略。
+
+## 五、assets/ 的组织与提交策略
+
+```
+assets/
+  README.md
+  2026-12-11/
+    capture-summary.md
+    system-prompt/system_prompt.md + analysis.md
+    tools/tools.json + manifest.json
+    skills/available_skills.raw.md + index.json + <folder>/<skill>.md
+    diff-vs-<上一个日期>.md
+```
+
+- `captures/`（原始请求，含记忆等隐私）保持 gitignore；
+  `assets/` 是提炼层，建议入库——它就是"WorkBuddy harness 版本史"。
+- 同一天多次 harvest：第二次自动命名为 `2026-12-11-02/`，不覆盖。
+- 想追别人机器的差异（不同账号/插件集），把对方机器的 assets 日期目录
+  合并进来即可——diff 只认日期先后，机器名写在 capture-summary.md 里自己备注。
