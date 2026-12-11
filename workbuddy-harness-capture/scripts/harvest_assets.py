@@ -409,10 +409,16 @@ def harvest(recs, out_root, date):
         w(os.path.join(snap, "skills", "available_skills.raw.md"),
           "\n\n<!-- next capture -->\n\n".join(raw_blocks) + "\n")
         sindex = {}
+        dup_count = {}
         for folder, name, desc in skill_rows:
-            sindex[name] = {"folder": folder, "slug": folder_slug(folder),
-                            "sha": sha1(desc), "truncated": desc.endswith("…")}
-            w(os.path.join(snap, "skills", folder_slug(folder), name + ".md"),
+            # same name may appear twice (e.g. computer-use ships EN+ZH
+            # entries under one folder) — keep both, suffix the later ones
+            n = dup_count.get((folder_slug(folder), name), 0) + 1
+            dup_count[(folder_slug(folder), name)] = n
+            key = name if n == 1 else "%s-%02d" % (name, n)
+            sindex[key] = {"folder": folder, "slug": folder_slug(folder),
+                           "sha": sha1(desc), "truncated": desc.endswith("…")}
+            w(os.path.join(snap, "skills", folder_slug(folder), key + ".md"),
               "# %s\n\n- folder: `%s`\n- description (%d chars%s):\n\n%s\n"
               % (name, folder, len(desc),
                  ", TRUNCATED in system prompt" if desc.endswith("…") else "",
@@ -450,9 +456,12 @@ def harvest(recs, out_root, date):
 
 
 def find_prev(out_root, date):
-    base = re.match(r"^(\d{4}-\d{2}-\d{2})", date).group(1)
+    # Snapshot dirs are YYYY-MM-DD or same-day variants YYYY-MM-DD-NN.
+    # Lexicographic order matches chronological order here ("" < "-02" …),
+    # so a same-day -02 harvest diffs against the same-day baseline.
+    dated = re.compile(r"^\d{4}-\d{2}-\d{2}(-\d{2})?$")
     dates = [d for d in os.listdir(out_root)
-             if DATE_RE.match(d) and d < base]
+             if dated.match(d) and d < date]
     return max(dates) if dates else None
 
 

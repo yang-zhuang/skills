@@ -1,0 +1,206 @@
+{
+  "buddy-image-processing": {
+    "folder": "workbuddy-builtin",
+    "sha": "45ca1ba206143f71",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "buddy-multimodal-generation": {
+    "folder": "workbuddy-builtin",
+    "sha": "d105b67c81099ca5",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "cloud-service": {
+    "folder": "workbuddy-builtin",
+    "sha": "6f8f2f8e975bdcd1",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "expert-manager": {
+    "folder": "workbuddy-builtin",
+    "sha": "d2a9b6f5cf0aeb76",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "fast-file-sync": {
+    "folder": "C:\\Users\\lenovo\\.workbuddy\\skills",
+    "sha": "e5d2baf825f4a110",
+    "slug": "skills",
+    "truncated": true
+  },
+  "find-skills": {
+    "folder": "C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\codebuddy-plugins-official\\find-skills",
+    "sha": "47f7bee1bffc721f",
+    "slug": "find-skills",
+    "truncated": true
+  },
+  "geo-map-compliance-guard": {
+    "folder": "workbuddy-builtin",
+    "sha": "69bc8643cfe39c9b",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "github": {
+    "folder": "C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\workbuddy-connector-plugins-official\\github",
+    "sha": "57b96529211c180a",
+    "slug": "github",
+    "truncated": false
+  },
+  "library": {
+    "folder": "workbuddy-builtin",
+    "sha": "4c8f53b6038c0ec2",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "marketplace-skill-installer": {
+    "folder": "workbuddy-builtin",
+    "sha": "06a78af39e70b22e",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "mini-program-development": {
+    "folder": "workbuddy-builtin",
+    "sha": "e8a5a41dca1daea7",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "plugin-creator": {
+    "folder": "workbuddy-builtin",
+    "sha": "e290659a07eee639",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "recommend-experts": {
+    "folder": "workbuddy-builtin",
+    "sha": "54932b7f6c382d01",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "recommend-plugins": {
+    "folder": "workbuddy-builtin",
+    "sha": "728313154db6d58b",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "skill-creator": {
+    "folder": "workbuddy-builtin",
+    "sha": "ddec0d228d87b2a4",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "tdoc-orchestrator": {
+    "folder": "workbuddy-builtin",
+    "sha": "52b387e46b568fe9",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "tencent-docs": {
+    "folder": "workbuddy-builtin",
+    "sha": "454e230baac69cfb",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "tencent-saas-docs": {
+    "folder": "workbuddy-builtin",
+    "sha": "8a4e393f778c614a",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "tencent-xmind": {
+    "folder": "workbuddy-builtin",
+    "sha": "ea0dceae5108ae32",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "wecom-media-upload": {
+    "folder": "workbuddy-builtin",
+    "sha": "afe30c8136dc2f28",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "wecom-wedrive-reference": {
+    "folder": "workbuddy-builtin",
+    "sha": "20ff83b9f9cce0e8",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "weixinpay-feedback": {
+    "folder": "workbuddy-builtin",
+    "sha": "a8822ef171bc4b35",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "weixinpay-pay": {
+    "folder": "workbuddy-builtin",
+    "sha": "87b0dfc53b8a5081",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "weixinpay-register": {
+    "folder": "workbuddy-builtin",
+    "sha": "75f044693bf5ed1c",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "workbuddy-browser-use": {
+    "folder": "C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\workbuddy-browser-use\\browser-use",
+    "sha": "9e39c979cbbcc77f",
+    "slug": "browser-use",
+    "truncated": false
+  },
+  "workbuddy-computer-use": {
+    "folder": "C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\workbuddy-computer-use\\computer-use",
+    "sha": "3b3bd0bdcdbca78a",
+    "slug": "computer-use",
+    "truncated": false
+  },
+  "workbuddy-computer-use-02": {
+    "folder": "C:\\Users\\lenovo\\.workbuddy\\plugins\\cache\\workbuddy-computer-use\\computer-use",
+    "sha": "14e3875c0bdbead3",
+    "slug": "computer-use",
+    "truncated": false
+  },
+  "workbuddy-docx": {
+    "folder": "workbuddy-builtin",
+    "sha": "8c0762c3ae22f6fe",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "workbuddy-finance-skill": {
+    "folder": "workbuddy-builtin",
+    "sha": "23da9ac10b029793",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "workbuddy-local-office-edit": {
+    "folder": "workbuddy-builtin",
+    "sha": "e18eb1861b9d1057",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "workbuddy-office-routing": {
+    "folder": "workbuddy-builtin",
+    "sha": "9cb5216342b9f37d",
+    "slug": "workbuddy-builtin",
+    "truncated": true
+  },
+  "workbuddy-pdf": {
+    "folder": "workbuddy-builtin",
+    "sha": "81a9d9d625b23c4d",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "workbuddy-pptx": {
+    "folder": "workbuddy-builtin",
+    "sha": "25e2b71afba33fb8",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  },
+  "workbuddy-sheetagent": {
+    "folder": "workbuddy-builtin",
+    "sha": "f83940ca39757382",
+    "slug": "workbuddy-builtin",
+    "truncated": false
+  }
+}
