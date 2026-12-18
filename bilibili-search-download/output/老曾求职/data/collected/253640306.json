@@ -1,0 +1,106 @@
+{
+  "mid": "253640306",
+  "name": "十年强直老曾",
+  "fans": 5745,
+  "archives": 403,
+  "card": {
+    "mid": "253640306",
+    "name": "十年强直老曾",
+    "face": "https://i2.hdslb.com/bfs/face/5297b7a03b31872f6279131779b832d7d0d981e8.jpg",
+    "sign": "生死有命！不疼就好。",
+    "fans": 5745,
+    "archive_count": 403,
+    "like_num": 330107,
+    "level": 6,
+    "official": "",
+    "archives_per_1k_fans": 70.147954743255,
+    "url": "https://space.bilibili.com/253640306"
+  },
+  "seasons": [
+    {
+      "season_id": 8560009,
+      "title": "车模",
+      "total": 3,
+      "archives": [
+        {
+          "bvid": "BV1nDNg62EHJ",
+          "title": "2026年广州大湾区车模",
+          "duration": 82
+        },
+        {
+          "bvid": "BV1sCNg6HEjg",
+          "title": "大湾区车模质量真高",
+          "duration": 436
+        },
+        {
+          "bvid": "BV13jNm6vE3n",
+          "title": "别挡着我看车",
+          "duration": 82
+        }
+      ],
+      "videos": [
+        {
+          "bvid": "BV1nDNg62EHJ",
+          "title": "2026年广州大湾区车模",
+          "duration": 82,
+          "pubdate": 1783869646,
+          "play": 1131,
+          "url": "https://www.bilibili.com/video/BV1nDNg62EHJ"
+        },
+        {
+          "bvid": "BV1sCNg6HEjg",
+          "title": "大湾区车模质量真高",
+          "duration": 436,
+          "pubdate": 1783871005,
+          "play": 71253,
+          "url": "https://www.bilibili.com/video/BV1sCNg6HEjg"
+        },
+        {
+          "bvid": "BV13jNm6vE3n",
+          "title": "别挡着我看车",
+          "duration": 82,
+          "pubdate": 1783946019,
+          "play": 1180,
+          "url": "https://www.bilibili.com/video/BV13jNm6vE3n"
+        }
+      ]
+    },
+    {
+      "season_id": 8347754,
+      "title": "女子格斗",
+      "total": 2,
+      "archives": [
+        {
+          "bvid": "BV1D2Ju6hEBa",
+          "title": "拳拳到肉，近身薄纱！",
+          "duration": 14
+        },
+        {
+          "bvid": "BV18vjj63EnK",
+          "title": "前排贵有贵的道理",
+          "duration": 30
+        }
+      ],
+      "videos": [
+        {
+          "bvid": "BV1D2Ju6hEBa",
+          "title": "拳拳到肉，近身薄纱！",
+          "duration": 14,
+          "pubdate": 1781483303,
+          "play": 219726,
+          "url": "https://www.bilibili.com/video/BV1D2Ju6hEBa"
+        },
+        {
+          "bvid": "BV18vjj63EnK",
+          "title": "前排贵有贵的道理",
+          "duration": 30,
+          "pubdate": 1781649458,
+          "play": 43864,
+          "url": "https://www.bilibili.com/video/BV18vjj63EnK"
+        }
+      ]
+    }
+  ],
+  "series": [],
+  "total_season_videos": 5
+}

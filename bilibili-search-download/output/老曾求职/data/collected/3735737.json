@@ -1,0 +1,87 @@
+{
+  "mid": "3735737",
+  "name": "小李和老曾",
+  "fans": 3879,
+  "archives": 44,
+  "card": {
+    "mid": "3735737",
+    "name": "小李和老曾",
+    "face": "https://i2.hdslb.com/bfs/face/a091e583b25df2596e31655a579b9bb5676223b0.jpg",
+    "sign": "追星崽小李和哥哥老曾的日常。",
+    "fans": 3879,
+    "archive_count": 44,
+    "like_num": 84810,
+    "level": 6,
+    "official": "",
+    "archives_per_1k_fans": 11.34312967259603,
+    "url": "https://space.bilibili.com/3735737"
+  },
+  "seasons": [],
+  "series": [
+    {
+      "series_id": 2128375,
+      "title": null,
+      "total": 4,
+      "archives": [
+        {
+          "bvid": "BV1BB4y1m7DK",
+          "title": "【不要笑挑战·韩综版】这就是快乐的味道吗？",
+          "duration": 350
+        },
+        {
+          "bvid": "BV1Mr4y1s7te",
+          "title": "【不要笑挑战 第三期】谁来救救我哥，他快笑不活了",
+          "duration": 426
+        },
+        {
+          "bvid": "BV1sU4y1d7f3",
+          "title": "【不要笑挑战·KPOP版】直男哥哥受苦记，这是爱豆还是搞笑人?",
+          "duration": 519
+        },
+        {
+          "bvid": "BV1uu411q79J",
+          "title": "【不要笑挑战·女团版】直男哥哥震惊，难道这就是女团吗？",
+          "duration": 374
+        }
+      ]
+    },
+    {
+      "series_id": 2128373,
+      "title": null,
+      "total": 6,
+      "archives": [
+        {
+          "bvid": "BV1Ya411v75Y",
+          "title": "亖去的青春忽然开始攻击我！科切拉神级舞台reaction【BLACKPINK & 2NE1】",
+          "duration": 588
+        },
+        {
+          "bvid": "BV1D44y1A7fm",
+          "title": "直男哥哥期盼已久的red velvet《psycho》reaction",
+          "duration": 332
+        },
+        {
+          "bvid": "BV1r94y1f7rt",
+          "title": "公司：进行一个烂的摆，太浪费妹妹们的努力了【Real Love】- Oh My Girl reaction",
+          "duration": 330
+        },
+        {
+          "bvid": "BV1Da411t7RU",
+          "title": "永远的少女时代! 带我的直男哥哥看女团MV第三期 少女时代《LION HEART》&泰妍《INVU》reaction",
+          "duration": 562
+        },
+        {
+          "bvid": "BV1pU4y1d7z6",
+          "title": "这就是艺术吗? 带我的直男哥哥看女团MV第二期 red velvet 《feel my rhythm》】 reaction",
+          "duration": 350
+        },
+        {
+          "bvid": "BV1mY41137bK",
+          "title": "当你逼你的直男哥哥看女团mv时【TOMBOY-gidle】reaction",
+          "duration": 264
+        }
+      ]
+    }
+  ],
+  "total_season_videos": 0
+}

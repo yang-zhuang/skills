@@ -1,0 +1,35 @@
+{
+  "mid": "1061550056",
+  "name": "老曾国画",
+  "fans": 25537,
+  "archives": 330,
+  "card": {
+    "mid": "1061550056",
+    "name": "老曾国画",
+    "face": "https://i2.hdslb.com/bfs/face/69810a0a48285ebb5abf34c8f7097ebd2121ad18.jpg",
+    "sign": "国画教学",
+    "fans": 25537,
+    "archive_count": 330,
+    "like_num": 17078,
+    "level": 5,
+    "official": "",
+    "archives_per_1k_fans": 12.922426283431882,
+    "url": "https://space.bilibili.com/1061550056"
+  },
+  "seasons": [],
+  "series": [
+    {
+      "series_id": 4987580,
+      "title": null,
+      "total": 1,
+      "archives": [
+        {
+          "bvid": "BV1jV42z5ED1",
+          "title": "【直播回放】卖画卖到28都卖不动，为什么 2025年10月06日15点场",
+          "duration": 30828
+        }
+      ]
+    }
+  ],
+  "total_season_videos": 0
+}

@@ -5,3 +5,7 @@ scripts/tools/*.exe
 # 运行时状态：登录凭据、节流时间戳、请求日志、缓存、下载台账
 scripts/data/
 data/
+
+# 例外：output/<场景>/data/ 是任务产物（清单数据源 + 采集进度），要随仓库提交
+!output/*/data/
+!output/*/data/**

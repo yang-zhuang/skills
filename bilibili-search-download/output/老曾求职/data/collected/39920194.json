@@ -1,0 +1,126 @@
+{
+  "mid": "39920194",
+  "name": "爱看美女的老曾",
+  "fans": 2943,
+  "archives": 32,
+  "card": {
+    "mid": "39920194",
+    "name": "爱看美女的老曾",
+    "face": "https://i1.hdslb.com/bfs/face/4d15b3e5e31e3318d5fc6b5143569ba70c84d858.jpg",
+    "sign": "欢迎来作客。快坐下，随便看看吧。",
+    "fans": 2943,
+    "archive_count": 32,
+    "like_num": 2047,
+    "level": 4,
+    "official": "",
+    "archives_per_1k_fans": 10.873258579680599,
+    "url": "https://space.bilibili.com/39920194"
+  },
+  "seasons": [],
+  "series": [
+    {
+      "series_id": 1502630,
+      "title": null,
+      "total": 20,
+      "archives": [
+        {
+          "bvid": "BV1zV411v7tr",
+          "title": "《赣漫采茶》南瓜记-第二集",
+          "duration": 462
+        },
+        {
+          "bvid": "BV1uA411T79a",
+          "title": "《赣漫采茶》南瓜记-第三集",
+          "duration": 457
+        },
+        {
+          "bvid": "BV1JZ4y1P7A4",
+          "title": "《赣漫采茶》南瓜记-第五集",
+          "duration": 449
+        },
+        {
+          "bvid": "BV1hK4y1D71x",
+          "title": "《赣漫采茶》南瓜记-第四集",
+          "duration": 454
+        },
+        {
+          "bvid": "BV1qZ4y1P73i",
+          "title": "《赣漫采茶》鸣冤记-第一集",
+          "duration": 468
+        },
+        {
+          "bvid": "BV1xv411h7SC",
+          "title": "《赣漫采茶》鸣冤记-第二集",
+          "duration": 470
+        }
+      ]
+    },
+    {
+      "series_id": 1502634,
+      "title": null,
+      "total": 1,
+      "archives": [
+        {
+          "bvid": "BV1eK4y137xW",
+          "title": "热血汪大渊",
+          "duration": 1141
+        }
+      ]
+    },
+    {
+      "series_id": 1502636,
+      "title": null,
+      "total": 4,
+      "archives": [
+        {
+          "bvid": "BV1tK4y137Cc",
+          "title": "2018年江西省版权局-版权宣传周视频",
+          "duration": 62
+        },
+        {
+          "bvid": "BV1sb4y1d7Ed",
+          "title": "2019年江西省版权局—版权宣传周视频",
+          "duration": 62
+        },
+        {
+          "bvid": "BV1eN411Q76B",
+          "title": "艰难的一小步",
+          "duration": 113
+        },
+        {
+          "bvid": "BV1sh411Q7m7",
+          "title": "动漫药典",
+          "duration": 320
+        }
+      ]
+    },
+    {
+      "series_id": 1502642,
+      "title": null,
+      "total": 4,
+      "archives": [
+        {
+          "bvid": "BV1HW411Z7Fb",
+          "title": "如果《马关条约》不签订,中国会变成什么样?",
+          "duration": 390
+        },
+        {
+          "bvid": "BV1St411U7ky",
+          "title": "孙中山和袁世凯谁更适合做中华民国的开国总统？条条都是对方无法做到的。",
+          "duration": 468
+        },
+        {
+          "bvid": "BV1ws41137s7",
+          "title": "晚清轰动一时的《盛世危言》为何对中国近现代史产生了深远的影响？",
+          "duration": 289
+        },
+        {
+          "bvid": "BV1rW411P7Ge",
+          "title": "没想到陈毅元帅pick的小哥哥是江西老表！",
+          "duration": 246
+        }
+      ]
+    }
+  ],
+  "total_season_videos": 0
+}
