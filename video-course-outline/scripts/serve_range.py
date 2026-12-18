@@ -7,8 +7,10 @@
 
 用法：
   python serve_range.py --root . --port 8899 --open 课程大纲.html
+  python serve_range.py --root <输出根> --find     # 自动找 <输出根>/<分类>/<视频>/课程大纲.html（最近修改的），并打开浏览器
 """
 import argparse
+import glob
 import os
 import re
 import sys
@@ -77,7 +79,7 @@ class RangeHandler(SimpleHTTPRequestHandler):
         return None
 
     def log_message(self, fmt, *args):
-        if ".jpg" in (args[0] if args else ""):
+        if args and ".jpg" in str(args[0]):
             return
         sys.stderr.write("%s %s\n" % (self.address_string(), fmt % args))
 
@@ -88,9 +90,20 @@ def main():
     ap.add_argument("--port", type=int, default=8899)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--open", default="", help="启动后自动用浏览器打开的文件名（相对 root）")
+    ap.add_argument("--find", action="store_true", help="在 root 下自动找最新的 课程大纲.html（*/*/ 或 */ 或根），以其所在目录为 root 并打开")
     args = ap.parse_args()
 
     root = os.path.abspath(args.root)
+    if args.find:
+        cands = (glob.glob(os.path.join(root, "*", "*", "课程大纲.html"))
+                 + glob.glob(os.path.join(root, "*", "课程大纲.html"))
+                 + glob.glob(os.path.join(root, "课程大纲.html")))
+        if not cands:
+            sys.exit("没找到 课程大纲.html（在 %s 的 */*/ 下找过）" % root)
+        target = max(cands, key=os.path.getmtime)
+        root = os.path.dirname(target)
+        args.open = os.path.basename(target)
+        print("found: %s" % target)
     os.chdir(root)
     try:
         srv = ThreadingHTTPServer((args.host, args.port), RangeHandler)

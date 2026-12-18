@@ -15,6 +15,8 @@ agent_created: true
 
 **核心纪律：凡是确定性的动作，一律用 `python scripts/xxx.py`。** agent 只做两件需要判断的事：**通读文稿写大纲**（`outline.json`）和**核对锚点**。
 
+> 路径约定：命令里的 `scripts/xxx.py` = **本 skill 目录**下的脚本；`video/…`、`frames/…`、`--out-dir .` 等数据路径 = **作业目录**（`<输出根>/<分类>/<视频>/`）。跑的时候 cwd 在作业目录，脚本写本 skill 目录的路径。
+
 ## 一、硬前置：先探测，别急装、别建 venv
 
 ```bash
@@ -32,26 +34,45 @@ python scripts/probe_env.py
 
 > 复用机器上已有的 conda 环境，别新建 venv。
 
-## 二、作业目录（固定，脚本按这些相对路径找文件）
+## 二、输出目录：先归类，再"一视频一作业目录"
+
+**两级归档**：`<输出根>/<分类>/<BV号>_<短标题>/`。共享资源留根，产物进各自的视频目录。
 
 ```
-<作业根>/
-├─ video/<id>.mp4                    yt-dlp 下载产物（1080P 约 13 MB/分钟）
-├─ audio/audio_16k.wav             16 kHz 单声道 PCM（约 2 MB/分钟）
-├─ models/faster-whisper-large-v3/  5 个文件：config.json / preprocessor_config.json / tokenizer.json / vocabulary.json / model.bin
-├─ frames/
-│   ├─ uniform/u_0001.jpg …         每 interval 秒 1 帧；t = (序号-1) × interval
-│   ├─ scene/s_0001.jpg …           场景切换帧
-│   ├─ scenes.txt                   每次切换的 pts_time
-│   └─ frames.json                  {interval, uniform_count, scene_count, scene_times}
-├─ transcript.json                  段级+词级时间戳（主数据）
-├─ transcript.srt / transcript.txt  字幕 / 可读全文（[h:mm:ss --> h:mm:ss] 行）
-├─ outline.json                     ★ 大纲（你要写的，见第八节）
-├─ 课程大纲.html                     可跳转核对页（播放器 + 大纲 + 全文 + 胶卷条）
-├─ 课程大纲.md                       纯要点清单（速查）
-├─ 课程大纲图文.md                    图文阅读版（目录 + 每节插图 + 可点要点 + 全文折叠）
-└─ bin/ffmpeg.exe                   （可选）从 conda 环境复制来的 ffmpeg
+<输出根>/                                （默认当前目录）
+├─ models/faster-whisper-large-v3/       共享模型（5 文件 3.09 GB）—— 别复制进每个视频
+├─ bin/ffmpeg.exe                        共享 ffmpeg（可选）
+├─ 心理学/                                一级目录 = 分类（中文直白词）
+│   └─ BV1Rgpw6XEDX_精读《人生脚本》…/      二级目录 = 该视频的"作业目录"（下文都指它）
+│       ├─ video/<id>.mp4                yt-dlp 下载产物（1080P 约 13 MB/分钟）
+│       ├─ audio/audio_16k.wav          16 kHz 单声道 PCM（约 2 MB/分钟）
+│       ├─ frames/
+│       │   ├─ uniform/u_0001.jpg …       每 interval 秒 1 帧；t = (序号-1) × interval
+│       │   ├─ scene/s_0001.jpg …         场景切换帧；scenes.txt 是切换 pts_time
+│       │   └─ frames.json                {interval, uniform_count, scene_count, scene_times}
+│       ├─ transcript.json               段级+词级时间戳（主数据）；另有 .srt / .txt
+│       ├─ outline.json                  ★ 大纲（你要写的，见第七节）
+│       ├─ 课程大纲.html                  可跳转核对页（播放器 + 大纲 + 全文 + 胶卷条）
+│       ├─ 课程大纲.md                    纯要点清单（速查）
+│       ├─ 课程大纲图文.md                 图文阅读版（目录 + 每节插图 + 可点要点 + 全文折叠）
+│       └─ job.json                      {category, vid, title, name, created}
+├─ 求职简历/ …
+├─ 求职面试/ …
+└─ 考研-心理学/ …
 ```
+
+**归类规则 + 建目录（`scripts/make_job_dir.py`）**：
+
+```bash
+python scripts/make_job_dir.py --root . --list        # 先看已有分类
+python scripts/make_job_dir.py --root . --category 心理学 --vid BV1Rgpw6XEDX --title "视频标题"
+# → 建好 <输出根>/心理学/BV1Rgpw6XEDX_<短标题>/ 并打印路径；--name "自定义短名" 可覆盖短标题
+```
+
+- **先查已有分类，能归就复用**；没有合适的才新建。分类名用**中文直白词**：`心理学`、`求职简历`、`求职面试`、`考研-心理学`、`待分类`…… 不要再造 `心理`/`心理学类` 这类近义新目录；分类只能一层。
+- 判断依据：标题 → 简介 → 拿不准时扫一眼 `transcript.txt` 开头；实在定不了归 `待分类`，别卡住。
+- 目录名 = `<vid>_<短标题>`：自动清洗非法字符、≤40 字、在标点处截断；幂等（已存在不覆盖、不删除）。
+- **第三节起命令的 cwd 一律是作业目录**（`video/…`、`frames/…` 这些相对路径才成立）。共享的模型/ffmpeg 写相对 `../../models/…`、`../../bin` 或绝对路径；`transcribe.py`、`probe_env.py` 找不到 `--model` 时会自动向上级找 `models/faster-whisper-large-v3`。
 
 ## 三、下载视频
 
@@ -60,12 +81,12 @@ python scripts/probe_env.py
 python -m yt_dlp --dump-single-json --no-warnings "<url>" > _meta.json
 
 python -m yt_dlp -f "bestvideo[height<=1080]+bestaudio/best[height<=1080]/best" ^
-  --merge-output-format mp4 --ffmpeg-location bin ^
+  --merge-output-format mp4 --ffmpeg-location ../../bin ^
   -o "video/%(title).60s.%(id)s.%(ext)s" --no-warnings --newline "<url>"
 ```
 
 - 需要 1080P 高码率而日志说 `premium member` 时，加 `--cookies-from-browser chrome`（或 edge）。
-- `--ffmpeg-location` 指向放着 `ffmpeg.exe` 的目录（yt-dlp 合并音视频要用）。
+- `--ffmpeg-location` 指向放着 `ffmpeg.exe` 的目录（yt-dlp 合并音视频要用）：共享的 bin 在输出根，从作业目录看就是 `../../bin`（也可写绝对路径）。
 - 下载完成后**用文件字节数确认**（例：30:54 的 1080P 是 449,313,900 字节）。
 
 ## 四、抽音频
@@ -79,7 +100,7 @@ ffmpeg -hide_banner -y -i "video/<file>.mp4" -vn -ac 1 -ar 16000 -c:a pcm_s16le 
 ## 五、语音转写（转完必须读一遍全文）
 
 ```bash
-python scripts/transcribe.py --audio audio/audio_16k.wav --model models/faster-whisper-large-v3 ^
+python scripts/transcribe.py --audio audio/audio_16k.wav --model ../../models/faster-whisper-large-v3 ^
   --out-dir . --title "<视频标题>" --language zh ^
   --prompt "以下是一段中文课程讲解，主题是……。请使用简体中文输出。"
 ```
@@ -87,13 +108,14 @@ python scripts/transcribe.py --audio audio/audio_16k.wav --model models/faster-w
 产出：`transcript.json`（`segments[]` 每段 `start/end/text/words[{w,s,e}]/avg_logprob/no_speech_prob`）、`transcript.srt`、`transcript.txt`，日志逐行 flush 到 `_asr.log`。
 
 - `--device auto`：有 CUDA 用 `cuda+float16`，否则 `cpu+int8`（例：RTX 5060 上 30:54 音频 ≈ 179 秒，约 10 倍实时）。
+- 模型路径：`--model` 写 `../../models/faster-whisper-large-v3`（写 `models/...` 也行——找不到时脚本会逐级向上找）；共享模型别复制进视频目录。
 - 参数为什么这么设、怎么调 → `references/PARAMETERS.md`。
 - 识别稿会有同音错字（如"位词"听成"畏词"），**保留原样 + 在提纲里按上下文理解**；点不在改写 transcript，除非用户要求。
 
 ## 六、抽帧
 
 ```bash
-python scripts/frames.py --video "video/<file>.mp4" --out frames --ffmpeg bin/ffmpeg.exe --interval 20 --scene-threshold 0.28
+python scripts/frames.py --video "video/<file>.mp4" --out frames --ffmpeg ../../bin/ffmpeg.exe --interval 20 --scene-threshold 0.28
 ```
 
 - 均匀帧：`u_0001.jpg` = 0s，`u_0002.jpg` = 20s…… **时间映射 `t = (N-1) × interval`**。30:54 / 20s → 93 帧。
@@ -175,16 +197,18 @@ python scripts/verify.py --root . --url http://127.0.0.1:8899/课程大纲.html
 | `json.load` 报 `Unexpected UTF-8 BOM` | PowerShell 重定向带 BOM → `open(..., encoding="utf-8-sig")` |
 | B 站日志说 `1080P 高码率 are missing` | 未登录拿不到高码率；加 `--cookies-from-browser` 或接受普通 1080P |
 | 覆盖检查报"X 段文稿没落进任何模块" | 大纲的模块 `start/end` 有洞，或某模块区间写错（应无缝覆盖 0~duration） |
+| 分类目录越建越多（心理/心理学/心理学类…） | 先 `make_job_dir.py --list` 看已有分类再落位；新分类只用一个中文直白词；拿不准归 `待分类` |
 
 ## 十一、scripts 里有什么
 
 | 文件 | 什么时候用 | 关键参数 |
 |---|---|---|
-| `probe_env.py` | 开工第一步 | `--model-dir`（默认 `models/faster-whisper-large-v3`） |
+| `make_job_dir.py` | 归类 + 建作业目录（一视频一目录） | `--root --category --vid --title --name`；`--list` 看已有分类 |
+| `probe_env.py` | 开工第一步 | `--model-dir`（默认 `models/faster-whisper-large-v3`，找不到自动逐级向上找） |
 | `transcribe.py` | 转写 | `--audio --model --out-dir --title --language --prompt --device --compute-type --beam-size` |
 | `frames.py` | 抽帧 | `--video --out --ffmpeg --interval --scene-threshold --only uniform\|scene\|both` |
-| `build_outline.py` | 生成大纲页 | `--root --outline --out-dir --interval --video` |
-| `serve_range.py` | 起支持 206 的本地服务器 | `--root --port --host --open` |
+| `build_outline.py` | 生成大纲页 | `--root --outline --out-dir --interval --video --graphic-md-name` |
+| `serve_range.py` | 起支持 206 的本地服务器 | `--root --port --host --open`；`--find` 自动找最新的 `课程大纲.html` |
 | `verify.py` | 收尾校验 | `--root --url` |
 
 全部只用标准库 + ffmpeg（不依赖第三方 Python 包）。

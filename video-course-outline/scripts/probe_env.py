@@ -104,6 +104,18 @@ def main():
 
     print("== 模型目录 ==")
     md = os.path.abspath(args.model_dir)
+    if not os.path.isdir(md):
+        # 作业目录里（<根>/<分类>/<视频>/）也能找到 <根>/models/…
+        d = os.getcwd()
+        for _ in range(6):
+            c = os.path.join(d, args.model_dir)
+            if os.path.isdir(c):
+                md = c
+                break
+            nd = os.path.dirname(d)
+            if nd == d:
+                break
+            d = nd
     if os.path.isdir(md):
         files = [f for f in os.listdir(md) if os.path.isfile(os.path.join(md, f))]
         total = sum(os.path.getsize(os.path.join(md, f)) for f in files)

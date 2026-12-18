@@ -41,6 +41,22 @@ def pick_device(device, compute_type):
     return device, compute_type
 
 
+def resolve_model_dir(p):
+    """模型目录解析：存在就用；不存在就向上找（作业目录在 <根>/<分类>/<视频>/，模型共享在 <根>/models/）。"""
+    if os.path.isdir(p):
+        return os.path.abspath(p)
+    d = os.getcwd()
+    for _ in range(6):
+        c = os.path.join(d, p)
+        if os.path.isdir(c):
+            return c
+        nd = os.path.dirname(d)
+        if nd == d:
+            break
+        d = nd
+    return os.path.abspath(p)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--audio", default=os.path.join("audio", "audio_16k.wav"))
@@ -59,7 +75,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     log_path = args.log or os.path.join(out_dir, "_asr.log")
     audio = os.path.abspath(args.audio)
-    model_dir = os.path.abspath(args.model)
+    model_dir = resolve_model_dir(args.model)
 
     def log(msg):
         with open(log_path, "a", encoding="utf-8") as f:
