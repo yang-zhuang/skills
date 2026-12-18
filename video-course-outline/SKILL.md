@@ -28,7 +28,7 @@ python scripts/probe_env.py
 | 依赖 | 用途 | 缺了怎么办 |
 |---|---|---|
 | `yt-dlp` | 下载 B 站视频+音频 | `python -m pip install -U yt-dlp` |
-| `faster-whisper`（自带 ctranslate2） | 语音转写 | `python -m pip install -U faster-whisper` |
+| `faster-whisper`（自带 ctranslate2） | 语音转写 | `python -m pip install faster-whisper "av==16.0.1"`（**必须锁 av 16.x**，最新 av 19 会报 `metadata_errors` 报错，见 PITFALLS A-7）；下载慢加 `-i https://mirrors.aliyun.com/pypi/simple/` |
 | `ffmpeg` | 抽音频、抽帧 | 先用 `probe_env.py` 找现成的（别的 conda 环境 `imageio_ffmpeg/binaries/ffmpeg*.exe` 可直接复制到 `bin/ffmpeg.exe`）；再不行 `pip install imageio-ffmpeg` 后从 site-packages 里取 |
 | 模型 `faster-whisper-large-v3` | large-v3 CT2 版（5 个文件，约 3.09 GB） | 见 `references/PITFALLS.md`「模型下载」：hf-mirror + huggingface_hub 1.x 可能报 `FileMetadataError`，用 curl 直连 `resolve/main` 下载 5 个文件到 `models/faster-whisper-large-v3/` |
 

@@ -102,6 +102,45 @@ Use --cookies-from-browser or --cookies for the authentication.
 
 ---
 
+## A-7. faster-whisper 与新 av 不兼容：`av.open() got an unexpected keyword argument 'metadata_errors'`
+
+**报错**（转写刚开始就抛，2026-12 在 py12 + 全新安装的 faster-whisper 1.2.1 上实测）：
+```
+File ".../faster_whisper/audio.py", line 46, in decode_audio
+    with av.open(input_file, mode="r", metadata_errors="ignore") as container:
+TypeError: open() got an unexpected keyword argument 'metadata_errors'
+```
+
+**根因**：`pip install -U faster-whisper` 会拉最新的 `av`（实测 19.1.0），而该版本移除了 `metadata_errors` 参数，faster-whisper 1.2.1 仍在使用它。
+
+**修法**：把 av 降到实测兼容的 **16.0.1**：
+```
+python -m pip install "av==16.0.1"
+```
+装回后转写正常（GPU 上 2 分钟音频 13 秒完成）。装 faster-whisper 时可一步到位：
+```
+python -m pip install faster-whisper "av==16.0.1"
+```
+> 复用旧环境时先看 `probe_env.py` 报的 av 版本；若已是 16.x 无需动。
+
+---
+
+## A-8. pip 下载很慢 / 缓存清理被 safe-delete 拦截
+
+**现象**：`pip install` 卡在下载几分钟无进度；日志里出现
+```
+[safe-delete][SAFE_DELETE_FAIL_CLOSED] {"target": "...pip\\cache\\http-v2\\...body", "reason": "trash-failed"}
+```
+另：在 PowerShell 里 `Remove-Item` 一个**不存在**的文件也会触发 fail-closed 异常，导致整条命令中断。
+
+**修法**：
+- 显式指定镜像：`python -m pip install -i https://mirrors.aliyun.com/pypi/simple/ --trusted-host mirrors.aliyun.com <pkg>`。
+- 慢的根源常是**带宽本身**（实测 ~100 kB/s，30 MB 的 wheel 要 5 分钟），镜像只保证能稳定下完；大包（ctranslate2 / av / numpy）耐心等或复用 pip 缓存。
+- 别用 `conda run -n py12 python -m pip ...`——`conda run` 会缓冲输出，日志迟迟不落盘、看不到进度；**直接调环境里的 python.exe**（如 `D:\Ananconda3\envs\py12\python.exe -m pip ...`）即可实时看日志。
+- 清理临时文件前先 `Test-Path`，避免对不存在的路径执行 `Remove-Item`。
+
+---
+
 ## 附：场景检测只有 0~2 帧不是失败
 
 `frames.py` 的 scene 部分对"单机位真人讲解"只出 0~2 帧（本例 2 帧：0.1s 与 1851.3s）。这是信息——说明画面几乎不变、内容都在语音里。不要重跑求更多帧，也不要以为脚本坏了。
