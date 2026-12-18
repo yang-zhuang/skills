@@ -1,0 +1,7 @@
+# ffmpeg.exe 101MB，超 GitHub 单文件 100MB 硬限制，推不上去。
+# 本地保留（zip 分发自包含）；git 克隆后运行 scripts/get_ffmpeg.py 补齐
+scripts/tools/*.exe
+
+# 运行时状态：登录凭据、节流时间戳、请求日志、缓存、下载台账
+scripts/data/
+data/
