@@ -1,6 +1,5 @@
 # 运行产物不入库
 runs/
-corpus/
 __pycache__/
 *.pyc
 _smoke/
