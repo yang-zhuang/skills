@@ -75,6 +75,15 @@ def main():
     else:
         report(False, "课程大纲.html", "缺（先跑 build_outline.py）")
     report(os.path.isfile(os.path.join(root, "课程大纲.md")), "课程大纲.md", "")
+    gp = os.path.join(root, "课程大纲图文.md")
+    if os.path.isfile(gp):
+        gtxt = open(gp, encoding="utf-8").read()
+        imgs = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", gtxt)
+        miss = [i for i in imgs if not os.path.isfile(os.path.join(root, urllib.parse.unquote(i)))]
+        report(len(imgs) > 0 and not miss, "课程大纲图文.md",
+               "%s，%d 张图（缺 %d），<details>=%s" % (mb(os.path.getsize(gp)), len(imgs), len(miss), "<details>" in gtxt))
+    else:
+        report(False, "课程大纲图文.md", "缺（先跑 build_outline.py）")
 
     # 4 视频
     vids = sorted(glob.glob(os.path.join(root, "video", "*.mp4"))) + sorted(glob.glob(os.path.join(root, "video", "*.webm")))

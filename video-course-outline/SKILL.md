@@ -47,7 +47,9 @@ python scripts/probe_env.py
 ├─ transcript.json                  段级+词级时间戳（主数据）
 ├─ transcript.srt / transcript.txt  字幕 / 可读全文（[h:mm:ss --> h:mm:ss] 行）
 ├─ outline.json                     ★ 大纲（你要写的，见第八节）
-├─ 课程大纲.html / 课程大纲.md        交付物
+├─ 课程大纲.html                     可跳转核对页（播放器 + 大纲 + 全文 + 胶卷条）
+├─ 课程大纲.md                       纯要点清单（速查）
+├─ 课程大纲图文.md                    图文阅读版（目录 + 每节插图 + 可点要点 + 全文折叠）
 └─ bin/ffmpeg.exe                   （可选）从 conda 环境复制来的 ffmpeg
 ```
 
@@ -135,7 +137,10 @@ python scripts/frames.py --video "video/<file>.mp4" --out frames --ffmpeg bin/ff
 python scripts/build_outline.py --root . --outline outline.json
 ```
 
-输出 `课程大纲.html` + `课程大纲.md`。HTML 里：左侧本地播放器 + 章节导航 + 画面胶卷条；右侧每条要点带 `▶ 时间戳` 与 `↗`（B 站对应时刻）；每模块配 1 张中点画面；每模块折叠文稿；顶部搜索框按关键词过滤文稿。
+输出三份：
+- `课程大纲.html`：左侧本地播放器 + 章节导航 + 画面胶卷条；右侧每条要点带 `▶ 时间戳` 与 `↗`（B 站对应时刻）；每模块配 1 张中点画面；每模块折叠文稿；顶部搜索框按关键词过滤文稿。
+- `课程大纲.md`：纯要点清单（每条带 `mm:ss`），速查/复制用。
+- `课程大纲图文.md`：**图文阅读版**（在任何 Markdown 阅读器里直接读）——文首目录（`<a id="mod-N">` 锚点）→ 每节 1 张章节中点画面 → 要点（时间码即B站对应时刻链接）→ `<details>` 折叠的全文文稿。图片用相对本文件的 `frames/uniform/...` 路径（移动时连同作业目录一起移动）。
 
 **打开方式（决定 ▶ 能不能跳）**：
 
@@ -155,7 +160,7 @@ python scripts/serve_range.py --root . --port 8899 --open 课程大纲.html
 python scripts/verify.py --root . --url http://127.0.0.1:8899/课程大纲.html
 ```
 
-逐项 `[OK]/[MISS]`：transcript 段数/词数/字数、srt/txt、uniform 帧数与首末时间（覆盖到哪秒）、场景帧数、html 含 `seek(`、视频体积、以及 **Range 测试 status=206**。全 OK 才算交付完成。
+逐项 `[OK]/[MISS]`：transcript 段数/词数/字数、srt/txt、uniform 帧数与首末时间（覆盖到哪秒）、场景帧数、html 含 `seek(`、课程大纲.md、**课程大纲图文.md（图片数、引用是否缺文件、含 `<details>`）**、视频体积、以及 **Range 测试 status=206**。全 OK 才算交付完成。
 
 ## 十、失败模式速查
 

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""读 outline.json + transcript.json + frames/uniform → 生成 课程大纲.html（可跳转核对页）+ 课程大纲.md
+"""读 outline.json + transcript.json + frames/uniform → 生成 课程大纲.html（可跳转核对页）
+   + 课程大纲.md（纯要点速查）+ 课程大纲图文.md（每节配画面、要点可点、全文折叠，适合阅读）
 
 用法：
   python build_outline.py --root . --outline outline.json
@@ -150,6 +151,7 @@ def main():
     ap.add_argument("--out-dir", default="")
     ap.add_argument("--html-name", default="课程大纲.html")
     ap.add_argument("--md-name", default="课程大纲.md")
+    ap.add_argument("--graphic-md-name", default="课程大纲图文.md", help="图文版 Markdown 文件名（每节插图+要点+全文折叠）")
     ap.add_argument("--interval", type=float, default=0, help="均匀帧步长秒（0=用 outline 里的 interval 或 20）")
     ap.add_argument("--video", default="", help="视频文件（默认取 <root>/video 下第一个 *.mp4）")
     args = ap.parse_args()
@@ -269,9 +271,53 @@ def main():
     with open(os.path.join(out_dir, args.md_name), "w", encoding="utf-8") as f:
         f.write("\n".join(md))
 
-    print("OK html=%s (%d bytes) md=%s modules=%d frames=%d"
+    # ---------- Markdown 图文版（目录 + 每节画面 + 要点 + 全文折叠） ----------
+    def link(t):
+        return "[%s](%s?t=%d)" % (fmt(t), bv_url, int(t)) if bv_url else fmt(t)
+
+    g = ["# %s" % title, "", "- %s" % meta, "- 视频：%s" % bv_url,
+         "- 说明：时间码可点，直接打开B站该时刻；每节配 1 张章节中点画面（相对本文件的 `frames/uniform/` 路径，移动时连同作业目录一起移动）；全文文稿在折叠区（`<details>`，点开）。",
+         "", "## 目录", ""]
+    for i, ch in enumerate(modules):
+        g.append("%d. [%s（%s–%s）](#mod-%d)" % (i + 1, ch["title"], fmt(ch["start"]), fmt(ch["end"]), i + 1))
+    g.append("")
+    for i, ch in enumerate(modules):
+        g.append('<a id="mod-%d"></a>' % (i + 1))
+        g.append("")
+        g.append("## %s（%s–%s）" % (ch["title"], fmt(ch["start"]), fmt(ch["end"])))
+        g.append("")
+        if frames:
+            mid = (ch["start"] + ch["end"]) / 2
+            ft, furl = min(frames, key=lambda f: abs(f[0] - mid))
+            g.append("![%s 画面 @ %s](%s)" % (ch["title"], fmt(ft), furl))
+            g.append("")
+            g.append("*画面 @ %s*" % link(ft))
+            g.append("")
+        g.append("**要点**")
+        g.append("")
+        for t, x in ch["points"]:
+            g.append("- %s %s" % (link(t), x))
+        g.append("")
+        if ch["segs"]:
+            g.append("<details>")
+            g.append("<summary>本节完整文稿（%d 段，点开）</summary>" % len(ch["segs"]))
+            g.append("")
+            for s in ch["segs"]:
+                g.append("- `%s` %s" % (fmt(s["start"]), s["text"]))
+            g.append("")
+            g.append("</details>")
+            g.append("")
+    if summ:
+        g.append("## %s" % summ.get("title", "附：总结"))
+        g.append("")
+        g.append(summ.get("text", ""))
+        g.append("")
+    with open(os.path.join(out_dir, args.graphic_md_name), "w", encoding="utf-8") as f:
+        f.write("\n".join(g))
+
+    print("OK html=%s (%d bytes) md=%s graphic=%s modules=%d frames=%d"
           % (os.path.join(out_dir, args.html_name), len(html.encode("utf-8")),
-             os.path.join(out_dir, args.md_name), len(modules), len(frames)))
+             os.path.join(out_dir, args.md_name), os.path.join(out_dir, args.graphic_md_name), len(modules), len(frames)))
 
 
 if __name__ == "__main__":
