@@ -40,7 +40,9 @@ def conda_envs():
                     found.append(p)
         except Exception:
             pass
-    for base in (os.path.expanduser("~/.conda/envs"), r"D:\Anaconda3\envs", r"C:\Anaconda3\envs"):
+    # fallback：conda 不在 PATH 时按常见安装位置扫描（注意 Ananconda3 / Anaconda3 两种拼写都可能存在）
+    for base in (os.path.expanduser("~/.conda/envs"), r"D:\Ananconda3\envs",
+                 r"D:\Anaconda3\envs", r"C:\Anaconda3\envs", r"C:\ProgramData\Anaconda3\envs"):
         if os.path.isdir(base):
             for n in sorted(os.listdir(base)):
                 p = os.path.join(base, n)
