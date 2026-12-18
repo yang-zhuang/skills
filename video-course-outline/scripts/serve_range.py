@@ -7,7 +7,7 @@
 
 用法：
   python serve_range.py --root . --port 8899 --open 课程大纲.html
-  python serve_range.py --root <输出根> --find     # 自动找 <输出根>/<分类>/<视频>/课程大纲.html（最近修改的），并打开浏览器
+  python serve_range.py --root <输出根> --find     # 递归找 <输出根> 下最近修改的 课程大纲.html（分类/UP主/视频/），并打开浏览器
 """
 import argparse
 import glob
@@ -95,11 +95,9 @@ def main():
 
     root = os.path.abspath(args.root)
     if args.find:
-        cands = (glob.glob(os.path.join(root, "*", "*", "课程大纲.html"))
-                 + glob.glob(os.path.join(root, "*", "课程大纲.html"))
-                 + glob.glob(os.path.join(root, "课程大纲.html")))
+        cands = glob.glob(os.path.join(root, "**", "课程大纲.html"), recursive=True)
         if not cands:
-            sys.exit("没找到 课程大纲.html（在 %s 的 */*/ 下找过）" % root)
+            sys.exit("没找到 课程大纲.html（在 %s 下递归找过）" % root)
         target = max(cands, key=os.path.getmtime)
         root = os.path.dirname(target)
         args.open = os.path.basename(target)
