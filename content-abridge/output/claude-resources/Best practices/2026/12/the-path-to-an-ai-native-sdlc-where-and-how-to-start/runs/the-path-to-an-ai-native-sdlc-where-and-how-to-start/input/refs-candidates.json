@@ -1,0 +1,647 @@
+[
+  {
+    "n": 1,
+    "url": "https://claude.com/resources/articles/the-ai-native-sdlc-playbook",
+    "anchor": "AI-native SDLC playbook",
+    "anchors": [
+      "AI-native SDLC playbook",
+      "playbook"
+    ],
+    "bare": false,
+    "count": 3,
+    "lines": [
+      3,
+      148,
+      277
+    ],
+    "first_line": 3,
+    "in_image": false,
+    "context": "The most popular article on Claude.com, the [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook), lays out a comprehensi"
+  },
+  {
+    "n": 2,
+    "url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+    "anchor": "our experience at Anthropic",
+    "anchors": [
+      "most PRs to merge with at most one person involved",
+      "our experience at Anthropic"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      9,
+      58
+    ],
+    "first_line": 9,
+    "in_image": false,
+    "context": "It was written based on [our experience at Anthropic](https://claude.dev/blog/solving-code-review-at-anthropic/), which moves fast, as well as our work with lar"
+  },
+  {
+    "n": 3,
+    "url": "https://claude.com/product/claude-ship",
+    "anchor": "Claude Ship",
+    "anchors": [
+      "Claude Ship"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      14,
+      32
+    ],
+    "first_line": 14,
+    "in_image": false,
+    "context": "2. We've launched [Claude Ship](https://claude.com/product/claude-ship) and made significant updates to [Claude Security](https://claude.com/product/claude-secu"
+  },
+  {
+    "n": 4,
+    "url": "https://claude.com/product/claude-security",
+    "anchor": "Claude Security",
+    "anchors": [
+      "Claude Security"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      14,
+      157
+    ],
+    "first_line": 14,
+    "in_image": false,
+    "context": "2. We've launched [Claude Ship](https://claude.com/product/claude-ship) and made significant updates to [Claude Security](https://claude.com/product/claude-secu"
+  },
+  {
+    "n": 5,
+    "url": "https://academy.claude.com/courses/ai-native-sdlc-playbook",
+    "anchor": "Claude Academy course",
+    "anchors": [
+      "Claude Academy course"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      16
+    ],
+    "first_line": 16,
+    "in_image": false,
+    "context": "The original article and free [Claude Academy course](https://academy.claude.com/courses/ai-native-sdlc-playbook) remain the best place to understand the final "
+  },
+  {
+    "n": 6,
+    "url": "https://claude.com/customers/stripe",
+    "anchor": "Stripe deployed Claude Code to 1,370 engineers",
+    "anchors": [
+      "Stripe deployed Claude Code to 1,370 engineers"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      28
+    ],
+    "first_line": 28,
+    "in_image": false,
+    "context": "**1. The team uses Claude Code on real work every week**. **In other words the build phase starts first.** If you are rolling Claude Code out for the first time"
+  },
+  {
+    "n": 7,
+    "url": "https://claude.com/resources/articles/code-review-is-now-generally-available",
+    "anchor": "Code Review",
+    "anchors": [
+      "Code Review"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      32
+    ],
+    "first_line": 32,
+    "in_image": false,
+    "context": "You'll also want to review how different features work with your stack. For example, [Code Review](https://claude.com/resources/articles/code-review-is-now-gene"
+  },
+  {
+    "n": 8,
+    "url": "https://code.claude.com/docs/en/feature-availability",
+    "anchor": "depend on the provider",
+    "anchors": [
+      "depend on the provider"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      32
+    ],
+    "first_line": 32,
+    "in_image": false,
+    "context": "You'll also want to review how different features work with your stack. For example, [Code Review](https://claude.com/resources/articles/code-review-is-now-gene"
+  },
+  {
+    "n": 9,
+    "url": "https://code.claude.com/docs/en/monitoring-usage",
+    "anchor": "**export telemetry**",
+    "anchors": [
+      "**export telemetry**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      36
+    ],
+    "first_line": 36,
+    "in_image": false,
+    "context": "**3. Claude Code sessions** [**export telemetry**](https://code.claude.com/docs/en/monitoring-usage) **to a system you already monitor.** You can see usage, cos"
+  },
+  {
+    "n": 10,
+    "url": "https://www.anthropic.com/engineering/how-we-contain-claude",
+    "anchor": "cut permission prompts by 84%",
+    "anchors": [
+      "cut permission prompts by 84%"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      38
+    ],
+    "first_line": 38,
+    "in_image": false,
+    "context": "**4. Set limits on what agents can reach before you give them more autonomy**. Claude Code's sandbox limits where shell commands can write and which sites they "
+  },
+  {
+    "n": 11,
+    "url": "https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle",
+    "anchor": "only an approved list of destinations",
+    "anchors": [
+      "only an approved list of destinations",
+      "start in shadow mode",
+      "writes"
+    ],
+    "bare": false,
+    "count": 3,
+    "lines": [
+      38,
+      193,
+      211
+    ],
+    "first_line": 38,
+    "in_image": false,
+    "context": "**4. Set limits on what agents can reach before you give them more autonomy**. Claude Code's sandbox limits where shell commands can write and which sites they "
+  },
+  {
+    "n": 12,
+    "url": "https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents",
+    "anchor": "The enterprise guide to securing coding agents",
+    "anchors": [
+      "The enterprise guide to securing coding agents",
+      "within the limits you set"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      38,
+      154
+    ],
+    "first_line": 38,
+    "in_image": false,
+    "context": "**4. Set limits on what agents can reach before you give them more autonomy**. Claude Code's sandbox limits where shell commands can write and which sites they "
+  },
+  {
+    "n": 13,
+    "url": "https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills",
+    "anchor": "verification skill",
+    "anchors": [
+      "verification loops",
+      "verification skill"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      40,
+      155
+    ],
+    "first_line": 40,
+    "in_image": false,
+    "context": "**5. You are set up technically for success.** Tests and the build run with one command, so Claude can check its own work. If you repeat a code check by hand, m"
+  },
+  {
+    "n": 14,
+    "url": "https://code.claude.com/docs/en/mcp",
+    "anchor": "MCP server",
+    "anchors": [
+      "MCP server"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      40
+    ],
+    "first_line": 40,
+    "in_image": false,
+    "context": "**5. You are set up technically for success.** Tests and the build run with one command, so Claude can check its own work. If you repeat a code check by hand, m"
+  },
+  {
+    "n": 15,
+    "url": "https://www.intercom.com/blog/ai-is-approving-our-pull-requests-heres-how-we-made-it-safe",
+    "anchor": "Intercom",
+    "anchors": [
+      "Intercom"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      62
+    ],
+    "first_line": 62,
+    "in_image": false,
+    "context": "[Intercom](https://www.intercom.com/blog/ai-is-approving-our-pull-requests-heres-how-we-made-it-safe) used slightly different speed and quality metrics: average"
+  },
+  {
+    "n": 16,
+    "url": "https://www.salesforce.com/news/stories/agentic-shift-for-salesforce-engineers/",
+    "anchor": "effective output",
+    "anchors": [
+      "effective output"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      68
+    ],
+    "first_line": 68,
+    "in_image": false,
+    "context": "PRs are an easily available metric for most teams and can provide a directional sense of productivity, but it is imperfect. For speed we're seeing more organiza"
+  },
+  {
+    "n": 17,
+    "url": "https://claude.dev/blog/our-prs-doubled-every-45-days/",
+    "anchor": "Our PRs doubled every 45 days. Here's how code review kept up",
+    "anchors": [
+      "Our PRs doubled every 45 days. Here's how code review kept up"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      82
+    ],
+    "first_line": 82,
+    "in_image": false,
+    "context": "As described in [Our PRs doubled every 45 days. Here's how code review kept up](https://claude.dev/blog/our-prs-doubled-every-45-days/), the Claude Code team us"
+  },
+  {
+    "n": 18,
+    "url": "https://code.claude.com/docs/en/approvals-classifiers",
+    "anchor": "Claude Approvals",
+    "anchors": [
+      "Claude Approvals"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      82
+    ],
+    "first_line": 82,
+    "in_image": false,
+    "context": "As described in [Our PRs doubled every 45 days. Here's how code review kept up](https://claude.dev/blog/our-prs-doubled-every-45-days/), the Claude Code team us"
+  },
+  {
+    "n": 19,
+    "url": "https://claude.com/resources/articles/how-block-orchestrates-claude-fable-across-thousands-of-pull-requests",
+    "anchor": "\"We always leave merges to main and deploys to production up to people.\"",
+    "anchors": [
+      "\"We always leave merges to main and deploys to production up to people.\""
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      90
+    ],
+    "first_line": 90,
+    "in_image": false,
+    "context": "For example, Block might merge a thousand agent-orchestrated pull requests (PRs) in one migration. However their head of AI capabilities says: [\"We always leave"
+  },
+  {
+    "n": 20,
+    "url": "https://claude.dev/blog/solving-code-review-at-anthropic/#how-we-make-the-reviewer-better",
+    "anchor": "built our reviewer's eval set",
+    "anchors": [
+      "built our reviewer's eval set"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      96
+    ],
+    "first_line": 96,
+    "in_image": false,
+    "context": "Evals are test cases that define correct results for your team. Look for them in your repos. We [built our reviewer's eval set](https://claude.dev/blog/solving-"
+  },
+  {
+    "n": 21,
+    "url": "https://code.claude.com/docs/en/eval-builder",
+    "anchor": "`/eval-builder`",
+    "anchors": [
+      "`/eval-builder`"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      96
+    ],
+    "first_line": 96,
+    "in_image": false,
+    "context": "Evals are test cases that define correct results for your team. Look for them in your repos. We [built our reviewer's eval set](https://claude.dev/blog/solving-"
+  },
+  {
+    "n": 22,
+    "url": "https://code.claude.com/docs/en/claude-security",
+    "anchor": "security tools",
+    "anchors": [
+      "security tools"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      113
+    ],
+    "first_line": 113,
+    "in_image": false,
+    "context": "- **A security lead,** from the start. Claude Code's [security tools](https://code.claude.com/docs/en/claude-security) run in addition to your current scanners."
+  },
+  {
+    "n": 23,
+    "url": "https://claude.com/resources/articles/the-ai-native-sdlc-playbook#sd-s1",
+    "anchor": "`intent.md`",
+    "anchors": [
+      "`intent.md`"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      152
+    ],
+    "first_line": 152,
+    "in_image": false,
+    "context": "| **Plan** | Ideas, including those from customers and the field, lose context or stall before product owners can decide on them. | **Crawl**: A product owner w"
+  },
+  {
+    "n": 24,
+    "url": "https://claude.com/resources/articles/the-ai-native-sdlc-playbook#sd-s2",
+    "anchor": "`spec.md`",
+    "anchors": [
+      "`spec.md`"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      153
+    ],
+    "first_line": 153,
+    "in_image": false,
+    "context": "| **Design** | Time and detail is lost between the plan and design stages. Security, compliance, brand or UX assessments are lengthy and issues still arise late"
+  },
+  {
+    "n": 25,
+    "url": "https://claude.com/resources/articles/running-an-ai-native-engineering-org",
+    "anchor": "we now plan more",
+    "anchors": [
+      "we now plan more"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      153
+    ],
+    "first_line": 153,
+    "in_image": false,
+    "context": "| **Design** | Time and detail is lost between the plan and design stages. Security, compliance, brand or UX assessments are lengthy and issues still arise late"
+  },
+  {
+    "n": 26,
+    "url": "https://claude.com/resources/articles/projects-redesigned",
+    "anchor": "several sessions at once",
+    "anchors": [
+      "several sessions at once"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      154
+    ],
+    "first_line": 154,
+    "in_image": false,
+    "context": "| **Build** | Engineers have to guide and approve each step, so they can only manage a few tasks at once.Code quality and consistency vary. | **Crawl:** An engi"
+  },
+  {
+    "n": 27,
+    "url": "https://claude.com/resources/articles/the-ai-native-sdlc-playbook#sd-s4",
+    "anchor": "build, tests and lint",
+    "anchors": [
+      "Evals",
+      "build, tests and lint"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      155,
+      155
+    ],
+    "first_line": 155,
+    "in_image": false,
+    "context": "| **Test** | Defects are found late so people have to check Claude's work multiple times. | **Crawl**: Engineers run some checks before opening a PR but it's no"
+  },
+  {
+    "n": 28,
+    "url": "https://claude.com/resources/articles/the-ai-native-sdlc-playbook#sd-s5",
+    "anchor": "helps diagnose CI failures",
+    "anchors": [
+      "helps diagnose CI failures",
+      "reviews every PR"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      156,
+      156
+    ],
+    "first_line": 156,
+    "in_image": false,
+    "context": "| **Deploy** | CI takes long because it runs more tests than necessary or jobs wait for available machines.There are more PRs than people can review. | **Crawl:"
+  },
+  {
+    "n": 29,
+    "url": "https://code.claude.com/docs/en/ship-command",
+    "anchor": "`/ship`",
+    "anchors": [
+      "`/ship`"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      156
+    ],
+    "first_line": 156,
+    "in_image": false,
+    "context": "| **Deploy** | CI takes long because it runs more tests than necessary or jobs wait for available machines.There are more PRs than people can review. | **Crawl:"
+  },
+  {
+    "n": 30,
+    "url": "https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic",
+    "anchor": "test impact analysis",
+    "anchors": [
+      "test impact analysis"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      156
+    ],
+    "first_line": 156,
+    "in_image": false,
+    "context": "| **Deploy** | CI takes long because it runs more tests than necessary or jobs wait for available machines.There are more PRs than people can review. | **Crawl:"
+  },
+  {
+    "n": 31,
+    "url": "https://claude.dev/blog/the-work-after-you-open-a-pr/",
+    "anchor": "PR Steward",
+    "anchors": [
+      "PR Steward"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      156
+    ],
+    "first_line": 156,
+    "in_image": false,
+    "context": "| **Deploy** | CI takes long because it runs more tests than necessary or jobs wait for available machines.There are more PRs than people can review. | **Crawl:"
+  },
+  {
+    "n": 32,
+    "url": "https://code.claude.com/docs/en/approvals",
+    "anchor": "Claude Approvals",
+    "anchors": [
+      "Claude Approvals"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      156
+    ],
+    "first_line": 156,
+    "in_image": false,
+    "context": "| **Deploy** | CI takes long because it runs more tests than necessary or jobs wait for available machines.There are more PRs than people can review. | **Crawl:"
+  },
+  {
+    "n": 33,
+    "url": "https://claude.com/resources/articles/the-ai-native-sdlc-playbook#sd-s6",
+    "anchor": "starts Claude",
+    "anchors": [
+      "starts Claude"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      157
+    ],
+    "first_line": 157,
+    "in_image": false,
+    "context": "| **Maintain** | Urgent incidents wait for someone to respond.New vulnerabilities are found between scans. | **Crawl:** People respond to alerts and incidents a"
+  },
+  {
+    "n": 34,
+    "url": "https://claude.com/resources/articles/ai-ci-cd-on-call",
+    "anchor": "Claude Tag",
+    "anchors": [
+      "Claude Tag"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      157
+    ],
+    "first_line": 157,
+    "in_image": false,
+    "context": "| **Maintain** | Urgent incidents wait for someone to respond.New vulnerabilities are found between scans. | **Crawl:** People respond to alerts and incidents a"
+  },
+  {
+    "n": 35,
+    "url": "https://code.claude.com/docs/en/claude-ship",
+    "anchor": "Claude Approvals",
+    "anchors": [
+      "Claude Approvals"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      193
+    ],
+    "first_line": 193,
+    "in_image": false,
+    "context": "At Anthropic, new AI reviewers [start in shadow mode](https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle),"
+  },
+  {
+    "n": 36,
+    "url": "https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start",
+    "anchor": "give one person authority over settings and plugins",
+    "anchors": [
+      "Our post on large codebases",
+      "give one person authority over settings and plugins"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      207,
+      265
+    ],
+    "first_line": 207,
+    "in_image": false,
+    "context": "Give shared plugins clear owners. We suggest two or three engineers from different teams, who approve the content and keep it current. At minimum, [give one per"
+  },
+  {
+    "n": 37,
+    "url": "https://code.claude.com/docs/en/plugins/org",
+    "anchor": "Managed settings",
+    "anchors": [
+      "Managed settings"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      207
+    ],
+    "first_line": 207,
+    "in_image": false,
+    "context": "Give shared plugins clear owners. We suggest two or three engineers from different teams, who approve the content and keep it current. At minimum, [give one per"
+  },
+  {
+    "n": 38,
+    "url": "https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects",
+    "anchor": "preparing for AI-driven code modernization",
+    "anchors": [
+      "preparing for AI-driven code modernization"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      252
+    ],
+    "first_line": 252,
+    "in_image": false,
+    "context": "This is the hardest case we see. Don't start on your most fragile system. Start with a small task, such as test coverage, on-call triage or one migration. Our g"
+  },
+  {
+    "n": 39,
+    "url": "https://code.claude.com/docs/en/large-codebases",
+    "anchor": "large codebase guide",
+    "anchors": [
+      "large codebase guide"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      265
+    ],
+    "first_line": 265,
+    "in_image": false,
+    "context": "The [large codebase guide](https://code.claude.com/docs/en/large-codebases) has the settings. [Our post on large codebases](https://claude.com/resources/article"
+  }
+]
