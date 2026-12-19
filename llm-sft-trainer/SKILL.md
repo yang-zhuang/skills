@@ -77,7 +77,7 @@ description: 大模型 SFT 训练的工作流导航（自包含技能包，自�
 | 要一份执行计划 | 本文件 + `00_workflow` + `11_scope` | 03/04/05 的实现细节 |
 | 要动手训练 | 00 → 01 → 02 → 03 → 04 | 05 的排错树 |
 | 训练坏了 / 效果不对 | `05_verify` + `09_real_cases` | 01/02/03 |
-| 要选方案（三档精度、哪个库） | `02_decide` + `08_cross_lib` + `12_tradeoff` | 04 的参数细节 |
+| 要选方案（三档精度、哪个库） | `02_decide` + `08_cross_lib` + `12_tradeoff` + `15_probe` | 04 的参数细节 |
 | 要定"多少算够" | `11_scope` | 其他全部 |
 | 要量速度/精度 | `10_measure` | 其他全部 |
 
@@ -122,7 +122,7 @@ description: 大模型 SFT 训练的工作流导航（自包含技能包，自�
 |---|---|---|---|---|
 | 1 | 定任务 | 目标、数据来源、成功标准（**精度线 + 速度线 + 成本上限**） | `00_task_profile.md` | `references/00_workflow.md` |
 | 2 | 探环境 | 平台（Win/WSL/Linux）、卡/显存/库/模型，全部变数字 | `01_env_report.md` | `references/01_probe.md` |
-| 3 | 定方案 | 精度档位 + 上下文目标 + **三库分工与组合** + 候选对比图 | `02_training_plan.md` + `plan.png` | `references/02_decide.md` |
+| 3 | 定方案 | 精度档位 + 上下文目标 + **三库分工与组合** + 候选对比图；**按 `15_probe.md` 做一次清单外探测** | `02_training_plan.md` + `plan.png` | `references/02_decide.md` + `15_probe.md` |
 | 4 | 备数据 | 已有→转换；没有→生成 | `03_dataset_report.md` + 数据 | `references/03_data.md` |
 | 5 | 写脚本 | 生成脚本，先 smoke test | `train.sh` / `config.yaml` | `references/04_train.md` |
 | 6 | 跑训练 | 全量训练 + 记录 | `outputs/` + 日志 | — |
@@ -200,7 +200,7 @@ python scripts/sync_docs.py
 技能自身只依赖 `requests`；torch 和训练库装在**每个训练工作目录**下，不混在一起
 （原因见 `references/01_probe.md`）。
 
-## 5. 五条硬约束（不许例外）
+## 5. 六条硬约束（不许例外）
 
 1. **精度档位**：全参跑不动就 LoRA，LoRA 跑不动就 QLoRA。不许不看数字硬试全参。
 2. **必须能部署**：最终要能上 vLLM；部署方式和四项实测见 `references/05_verify.md`。
@@ -209,7 +209,10 @@ python scripts/sync_docs.py
 4. **不许只看一个库**：每个决策点都要摆出三库各自的对应页，再给综合结论。
    方案里必须写"为什么不用另外两条"（是看了不选，不是没看）。
    某库确实没有对应页是正常的，标注原因即可，不要硬凑一篇、也不要把另外两个当"备选"。
-5. **探索有预算：一个事实最多验 3 次，超了就必须往下走。**
+5. **`train.sh` / `smoke.sh` 零变量**：打开就是完整字面命令，不许任何 `$VAR`、`${VAR}`、
+   `if/case` 分支；要几种模式就写几个脚本文件。自检 `grep -n '\$' train.sh` 零命中。
+   详见 `04_train.md` 第七节的铁律。
+6. **探索有预算：一个事实最多验 3 次，超了就必须往下走。**
 
    ```
    第 1 次没确认  → 换一种方法（换命令 / 换文件 / 读源码）
@@ -239,22 +242,25 @@ python scripts/sync_docs.py
 | `references/03_data.md` | 数据体检、格式映射、生成规格、label mask | 第 4 步 |
 | `references/04_train.md` | 三库骨架、参数判据、显存开关顺序、smoke test | 第 5 步 |
 | `references/05_verify.md` | 指标、诊断树、部署验证清单 | 第 7 步 |
-| `references/06_docs_nav.md` | **心法四层**（定性 / 认骨架 / 进页 / 证据分级）+ 完整演绎 + 抗变化对照 | 每次要查文档时，先读这篇 |
+| `references/06_docs_nav.md` | **心法五层**（定性 / 认骨架 / 进页 / 证据分级 / **源码探索：文档指路看参数**）+ 完整演绎 + 抗变化对照 | 每次要查文档时，先读这篇 |
 | `references/07_platform.md` | Windows / WSL2 / Linux 怎么选、WSL 兼容坑 | 第 2 步，或环境报错时 |
-| `references/08_cross_lib.md` | 三库分工矩阵、三条组合配方、组合禁忌 | 第 3 步定方案时必读 |
+| `references/08_cross_lib.md` | 三库分工矩阵、三条组合配方、**组合决策标准（简单/复杂/禁忌的可数判据）**、组合禁忌 | 第 3 步定方案时必读 |
 | `references/09_real_cases.md` | 18 条真实正反例（环境耦合、白复制模型、多模态 config、target_modules 只覆盖 4.5%、拼接日志、测速窗口、混用口径、**把两个正交维度折成一个成本**、**27B 模型当实习生的实测**） | 每步自查，尤其第 3 / 5 步 |
 | `references/10_measure.md` | **怎么量**：速度三层（含测速窗口、口径统一）、精度四层证据、交叉判读、度量做回归 | 第 5 步测速、第 7 步验收 |
 | `references/11_scope.md` | **多少算够**：可接受是区间不是线、现实分 A/B/C、三个维度怎么量、跨档才优化 | 第 1 步定区间 |
 | `references/12_tradeoff.md` | **该省哪个**：三本账、省显存/省时间两张手段表、反例、档内不排序、**选型图怎么画/怎么读** | 显存不够 / 太慢 / 要选方案时 |
 | `references/13_practice.md` | **练习**：30 分钟把 10-12 串一遍，五问 + 判分 + 现实题 | 第一次带人，或自己上手前 |
-| `references/14_selftest.md` | **自测这套文档**：四个任务（link/plan/trap/exec）、三个入口指标、回归基线 | 改完 skill 之后，或换模型验证 |
+| `references/14_selftest.md` | **自测这套文档**：五个任务（link/plan/trap/discover/exec）、三个入口指标、回归基线。`discover` 是开放发现探针，能扫出作者没写进去的东西 | 改完 skill 之后，或换模型验证 |
+| `references/15_probe.md` | **探测清单外手段**：第 3 步定方案前必做，从文档结构横向扫、靠判断力确认，不写死关键词 | 显存紧 / 定方案前 / 怀疑清单不全时 |
+| `references/16_param_check.md` | **用参数前先验有效性**：第 5 步写脚本时，查参数是否 deprecated / 改名 / 已内置，不背答案 | 写脚本用能力开关 / 从旧笔记抄参数 / 换版本后 |
+| `references/17_source_nav.md` | **源码导航心法**：怎么有章法地读源码——进哪个文件、看哪段、看什么、何时停、结论要带行号证据 | 要进源码确认机制 / 文档与实测对不上 / 判断"已内置·已弃用"时 |
 
 **10-13 是同一件事拆成的四篇**，顺序就是读的顺序：先会量（10）→ 再定够不够（11）→ 再选手段（12）→ 最后练（13）。
 **不要跳着读 12**——不先知道"卡在哪个维度"，选手段就是瞎选。
 
 **查文档的顺序是「先方法、后缓存」**：
 
-1. **先读 `06_docs_nav.md` 的心法四层** —— 定性（A有没有/B怎么配/C值多少/D怎么搭）→ 认骨架（这个库按什么维度分目录）
+1. **先读 `06_docs_nav.md` 的心法五层** —— 定性（A有没有/B怎么配/C值多少/D怎么搭）→ 认骨架（这个库按什么维度分目录）→ 进页 → 证据分级 → **源码探索（文档给坐标和参数名，再去源码精确定位看参数，不许瞎翻）**
    → **渐进读**（文件夹约 720 tok 一次给全 → 页 → 节 → 正文按 10k 分块）→ 证据分级
 2. **`--recipes` / `--matrix` 只是缓存** —— 它是某次按心法跑出来的结果，省你重跑。
    出 `MISS` 就是缓存过期，按心法重跑一遍即可，**不要把它当真理**
@@ -307,15 +313,19 @@ python scripts/plot_plan.py --plan plan.json --objective time    # 目标换时�
 #   自动判断目标维度是否真的紧（占上限 <70% 判为不紧，改提示省另一维）
 
 # 自测这套文档（可选，不参与训练流程）
-python scripts/selftest.py --list                    # 看四个探针任务
+python scripts/selftest_static.py                    # 静态自测：秒级，无需端点，改完文档先跑这个
+python scripts/selftest.py --list                    # 看五个探针任务
 python scripts/selftest.py --endpoint <vLLM地址> --task link     # 最快，约 1 分钟
-python scripts/selftest.py --endpoint <vLLM地址> --task all      # 全跑，约 20 分钟
+python scripts/selftest.py --endpoint <vLLM地址> --task discover  # 开放发现，扫出作者没写的东西
+python scripts/selftest.py --endpoint <vLLM地址> --task all      # 全跑，约 20~25 分钟
 python scripts/selftest_e2e.py --endpoint <vLLM地址> --workdir <已备好的目录> \
     --train-python <装了torch的python> --model-path <模型路径>     # 完整七步，约 90 分钟
 ```
 
 **两个自测脚本分工不同**：
-- `selftest.py`：四个探针（link/plan/trap/exec），分钟级，**改完文档快速回归**
+- `selftest.py`：五个探针（link/plan/trap/discover/exec），分钟级，**改完文档快速回归**。
+  其中 `discover` 是**开放发现**——不给清单让实习生去 docs 扫，能扫出作者自己没写进去的手段
+  （实测扫出了 `12_tradeoff` 清单外的显存碎片整理、vLLM sleep mode，已反向写回文档）。
 - `selftest_e2e.py`：完整七步，小时级，**大改后验全流程**（会真训练一次）
 
 判据见 `references/14_selftest.md` 第三节（重复率 > 30% 就是入口不清楚）。
@@ -332,13 +342,13 @@ llm-sft-trainer/
 │   ├── probe_env.py         环境探测（平台/GPU/库，只用标准库）
 │   ├── probe_model.py       模型结构 + 三档显存粗估
 │   ├── check_dataset.py     数据集体检（token 分布）
-│   ├── selftest.py          自测：四个探针（分钟级，可选）
+│   ├── selftest.py          自测：五个探针（分钟级，可选，含开放发现）
 │   └── selftest_e2e.py      自测：完整七步，会真训练（小时级，可选）
 ├── templates/               ★ 训练脚本模板（第 5 步复制起步，实测跑通泛化）
 │   ├── train.py             训练主体：smoke/full 共用，s/step 双口径+eval 生成+think 开关
 │   ├── train.sh             启动命令：smoke / full 两模式
 │   └── config.example.yaml  超参样例 → 复制成 config.yaml 按场景改
-├── references/              15 篇流程文档 + recipes.json（缓存）
+├── references/              18 篇流程文档 + recipes.json（缓存）
 ├── assets/img/              选型图示例（**给人看的，不要 Read**）
 ├── docs/                    运行时下载的官方文档（不入库）
 └── models/                  可选：下载的模型权重（不入库）

@@ -125,9 +125,9 @@ llm-sft-trainer/
 │   ├── probe_model.py       模型结构与显存粗估
 │   ├── check_dataset.py     数据集体检
 │   ├── plot_plan.py         选型图：显存×时长散点 + 硬约束 + 帕累托（需 matplotlib）
-│   ├── selftest.py          自测：四个探针，分钟级（可选）
+│   ├── selftest.py          自测：五个探针（含开放发现），分钟级（可选）
 │   └── selftest_e2e.py      自测：完整七步，会真训练，小时级（可选）
-├── references/              15 篇流程文档 + recipes.json（缓存）
+├── references/              18 篇流程文档 + recipes.json（缓存）
 ├── assets/img/              选型图示例（**给人看的，不要 Read**）
 ├── docs/                    运行时下载的官方文档（不入库）
 └── models/                  可选：模型权重（不入库）

@@ -1,4 +1,4 @@
-# 06 · 查文档：心法四层
+# 06 · 查文档：心法五层（含源码探索）
 
 ## 目的
 
@@ -45,7 +45,68 @@ grep -rn "tuner_backend" docs/swift --include=*.md       # → 能指定 unsloth
 `Reducing Memory Usage`（B 类页面）。那篇给的是 10 个开关的清单，**一个数字都没有**。
 不是那篇没用，是**拿 B 类文档回答了 C 类问题**。
 
+**更严重的反例（用户一句话戳穿的）**：那篇问题页清单**根本不完整**。
+用户随口提到 Liger-Kernel，一个能省显存 60% 的融合算子——它不在 `Reducing Memory Usage`
+那 10 个开关里，而在 `SFTConfig` 的**参数签名**（`use_liger_kernel`，A 类手册）
+和官网 `liger_kernel_integration` 页（D 类集成，本地没同步下来）。
+本 skill 跑了好几轮实习生，把问题页当成"完整清单"，**没一个想到它**。
+根因不是漏了一个包，是把「一个问题的配方页」误当成了「这个目标的全部手段」。
+
+**补丁：问题页清单 ≠ 完整清单。** 任何"省显存/提速"的问题页都只覆盖作者写进去的开关。
+有一整类手段——**换一个更省的实现**（融合算子 Liger、8-bit optimizer、FlashAttention、
+padding-free）——散落在参数签名和集成页里，不在问题页。所以定完方案后，必须做一次
+**清单外扫尾**（强制动作，不是可选）。
+
+**但"扫尾"绝不等于"grep 几个词根"。** 这是第二版踩的坑：词根列表
+（`liger|optim|attn|kernel|...`）本身就是**猜出来的**——你没想到 liger，列表里就没它，
+grep 永远命中不了。现场实测：
+
+> - `use_liger_kernel` 在 `sft_trainer.md` 里**只出现在 466 行那一整行签名**；
+>   下面的"参数说明"章节（471-537 行）**完全没解释它**——只读参数说明也找不到。
+> - 最该相关的 `04_integrations/kernels_hub.md`，`grep -i liger` 命中 **0 次**。
+> - 全库 **21 个页**命中 liger，每页只有 1~2 次；入口页 `index.md` 的 Blog posts 里
+>   藏着 **"🐯 Liger GRPO meets TRL"**（115 行）——这是扫入口页骨架才撞得到的信号。
+
+**结论：Liger 不是一个"藏在某页里的答案"，是散在 21 个页边角的信号。**
+任何"猜一个词去 grep"或"打开一页深读"都会漏。唯一稳的是**多手段结合、横向摊开**——
+看目录、页名、骨架、签名，而不是逐字读正文（正文 1.59M tok，逐字读违背第三层规矩）。
+
+**四种手段结合，按"发现未知 → 确认已知"排序**（前三步发现，第四步才确认）：
+
+```bash
+# ── 发现手段 1：目录类型扫描（最便宜，先做）──────────────
+python scripts/docs_outline.py --dirs --type 集成
+#   → trl 有 04_integrations/、unsloth 有 integrations/ ——"集成"这类目录先浮出来
+
+# ── 发现手段 2：逐页看页名（页名本身就是信号）────────────
+python scripts/docs_outline.py --toc --in 04_integrations
+#   → Kernels Hub / Unsloth / DeepSpeed / PEFT / vLLM ...
+#     看到 "Kernels Hub" 就知道有一整类"换 kernel 实现"的手段，无需先猜 liger
+
+# ── 发现手段 3：入口页 / 实证页骨架（看官方主推什么）─────
+python scripts/docs_outline.py --headings docs/trl/00_getting_started/index.md
+#   → ## Blog posts → 里面挂着 "🐯 Liger GRPO meets TRL"
+python scripts/docs_outline.py --toc --lib unsloth --in blog
+#   → 带数字的实证页（500K Context / 3x Faster Packing ...）
+
+# ── 发现手段 4：参数签名整段读（抓藏在签名里的开关）──────
+python scripts/docs_outline.py --read docs/trl/02_trainers/sft_trainer.md --chunk 1
+#   → 466 行那整段签名一次读到：use_liger_kernel / optim / attn_implementation ...
+#     整段读，不要只 grep 你猜的那几个词
+
+# ── 确认手段：grep 精确定位行号（前面暴露了方向之后才用）──
+grep -n -E "use_liger_kernel|attn_implementation|adamw_bnb_8bit" \
+  docs/trl/02_trainers/sft_trainer.md
+```
+
+**分工一句话**：`--dirs`/`--toc`/`--headings` 负责"我怎么知道我漏了"（横向摊开、撞出意外信号），
+grep 负责"它到底在哪一行"（已知方向后的精确定位）。**只用 grep = 你已经在猜了。**
+
+**扫尾的判据**：把扫出来的候选和你的方案比一遍。有一个没解释过"为什么不用"的，
+就是盲区——补进方案或明确淘汰理由。**这一步是"我怎么知道我漏了"的唯一系统办法。**
+
 **为什么抗变化**：分类依据是「答案的形态」，不是文档放在哪。库怎么改名都不影响。
+而扫尾靠的是参数名里的词根（`liger`/`optim`/`kernel`），也不是路径。
 
 ---
 
@@ -285,6 +346,86 @@ grep -n -E -- "--(tuner_type|quant_bits|gradient_checkpointing|packing)\b" \
 
 ---
 
+## 第五层 · 进源码：文档指路，源码看参数（★ 用户强调）
+
+**看源码不是毫无章法地翻。** 顺序永远是：
+
+```
+文档里看到线索 → 顺着线索定位到源码位置 → 只看那个地方，看它有哪些参数、怎么处理
+```
+
+**先有文档线索，才进源码；没有线索就不进。** 上来就 `grep -r` 全库、或打开
+`sft_trainer.py` 从头翻 3000 行，都是把源码当文档读——那是最低效的做法。
+源码是**回答具体问题的最后一步**，不是独立的信息源。
+
+### 前提：版本必须对得上
+
+源码和文档版本不一致，后面全白做。先看文档 URL 里的版本号
+（如 `/docs/trl/v1.18.0/`），再核本机装的版本：
+
+```bash
+python -c "import trl; print(trl.__version__, trl.__file__)"
+# 实测本机 = 1.18.0，与文档 v1.18.0 一致 → 才能往下走
+```
+
+版本不同就停：要么同步对应版本的文档，要么明确"我在看 vX 的源码，文档是 vY，可能有出入"。
+
+### 四步（每步都由上一步指路）
+
+用一次真实例子走完（TRL 的 fused LM head 省显存手段）：
+
+**第 1 步 · 文档给坐标。** 文档的 API 页在类/方法下面带 `Source` 链接，
+**自带行号**：`[Source](https://github.com/.../trl/trainer/sft_trainer.py#L517)`。
+这就是入口——不用猜源码在哪个文件。同时记下文档里的**参数名**
+（如 `use_liger_kernel`、`model_init_kwargs`）——这是进源码要找的关键字。
+
+**第 2 步 · 参数名 → 源码定位。**
+```bash
+grep -n 'use_liger_kernel' trainer/sft_trainer.py trainer/base_config.py
+```
+拿到行号（实测：`sft_trainer.py:1175`、`base_config.py:87`）。**只看这几行附近，不通读全文。**
+
+**第 3 步 · 读那段，看它调用了什么。**
+源码 `sft_trainer.py:1175` 附近说：`use_liger_kernel=True` 已 deprecated，
+改用 `model_init_kwargs={"use_kernels": True}`；接着 1192 行调用 `add_fused_lm_head(...)`。
+**这个函数名就是下一站的线索。**
+
+**第 4 步 · 顺线索找到定义，看参数。**
+```bash
+grep -rn 'def add_fused_lm_head' .    # → utils.py:1583
+sed -n '1583,1640p' trainer/utils.py  # 只读这一段
+```
+看到完整签名和参数说明：
+```python
+def add_fused_lm_head(
+    model,
+    temperature: float = 1.0,
+    cast_lm_head_to_fp32: bool = False,
+    outputs: tuple[str, ...] = ("log_probs",),
+) -> None:
+```
+以及 `outputs` 可选 `"log_probs" / "entropy" / "log_sum_sq_probs" / "mean_logits" / "is_top1"`，
+"extra field costs a little on every call"——**这些是文档 API 页里查不到的，只有源码里有。**
+
+### 为什么这么走
+
+- **文档给的是"what"（有什么开关）和行号坐标**，源码给的是"how"（内部怎么实现、参数怎么被处理）
+- **文档可能滞后或不全**（release notes 没同步、参数说明不解释某个开关），源码是当前版本的最终事实
+- **但源码不能当入口**：没有文档线索，你不知道该看哪个文件的哪一段，只能瞎翻
+- 这一层正好补上第四层的空缺：证据分级里"本机 smoke test ★★★★★"之前，
+  **源码是比 API 文档更强的一级**——它保证"当前版本的代码真的是这么写的"
+
+### 反面（别这么干）
+
+- ❌ 上来 `grep -r "fused" .` 扫整个库，被 __pycache__ 和几十个无关命中淹没
+- ❌ 打开 `sft_trainer.py` 从第一行往下读
+- ❌ 文档还没看，就凭"我记得 trl 有个 fused head"去找
+- ✅ 正解：文档拿坐标和参数名 → 源码精确定位 → 只读那一段 → 顺着调用再走一站
+
+**一句话**：**文档是地图，源码是现场。先看地图标了哪，再去现场挖，别到了现场乱挖。**
+
+---
+
 ## 兜底：三层退让
 
 | 情况 | 说明什么 | 退到哪 |
@@ -295,7 +436,11 @@ grep -n -E -- "--(tuner_type|quant_bits|gradient_checkpointing|packing)\b" \
 
 ---
 
-## 完整演绎：一个真实问题走完四层
+## 完整演绎：一个真实问题走完前四层
+
+> 下面这个演绎走到第四层（证据分级 → 下结论）为止；第五层"源码探索"已在上文独立章节用
+> fused LM head 的真实例子走完，不重复。两层不冲突：演绎练的是"从文档到结论"，
+> 第五层练的是"结论涉及内部实现时，去源码看参数"。
 
 **问题**：「显存不够，想把显存压下来。」
 
@@ -364,7 +509,10 @@ python scripts/docs_outline.py --headings docs/trl/03_how_to_guides/reducing_mem
 #     Activation offloading / PyTorch caching allocator / Gradient checkpointing ...
 ```
 
-**结论**：一张**完整的开关清单**。价值在「全」，不在「深」。
+**结论**：一张**开关清单**，价值在「全」，不在「深」。
+**但它不全**——实测：Liger（`use_liger_kernel`）、8-bit optimizer（`optim` 取值）、
+FlashAttention（`attn_implementation`）都不在这 10 节里，而在参数签名和集成页。
+**所以"读骨架挑节"只完成了一半，另一半是上面第一层的"清单外扫尾"。别跳过。**
 **这页只有 3,121 tok，所以下一步直接整篇读，不用分块。**
 
 #### 3.3 读正文：小页整篇，大页分块
@@ -414,12 +562,20 @@ grep -n -E -- "--(tuner_type|quant_bits|gradient_checkpointing|packing|max_lengt
 
 | 库 | 拿到什么 | 强度 | 在方案里的角色 |
 |---|---|---|---|
-| trl | 10 个开关的完整清单 | ★★★ 问题页 | **保证不漏**：先把所有杠杆列全 |
+| trl | 10 个开关的清单（**不完整**） | ★★★ 问题页 | **开个头**：列出作者写进去的杠杆，别当成全部 |
+| trl | 集成目录页名 + 入口页骨架 + 参数签名 | ★★ 手册/集成 | **扫尾**：目录/页名/骨架撞方向，签名整段读抓隐藏开关，grep 只定位行号 |
 | unsloth | 三招到 500K 的具体做法 | ★★★★ 实证页 | **定上限**：知道这类模型能到什么程度 |
 | swift | 一个参数切训练模式 | ★★ 参数表 | **降成本**：能改参数的别改代码 |
 
-**这才是「三库都要看」的真正理由**：不是三家都读一遍，是**三类证据互补**——
-清单保证不漏、实证给上限参照、参数表给最低成本路径。缺一类，方案就有盲区。
+**这才是「三库都要看」的真正理由**：不是三家都读一遍，是**四类证据互补**——
+问题页列常见杠杆、目录/页名/骨架/签名补隐藏开关、实证给上限参照、参数表给最低成本路径。
+**缺"清单外扫尾"这一类，方案就有盲区**（实测教训：Liger 散在 21 个页边角，
+单一 grep 或单页深读都漏）。
+
+> **给维护者的话**：本表第一版写的是「trl 10 个开关的完整清单 / 保证不漏」——假断言，已删。
+> 第二版改成"grep 参数签名扫尾"——还是假断言：词根列表靠猜，没猜到的词永远漏。
+> 现在是第三版：**发现靠横向扫结构（目录→页名→骨架→签名整段读），确认靠 grep 定位行号**。
+> 任何"完整/保证不漏/全部"这类措辞，以及任何"只靠某一种搜索"的暗示，都要当bug查。
 
 而这个结论**不依赖任何写死的路径**。明天官网把 `reducing_memory_usage.md` 改名，
 第四层的判断照样成立，只是第 3 层要重新 `--search memory` 一次。

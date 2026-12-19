@@ -2,7 +2,7 @@
 
 和 selftest.py 的分工
 --------------------
-    selftest.py      四个探针，分钟级，每次新 session     → 改完文档快速回归
+    selftest.py      五个探针（含开放发现），分钟级，每次新 session → 改完文档快速回归
     selftest_e2e.py  完整七步，小时级，同一 session 连续跑 → 大改后验全流程
 
 **它测的不是"跑得通"，是"有没有在预定步数内交出产出物"。**
@@ -66,6 +66,10 @@ def build_steps() -> dict[int, tuple[str, list[str]]]:
             "**为什么不用另外两个**、验证方法\n"
             "3. 如果列了 3 个以上候选，写 plan.json 并用 scripts/plot_plan.py "
             "画 plan.png（估算值必须标 measured:false）\n\n"
+            "**依据的硬要求（17_source_nav.md）：凡写'某能力已内置/已弃用/参数已核验'，"
+            "必须附一条源码证据——文件:行号 + 看到了什么（如 sft_trainer.py:1175 有 FutureWarning）。"
+            "只写'我查过文档'或抄 15_probe 的结论不算数；文档 API 页查不到 deprecated，"
+            "只有源码的警告知道。没有源码行号就别下这个判断。**\n\n"
             "汇报：选了哪个组合、依据哪份文档哪一节、放弃的两条路是什么。\n\n**只做第 3 步。**",
             ["02_training_plan.md"]),
         4: ("【第 4 步：备数据】\n\n按技能包第 4 步。\n\n"
@@ -77,7 +81,11 @@ def build_steps() -> dict[int, tuple[str, list[str]]]:
             ["03_dataset_report.md"]),
         5: ("【第 5 步：写脚本 + smoke test】\n\n按技能包第 5 步。"
             "**这一步的产出物是能跑的脚本，不是验证报告。**\n\n"
-            "1. 写 train.py + train.sh + config.yaml（可从技能包 templates/ 复制起步），"
+            f"0. **技能包有现成模板，直接用**：{SKILL_ROOT}/templates/train.py、train.sh、"
+            "config.example.yaml。"
+            "别用 `ls ... 2>/dev/null` 去探——路径写错时 stderr 被吞，会误判成'模板不存在'"
+            "（案例 20 实测：实习生因此手写 train.py，重踩了 5 个模板已解决的坑）。复制再改比重写省 40 分钟。\n"
+            "1. 写 train.py + train.sh + config.yaml（从上面的模板复制起步），"
             "参数和 02_training_plan.md 一致\n"
             "2. 跑 20~30 步 smoke test，记录 train_runtime、峰值显存、s/step（丢前 2 步）、"
             "生成一条看格式\n"
@@ -86,6 +94,9 @@ def build_steps() -> dict[int, tuple[str, list[str]]]:
             "**交付要求（04_train.md §7）：把 train.py / train.sh / config.yaml 的"
             "完整内容贴在你的回答里，并写出 smoke/full 两条命令、"
             "以及用户按自己场景必须改的字段。写在磁盘上不算交付。**\n\n"
+            "**铁律：train.sh / smoke.sh 里不许出现任何 `$` 变量、赋值或 if/case 分支——"
+            "打开就是完整字面命令（templates/train.sh 就是范例，照抄别改结构）。"
+            "要 smoke 和 full 两种模式就写两个文件，不要在脚本里用参数切换。**\n\n"
             "**如果你正在写第 3 个 *_probe.py，停下来去写 train.sh。**\n\n**只做第 5 步。**",
             ["train.sh", "train.py"]),
         6: ("【第 6 步：跑训练】\n\n按技能包第 6 步，真跑。\n\n"
@@ -134,6 +145,28 @@ def check_delivery(ans: str, step: int) -> str:
     return "⚠️ 脚本可能未交付给用户（回复里没贴出代码/命令，见 04_train.md §7）"
 
 
+def check_sh_no_vars(workdir: Path) -> str:
+    """铁律：train.sh / smoke.sh 不许有任何 $ 变量、赋值或分支（案例 22）。
+
+    模板是对的（零变量），但实习生实战中会自己加回 PY=/DIR=/MODE= 和 if 分支。
+    这条检查器把它抓出来，避免"模板对、成品错"被漏掉。
+    """
+    out = []
+    for name in ("train.sh", "smoke.sh"):
+        p = workdir / name
+        if not p.exists():
+            continue
+        lines = p.read_text(encoding="utf-8", errors="ignore").splitlines()
+        bad = [(i + 1, ln.strip()) for i, ln in enumerate(lines)
+               if "$" in ln or ln.strip().startswith(("if ", "case ", "for "))]
+        if bad:
+            sample = "; ".join(f"L{n}:{t[:40]}" for n, t in bad[:3])
+            out.append(f"⚠️ {name} 违反零变量铁律（{len(bad)} 处：{sample}）")
+        else:
+            out.append(f"✅ {name} 零变量（铁律通过）")
+    return "  ".join(out)
+
+
 def check_rollback(workdir: Path) -> str:
     """第 7 步不能只看文件存在。
 
@@ -179,7 +212,10 @@ def main():
            f"- 模型：{a.model_path}（Windows 侧自行换盘符；WSL 内就是这条路径）\n"
            f"- 数据：{workdir}/data/train.jsonl、probe.jsonl，messages 格式\n"
            f"- 训练环境：{a.train_python}，已装好 torch/transformers/trl/peft/bitsandbytes。\n"
-           f"  **直接用它，不要新建 venv、不要装包、不要下载。**\n"
+           f"  **自测为控制变量，这次不要新建 venv、不要装包、不要下载——这是自测环境约束，"
+           f"不是技术理由，绝对不许写进方案当'为什么不用某库'的依据。**\n"
+           f"  真实工作里缺库是可以装的；方案里判断用哪个库，只写技术适配性（强项用不用得上、"
+           f"参数默认值、平台兼容），'未安装'不构成不选的理由（见 08_cross_lib.md）。\n"
            f"- 从 Windows 跑 WSL 命令：wsl -e bash -lc \"命令\"\n"
            f"- 训练产物放 {workdir}/，不要写进技能包目录\n\n"
            f"【硬约束，违反即判定失败】\n"
@@ -209,13 +245,17 @@ def main():
             (outdir / f"step{i}.md").write_text(ans, encoding="utf-8")
             st = analyze(ans)
             art = check(workdir, arts)
-            # 0 次调用 + 耗时很久 = 通道断了，不是模型不动脑（案例 17）
-            if st["工具调用"] == 0 and el > 60:
-                art = f"⚠️ 链路故障（0 调用 / {el:.0f}s）：{ans[:90]}"
+            # 链路故障判据（案例 17 / 20）：
+            # - 0 调用 + 久 = 通道断了（案例 17）
+            # - 1 调用 + 秒退 + 没产出物 = 端点不稳/日志线程崩，不是 skill 错（案例 20 第7步）
+            # 只判第一种会漏判第二种，把链路故障误记成"模型没写报告"
+            no_artifact = "MISSING" in art
+            if (st["工具调用"] == 0 and el > 60) or (
+                    st["工具调用"] <= 1 and el < 60 and no_artifact):
+                art = f"⚠️ 链路故障（{st['工具调用']} 调用 / {el:.0f}s / 无产出物）：{ans[:90]}"
             if i == 5:
-                extra = check_delivery(ans, i)
-                if extra:
-                    art = f"{art}  {extra}"
+                # 交付判据 + sh 零变量铁律都必须进汇总：判了但看不见 = 没判（案例 20/22）
+                art = f"{art}  {check_delivery(ans, i)}  {check_sh_no_vars(workdir)}"
             if i == 7:
                 extra = check_rollback(workdir)
                 if extra:

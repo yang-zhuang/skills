@@ -207,7 +207,7 @@ python <skill>/scripts/probe_model.py ./models/Qwen__Qwen2.5-7B-Instruct --seq-l
 |---|---|---|
 | `torch.cuda.is_available()` 为 False | 装的是 CPU 版 torch | 重装对应 CUDA 版本的 torch |
 | nvidia-smi 有卡，torch 看不到 | `CUDA_VISIBLE_DEVICES` 或驱动/torch 版本不匹配 | 先 `echo $CUDA_VISIBLE_DEVICES` |
-| 显存总量够但一跑就 OOM | 没算激活和碎片 | 开梯度检查点 / 降 seq_len / 上 QLoRA |
+| 显存总量够但一跑就 OOM | 没算激活和碎片 | 先开梯度检查点 / 上 QLoRA；**降 seq_len 仅当上下文不是目标时可用**（它砍的是任务本身，长上下文目标下禁用） |
 | 下载模型到一半磁盘满 | 没先看可用空间 | 先 `probe_env.py`，再决定下哪个精度 |
 
 ## 下一步

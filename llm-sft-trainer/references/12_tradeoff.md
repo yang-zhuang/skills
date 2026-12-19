@@ -45,23 +45,61 @@
 
 ## 二、两张表：省显存的、省时间的
 
-### 2.1 省显存的手段（**代价一定是变慢或掉精度**）
+### 2.1 省显存的手段（**按机制分类，不是一张背完就完的清单**）
 
-按"性价比"排序，从上往下试：
+**先说态度**：这张表不能背。实测教训——用户随便一想就想到 Liger-Kernel，
+而本 skill 跑了好几轮实习生、把 `reducing_memory_usage.md` 当"完整清单"，
+愣是没找到它（根因见 06_docs_nav.md 第一层的"假完整清单"）。
+所以下面**按机制分类**，目的是让你对着机制想"我这个场景还有没有别的杠杆"，
+而不是以为看清这几行就穷尽了。
 
-| 手段 | 省多少 | **付出什么** | 备注 |
-|---|---|---|---|
-| **QLoRA（4bit 基座）** | 2B：−29.5%<br>7B：−60~70% | 慢 15%（2B）/ 30~50%（7B） | 显存不够时的第一选择 |
-| gradient checkpointing | −30~50% | 慢 20~30% | QLoRA 之后还不够时加 |
-| 降 `per_device_bs` + 加 `grad_accum` | 近似线性 | 慢（GPU 利用率下降） | 保持有效 batch 不变，只换组合方式 |
-| 降 `seq_len` | 近似线性 | **截断数据 → 精度可能掉** | 先看 token 分布再定 |
-| offload（CPU / NVMe） | −50% 以上 | 慢 50~100%+ | 最后手段，能不用就不用 |
-| 冻结底层 | 视层数 | **精度可能掉** | 少数场景有效 |
+**这张表自己也在长**：第 8 类（显存碎片）和第 6 类里的 vLLM sleep mode，
+都是让实习生做**开放发现探针**（`selftest.py --task discover`，不给清单让它去 docs 里扫）
+时扫出来、反向写回的——它扫出了我没列的东西。这说明表**永远可能不全**，
+价值不在"背下这 8 类"，而在"对着机制 + 扫原始文档"这个动作本身。
 
-**这张表里没有一个"免费"的。** 每个都要拿时间或精度去换。
-所以用之前必须明确：**我是在买显存，这笔钱我认。**
+| 机制（省的是什么） | 代表手段 | 省多少 | **付出什么** | 怎么找到同类 |
+|---|---|---|---|---|
+| **1. 少存权重/梯度** | QLoRA（4bit 基座） | 2B：−29.5%<br>7B：−60~70% | 慢 15%（2B）/ 30~50%（7B） | grep 参数表 `quant`/`4bit`/`bits` |
+| **2. 少存激活** | gradient checkpointing | −30~50% | 慢 20~30% | grep `checkpoint`/`activation` |
+| | padding-free（按 flash-attn 变体） | 省掉 pad 的激活 | 要 flash-attn 支持 | `reducing_memory_usage.md` §Padding-free |
+| | activation offloading（`activation_offloading`） | 激活挪到 CPU | 慢（传 CPU） | `reducing_memory_usage.md` §Activation offloading；注意和 vLLM sleep mode 不同——那是权重，这是激活 |
+| **3. 少物化中间张量** ★ | **Liger-Kernel 的 FusedLinearCrossEntropy** | 大词表时显著 | 需装包；架构要在支持列表 | **grep `SFTConfig(` 参数签名里的 `use_liger_kernel`**；见 04_train.md §3.1 |
+| | FlashAttention（避免 O(N²) 注意力矩阵） | 长序列时显著 | 要硬件/包支持 | grep `attn_implementation` |
+| **4. 少占优化器状态** | 8-bit optimizer（`adamw_bnb_8bit`） | 大模型时明显 | 精度略降 | grep 参数表 `optim` 的取值 |
+| **5. 换组合方式** | 降 `per_device_bs` + 加 `grad_accum` | 近似线性 | 慢（GPU 利用率下降） | 有效 batch 不变，只换切法 |
+| | 降 `seq_len` | 近似线性 | **截断数据 → 精度可能掉** | 先看 token 分布再定 |
+| **6. 借外部存储** | offload（CPU / NVMe） | −50% 以上 | 慢 50~100%+ | 最后手段，能不用就不用 |
+| | vLLM sleep mode（`vllm_enable_sleep_mode`） | 在线 RL 专用 | 唤醒有 host↔device 延迟 | `reducing_memory_usage.md` §vLLM sleep mode；只在线方法（GRPO/RLOO） |
+| | 禁用生成时权重聚合（`ds3_gather_for_generation=False`） | 多卡 ZeRO-3 防 OOM | — | `reducing_memory_usage.md` §Disabling model gathering；A 类单卡不涉及，全集记一笔 |
+| **7. 少训参数** | 冻结底层 / LoRA 而非全参 | 视层数 | **精度可能掉** | 少数场景有效 |
+| **8. 减少显存碎片** ★★ | `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` | 长跑/在线 RL 显著 | 几乎免费 | `reducing_memory_usage.md` §PyTorch caching allocator；**机制和前 7 类不同：不是少占，是让已占的用得更满** |
 
-**买完就结束**——不要因为"顺便还能更快"去折腾它，那不是它的职责。
+**★★ 第 8 类是自测扫出来的盲区**：前 7 类全是"少存/少占"，而碎片整理是
+"allocated 和 reserved 之间的空隙"——`expandable_segments` 让 allocator 扩展现有段而不是新开，
+**不减少任何张量，却能把 reserved 的显存真正用起来**。本 skill 的分类框架最初完全没有这一维，
+是让实习生做开放发现（07 类之外的东西）时，回到 `reducing_memory_usage.md` 扫到的。
+在线 RL（GRPO/RLOO）长跑尤其容易碎片化，这类场景下它几乎免费。
+
+**第 6 类的 vLLM sleep mode 也是扫出来的**：它和通用 offload 同机制（挪到 CPU），
+但**只在线方法可用**，且官方专门写了 warning（和 `PYTORCH_ALLOC_CONF` 的兼容问题），
+所以单列——通用 offload 那一行盖不住它的适用条件和坑。
+
+**★ 第 3 类最容易被整页清单漏掉**：它不是 `reducing_memory_usage.md` 里的一个开关，
+而是藏在 `SFTConfig` 的**参数签名**里（`use_liger_kernel`），或集成页里。
+**只把"问题页"当完整清单，就会漏掉整类"换一个更省的实现"的手段。**
+怎么避免：定完方案后，强制做一次"清单外扫尾"（见 06_docs_nav.md 第一层的补丁）。
+
+> **最容易混的一对"8-bit"**：第 4 类的 `adamw_bnb_8bit` 是 `optim` 的取值，
+> 省的是**优化器状态**（Adam 的一阶/二阶动量），模型权重仍是 bf16；
+> `BitsAndBytesConfig` / `load_in_8bit` 是**加载时把权重量化**（第 1 类，QLoRA 那条路，
+> 见 `sft_trainer.md` 的 `quantization_config` 参数说明）。两个名字都带 8bit，
+> 省的东西完全不同，也能同时用——别看到"8bit"就当同一件事。
+
+**这张表里没有一个"免费"的**——Liger 和 FlashAttention 看着像白捡，
+但前者要装包+架构匹配，后者要硬件支持，都不是零成本。
+用之前必须明确：**我是在买显存，这笔钱我认。买完就结束**，
+不要因为"顺便还能更快"去折腾它，那不是它的职责。
 
 > **表里的数字怎么用**：`2B：−29.5%` 是本机实测；`7B：−60~70%` 是文档里的通用经验值。
 > **凡是你自己的模型和卡，都要按 `10_measure.md` 第一节测一次再填**。

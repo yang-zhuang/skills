@@ -231,15 +231,24 @@ tokenizer.apply_chat_template(msgs, enable_thinking=False, ...)
 
 ## 三、显存不够时的开关顺序（从便宜到贵）
 
+**先分清楚你要省的是什么**：下面这些开关里，1/2/3/5/7 是"改实现、不碰任务"，
+而 4/6 是"改任务/掉精度"——后者有前提，不是随时能用。
+
+**⚠️ 前提红线：如果任务目标是「长上下文」，第 4 条（降 max_length）禁用。**
+降 max_length 砍掉的是**任务本身的能力**，不是开销——把 32k 降到 2k 确实省显存，
+但模型再也学不到长上下文，目标直接丢了。这和"掉精度"是一类代价，只是掉的是能力。
+`01_task_profile.md` 里若写了"长上下文是目标"，此路划掉，走 1/2/3/5/7。
+
 按这个顺序试，**一次只动一个**，动了就重测：
 
-1. 降 `per_device_train_batch_size`（几乎无损，只是慢）
-2. 开 `gradient_checkpointing`（省 30~50% 激活，慢 20~30%）
-3. **开 `use_liger_kernel=True`**（一行，融合算子省显存，见 3.1）
-4. 降 `max_length`（直接砍上下文，看数据 p99 决定能降到哪）
-5. 关 `packing`（packing 会让长序列叠加，峰值更高）
-6. LoRA → QLoRA（省一半以上，精度略降）
-7. 多卡 / ZeRO（改并行策略，最复杂，最后才上）
+1. 降 `per_device_train_batch_size`（几乎无损，只是慢）—— 改实现
+2. 开 `gradient_checkpointing`（省 30~50% 激活，慢 20~30%）—— 改实现
+3. **融合算子省显存**（旧版 `use_liger_kernel=True`，新版可能已内置——**先按 `16_param_check.md` 核验**，见 3.1）—— 改实现
+4. 降 `max_length`（**砍任务**：直接砍上下文，看数据 p99 决定能降到哪；
+   **仅当上下文不是目标时可用**，长上下文目标下禁用）—— 改任务
+5. 关 `packing`（packing 会让长序列叠加，峰值更高）—— 改实现
+6. LoRA → QLoRA（省一半以上，**掉精度**）—— 掉精度
+7. 多卡 / ZeRO（改并行策略，最复杂，最后才上）—— 改实现
 
 ### 3.1 Liger-Kernel：一行代码省显存的融合算子
 
@@ -250,20 +259,16 @@ CrossEntropy / **FusedLinearCrossEntropy** 换成功能等价但更省显存的�
 不落地这个巨大中间张量。官方数据：显存降约 60%、吞吐升约 20%、上下文可放大约 4 倍。
 
 **它不是训练框架，是插件**：包在 TRL / LLaMA-Factory / Axolotl 之上用。
-本 skill 走 trl，而 **trl 原生支持**，所以接入只要两步：
 
-```bash
-pip install liger-kernel          # 需 torch ≥2.1.2、triton ≥2.3.0（CUDA）
-```
+> **⚠️ 怎么开，不要背——现场核验**（`16_param_check.md`）：
+> "用 `use_liger_kernel=True`"是**旧版本**的写法，别当成固定答案抄。
+> 本机 trl 1.18.0 源码里这个参数已 deprecated（`sft_trainer.py:1175`），
+> 而且省显存的 fused LM head **已被 trl 默认内置**——新脚本里可能根本不需要这个参数。
+> **用之前按 `16_param_check.md` 查一遍：目标版本是"外挂 Liger"、"改用 use_kernels"、还是"已内置、直接去掉"。**
+> 查完把依据写进 `02_training_plan.md`，不要靠记的。
 
-```python
-from trl import SFTConfig
-# 训练配置里加一个参数即可（config.yaml 里对应 train.use_liger_kernel: true）
-args = SFTConfig(..., use_liger_kernel=True)
-```
-
-**你的模板已经留好开关**：`config.yaml` 里的 `train.use_liger_kernel`，
-`train.py` 会把它传给 `SFTConfig`。默认 `false`；显存紧时改 `true` 重跑 smoke test。
+早期版本（trl <1.15）的接法是 `pip install liger-kernel` + `SFTConfig(..., use_liger_kernel=True)`；
+模板里保留了 `train.use_liger_kernel` 开关供旧版本用。默认值 `false`，显存紧时先按 16 核验再决定怎么开。
 
 **什么时候不要开**：
 - 模型架构不在 Liger 支持列表（覆盖 Llama/Mistral/Gemma/Qwen 等 30+ 主流架构，
@@ -377,6 +382,24 @@ e2e2 那一轮 `train.sh`、`train.py`、`outputs/` 全都在磁盘上，loss �
 是实测跑通的版本泛化来的，复制后按上面第 3 条改即可。但记住红线：
 **给脚本之前先讲清它做了什么、哪些是精华、哪些要按业务改**——
 照抄能跑不等于理解了；用户改对了才算交付完成。
+
+### 铁律：`train.sh` 里不许出现任何 `$` 变量
+
+**这是硬规矩，没有例外**：`train.sh`（以及 `smoke.sh`）打开就必须是**完整的字面命令**，
+不许有 `PY=...`、`DIR=...`、`MODE=...` 这类赋值，不许有 `${1:-smoke}`、`$PY`、`$DIR`、
+`'...$MODE...'` 这类变量引用，也不许有 `if/case` 分支。需要几种模式就写几个文件
+（`train.sh` / `smoke.sh` 各自一条完整命令），不要在脚本里用参数切换。
+
+**为什么**：用户定的规矩——脚本必须**直观**，打开就能看懂、能直接复制改；
+变量和分支会增加一层间接，用户看不出实际执行的是什么。
+
+**模板已经是对的**（`templates/train.sh` 零变量、无分支），照抄别改。
+反面实测（e2e4）：实习生读了正确的模板后，**自己加回了**
+`PY=...` / `DIR=...` / `MODE="${1:-smoke}"` / `if [ "$MODE" = "smoke" ]` / `$PY $DIR/train.py`，
+把零变量脚本改回了变量脚本——因为它没读到这条铁律（当时文档里只字未提）。
+**所以：复制模板后，除了路径和参数值，不许动结构。**
+
+自检：`grep -n '\$' train.sh` 必须**零命中**（注释里的 `$` 也算，一并清掉）。
 
 **给 AI 执行者的自检**：收尾时问自己一句——
 "如果我现在把对话记录给用户，他能不能直接拿到一份可运行、知道自己该改哪的脚本？"

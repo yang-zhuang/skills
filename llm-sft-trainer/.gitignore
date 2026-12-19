@@ -12,3 +12,9 @@ outputs/
 *.log
 # 自测跑出来的回答与轨迹（运行时产物，不入库）
 scripts/selftest-out/
+# 探测 scratch（写 15/16/17 号参考文档时的 probe 输出，2026-12-19 定性）
+$OUT
+tmp_out.txt
+[a-z][0-9].txt
+# 下载的 trl 源码包（运行时参考资料，不入库）
+_src/
