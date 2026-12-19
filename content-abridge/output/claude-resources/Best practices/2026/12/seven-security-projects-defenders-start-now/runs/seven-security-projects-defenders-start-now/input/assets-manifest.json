@@ -1,0 +1,12 @@
+{
+  "https://assets.claude.com/d584c1f54d5e73898d7934ad7ac60cd8cc4d490d.png": {
+    "file": "img-001.png",
+    "status": "ok",
+    "stable_name": "img-001.png"
+  },
+  "https://assets.claude.com/247c4574829e2a236980f8b5e585a5e326069ef1.png": {
+    "file": "img-002.png",
+    "status": "ok",
+    "stable_name": "img-002.png"
+  }
+}

@@ -1,0 +1,457 @@
+[
+  {
+    "n": 1,
+    "url": "https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition",
+    "anchor": "first post (opens in new tab)",
+    "anchors": [
+      "first post (opens in new tab)",
+      "previous post (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 3,
+    "lines": [
+      3,
+      15,
+      61
+    ],
+    "first_line": 3,
+    "in_image": false,
+    "context": "In the [first post (opens in new tab)](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition) in our series *Giving defender"
+  },
+  {
+    "n": 2,
+    "url": "https://www.anthropic.com/threat-intelligence-report-september-2026",
+    "anchor": "threat intelligence report (opens in new tab)",
+    "anchors": [
+      "threat intelligence report (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      5
+    ],
+    "first_line": 5,
+    "in_image": false,
+    "context": "These projects take time and budget, and many need buy-in from teams beyond security. None of them are new ideas, but what has changed is how much time defender"
+  },
+  {
+    "n": 3,
+    "url": "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026",
+    "anchor": "deliberately target (opens in new tab)",
+    "anchors": [
+      "deliberately target (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      17
+    ],
+    "first_line": 17,
+    "in_image": false,
+    "context": "Mandiant reports that attackers [deliberately target (opens in new tab)](https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026) edge and core n"
+  },
+  {
+    "n": 4,
+    "url": "https://ocsf.io/",
+    "anchor": "OCSF (opens in new tab)",
+    "anchors": [
+      "OCSF (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      19
+    ],
+    "first_line": 19,
+    "in_image": false,
+    "context": "Then make the data easy to understand and analyze. When possible, normalize events to a common schema such as [OCSF (opens in new tab)](https://ocsf.io/), synch"
+  },
+  {
+    "n": 5,
+    "url": "https://claude.com/resources/articles/how-anthropic-uses-claude-cybersecurity",
+    "anchor": "all security-critical logs (opens in new tab)",
+    "anchors": [
+      "all security-critical logs (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      21
+    ],
+    "first_line": 21,
+    "in_image": false,
+    "context": "Logs say what happened, but not whether it matters. Give agents read access to the context analysts carry in their heads: source code, asset inventory, service "
+  },
+  {
+    "n": 6,
+    "url": "https://www.ic3.gov/CSA/2025/250813.pdf",
+    "anchor": "asset inventory guidance (opens in new tab)",
+    "anchors": [
+      "asset inventory guidance (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      31
+    ],
+    "first_line": 31,
+    "in_image": false,
+    "context": "To have those answers ready, build a complete, current map of your assets. Include anything an attacker could target, use to get in, or use to move laterally wi"
+  },
+  {
+    "n": 7,
+    "url": "https://services.google.com/fh/files/misc/m-trends-2026-executive-edition-en.pdf",
+    "anchor": "actively targeting (opens in new tab)",
+    "anchors": [
+      "actively targeting (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      43
+    ],
+    "first_line": 43,
+    "in_image": false,
+    "context": "Attackers understand this, too. Mandiant found ransomware operators [actively targeting (opens in new tab)](https://services.google.com/fh/files/misc/m-trends-2"
+  },
+  {
+    "n": 8,
+    "url": "https://claude.com/blog/preparing-your-security-program-for-ai-accelerated-offense",
+    "anchor": "recommend (opens in new tab)",
+    "anchors": [
+      "adding AI code review to CI (opens in new tab)",
+      "five incidents in the same week (opens in new tab)",
+      "recommend (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 3,
+    "lines": [
+      45,
+      84,
+      102
+    ],
+    "first_line": 45,
+    "in_image": false,
+    "context": "To limit the blast radius, we [recommend (opens in new tab)](https://claude.com/blog/preparing-your-security-program-for-ai-accelerated-offense) that teams auth"
+  },
+  {
+    "n": 9,
+    "url": "https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects",
+    "anchor": "worth considering again (opens in new tab)",
+    "anchors": [
+      "worth considering again (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      49
+    ],
+    "first_line": 49,
+    "in_image": false,
+    "context": "For legacy systems that can't be rebuilt, isolate them, monitor them closely, and put a date on their replacement. Migrations that were once too expensive to ju"
+  },
+  {
+    "n": 10,
+    "url": "https://www.verizon.com/business/resources/T343/reports/2026-dbir-data-breach-investigations-report.pdf",
+    "anchor": "Data Breach Investigations Report (opens in new tab)",
+    "anchors": [
+      "Data Breach Investigations Report (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      55
+    ],
+    "first_line": 55,
+    "in_image": false,
+    "context": "In Verizon's latest [Data Breach Investigations Report (opens in new tab)](https://www.verizon.com/business/resources/T343/reports/2026-dbir-data-breach-investi"
+  },
+  {
+    "n": 11,
+    "url": "https://www.anthropic.com/research/glasswing-initial-update",
+    "anchor": "Project Glasswing (opens in new tab)",
+    "anchors": [
+      "Project Glasswing (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      55
+    ],
+    "first_line": 55,
+    "in_image": false,
+    "context": "In Verizon's latest [Data Breach Investigations Report (opens in new tab)](https://www.verizon.com/business/resources/T343/reports/2026-dbir-data-breach-investi"
+  },
+  {
+    "n": 12,
+    "url": "https://red.anthropic.com/2026/cvd/",
+    "anchor": "Source (opens in new tab)",
+    "anchors": [
+      "Source (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      59
+    ],
+    "first_line": 59,
+    "in_image": false,
+    "context": "*As of December 5, 2026, Claude models had surfaced 60,727 candidate vulnerabilities in open-source software. Anthropic had reported 5,279 of them to maintainer"
+  },
+  {
+    "n": 13,
+    "url": "https://www.first.org/epss/",
+    "anchor": "EPSS (opens in new tab)",
+    "anchors": [
+      "EPSS (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      66
+    ],
+    "first_line": 66,
+    "in_image": false,
+    "context": "- Prioritize by exploitation and reachability in your environment, using inputs like [EPSS (opens in new tab)](https://www.first.org/epss/) and [SSVC (opens in "
+  },
+  {
+    "n": 14,
+    "url": "https://www.cisa.gov/resources-tools/resources/stakeholder-specific-vulnerability-categorization-ssvc",
+    "anchor": "SSVC (opens in new tab)",
+    "anchors": [
+      "SSVC (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      66
+    ],
+    "first_line": 66,
+    "in_image": false,
+    "context": "- Prioritize by exploitation and reachability in your environment, using inputs like [EPSS (opens in new tab)](https://www.first.org/epss/) and [SSVC (opens in "
+  },
+  {
+    "n": 15,
+    "url": "https://www.first.org/cvss/",
+    "anchor": "CVSS (opens in new tab)",
+    "anchors": [
+      "CVSS (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      66
+    ],
+    "first_line": 66,
+    "in_image": false,
+    "context": "- Prioritize by exploitation and reachability in your environment, using inputs like [EPSS (opens in new tab)](https://www.first.org/epss/) and [SSVC (opens in "
+  },
+  {
+    "n": 16,
+    "url": "https://claude.com/resources/articles/using-llms-to-secure-source-code",
+    "anchor": "Source (opens in new tab)",
+    "anchors": [
+      "Source (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      76
+    ],
+    "first_line": 76,
+    "in_image": false,
+    "context": "*A one-time investment in a threat model and a sandbox supports a repeating cycle of discovery, verification, triage, and patching. [Source (opens in new tab)]("
+  },
+  {
+    "n": 17,
+    "url": "https://www.vulncheck.com/blog/state-of-exploitation-2026",
+    "anchor": "nearly 29% (opens in new tab)",
+    "anchors": [
+      "nearly 29% (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      78
+    ],
+    "first_line": 78,
+    "in_image": false,
+    "context": "There will also be times when no patch exists. VulnCheck found that [nearly 29% (opens in new tab)](https://www.vulncheck.com/blog/state-of-exploitation-2026) o"
+  },
+  {
+    "n": 18,
+    "url": "https://claude.com/marketplace/plugins/claude-security",
+    "anchor": "Claude Security plugin (opens in new tab)",
+    "anchors": [
+      "Claude Security plugin (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      86
+    ],
+    "first_line": 86,
+    "in_image": false,
+    "context": "Keep a threat model in each repository, and update it in the same pull request as any change that affects it. Many teams threat model once at design time, and t"
+  },
+  {
+    "n": 19,
+    "url": "https://www.paloaltonetworks.com/resources/research/unit-42-incident-response-report",
+    "anchor": "fastest quarter of cases (opens in new tab)",
+    "anchors": [
+      "fastest quarter of cases (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      94
+    ],
+    "first_line": 94,
+    "in_image": false,
+    "context": "Many plans assume one incident at a time and a day or two to get organized. In the [fastest quarter of cases (opens in new tab)](https://www.paloaltonetworks.co"
+  },
+  {
+    "n": 20,
+    "url": "https://www.crowdstrike.com/en-us/press-releases/2026-crowdstrike-global-threat-report/",
+    "anchor": "29 minutes on average (opens in new tab)",
+    "anchors": [
+      "29 minutes on average (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      94
+    ],
+    "first_line": 94,
+    "in_image": false,
+    "context": "Many plans assume one incident at a time and a day or two to get organized. In the [fastest quarter of cases (opens in new tab)](https://www.paloaltonetworks.co"
+  },
+  {
+    "n": 21,
+    "url": "https://www.anthropic.com/news/cyber-verification-program",
+    "anchor": "Defense Access (opens in new tab)",
+    "anchors": [
+      "Defense Access (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      100
+    ],
+    "first_line": 100,
+    "in_image": false,
+    "context": "Plan for losing the tools you respond with. Set up out-of-band communications, break-glass accounts, and offline copies of your runbooks and contact lists. Put "
+  },
+  {
+    "n": 22,
+    "url": "https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages",
+    "anchor": "CISA's tabletop packages (opens in new tab)",
+    "anchors": [
+      "CISA's tabletop packages (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      102
+    ],
+    "first_line": 102,
+    "in_image": false,
+    "context": "Hold a practice exercise with the key personnel involved in incident response. In an earlier guide, we suggested a tabletop with [five incidents in the same wee"
+  },
+  {
+    "n": 23,
+    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "anchor": "NIST SP 800-61 Rev. 3 (opens in new tab)",
+    "anchors": [
+      "NIST SP 800-61 Rev. 3 (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      102
+    ],
+    "first_line": 102,
+    "in_image": false,
+    "context": "Hold a practice exercise with the key personnel involved in incident response. In an earlier guide, we suggested a tabletop with [five incidents in the same wee"
+  },
+  {
+    "n": 24,
+    "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+    "anchor": "strongly supporting (opens in new tab)",
+    "anchors": [
+      "strongly supporting (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      108
+    ],
+    "first_line": 108,
+    "in_image": false,
+    "context": "Earlier this month, the US government urged organizations to move to NIST's post-quantum standards as soon as possible, and we joined others in the industry in "
+  },
+  {
+    "n": 25,
+    "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+    "anchor": "joint statement with OpenAI (opens in new tab)",
+    "anchors": [
+      "joint statement with OpenAI (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      108
+    ],
+    "first_line": 108,
+    "in_image": false,
+    "context": "Earlier this month, the US government urged organizations to move to NIST's post-quantum standards as soon as possible, and we joined others in the industry in "
+  },
+  {
+    "n": 26,
+    "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+    "anchor": "NSA's guidance (opens in new tab)",
+    "anchors": [
+      "NSA's guidance (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      110
+    ],
+    "first_line": 110,
+    "in_image": false,
+    "context": "The [NSA's guidance (opens in new tab)](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transi"
+  },
+  {
+    "n": 27,
+    "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+    "anchor": "crypto agility (opens in new tab)",
+    "anchors": [
+      "crypto agility (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      112
+    ],
+    "first_line": 112,
+    "in_image": false,
+    "context": "NIST's paper on [crypto agility (opens in new tab)](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final) covers how to app"
+  },
+  {
+    "n": 28,
+    "url": "https://www.anthropic.com/news/anthropic-cyber-mission",
+    "anchor": "favor defense (opens in new tab)",
+    "anchors": [
+      "favor defense (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      130
+    ],
+    "first_line": 130,
+    "in_image": false,
+    "context": "We remain optimistic that AI will [favor defense (opens in new tab)](https://www.anthropic.com/news/anthropic-cyber-mission) in the long run. How much agents ca"
+  }
+]
