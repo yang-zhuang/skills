@@ -23,7 +23,7 @@
 
 选用第三方实现 `cnchef/shell-mcp`（基于 MCP 的 shell 接口，支持本地 + SSH 远程执行）。
 
-建议用 codeload tarball 方式拉取（GitHub 仓库一律优先用这种方式，原因见 `autodl-download.md`）：
+建议用 codeload tarball 方式拉取（GitHub 仓库一律优先用这种方式，原因见 `../autodl/下载代码和模型.md`）：
 
 ```bash
 curl -sSL https://codeload.github.com/cnchef/shell-mcp/tar.gz/refs/heads/main -o shell-mcp.tar.gz
@@ -120,64 +120,24 @@ python -m venv .venv
 - `mcp.json` 是否被其它条目覆盖破坏
 - `command` 路径是否真实存在（venv 是否已建好）
 
-## 步骤 7~8：调用方式
+## 步骤 7：确认工具出现，然后去另一页
 
-shell-mcp 提供的工具属于**延迟加载（deferred）工具**，不在常驻工具列表里，必须先查 schema 才能调用：
+接线完成后，WorkBuddy 侧会出现两个**延迟加载（deferred）工具**：
+`mcp__shell-mcp__execute_command` 与 `mcp__shell-mcp__get_tools`。
 
-1. `ToolSearch` 以 `tool_names: ["mcp__shell-mcp__execute_command"]` 精确取 schema
-2. 取到后通过 `DeferExecuteTool` 传入参数调用
+它们不在常驻工具列表里，必须先 `ToolSearch` 取 schema 再 `DeferExecuteTool` 调用。
 
-### execute_command 参数说明
-
-| 参数 | 必填 | 说明 |
-|---|---|---|
-| `command` | ✅ | 要执行的命令 |
-| `host` | — | 远程主机地址；不提供则本机执行 |
-| `port` | — | SSH 端口，默认 22。AutoDL 实例通常是 1xxxx~3xxxx 的高位端口 |
-| `username` | — | SSH 用户名，远程执行时通常必填 |
-| `password` | — | SSH 密码（或用 `key_file` 免密） |
-| `key_file` | — | SSH 私钥文件路径 |
-| `session` | — | 会话名，默认 `default` |
-| `cwd` | — | 执行目录，影响相对路径命令 |
-| `env` | — | 额外环境变量（对象） |
-| `force_execute` | — | 强制跳过安全检查执行危险命令，默认 `false` |
-
-### 最简调用形态
-
-```json
-{
-  "command": "nvidia-smi",
-  "host": "<实例SSH主机，从控制台的登录指令获取>",
-  "port": 22,
-  "username": "root",
-  "password": "<实例密码>"
-}
-```
-
-> `port` 为**整数**类型。AutoDL 实例通常是 1xxxx~3xxxx 的高位端口，把示例里的 `22` 换成控制台给出的实际端口。
+**参数表、调用形态、长任务范式、安全过滤会拦什么** —— 全部在 `执行远端命令.md`，本页不再重复。
 
 ---
 
-## 附录 A：黑名单行为（实测）
+## 排错：配置写完了但工具不出现
 
-过滤规则会给整条命令做**字符串匹配**，命中则**整条命令一行都不执行**，并返回「命令被拒绝执行」。
+按这个顺序查，别重复点「信任」：
 
-已知会命中的模式：
+1. `command` 的路径真实存在吗（venv 里的 `python.exe` / `python` 是否已建好）
+2. `mcp.json` 是不是被别的条目覆盖破坏（用 `python -c "import json;json.load(open(...))"` 验一次能否解析）
+3. 是否只在 `mcp.json` 里写了、却没在**连接器管理页**点「信任」——写文件不会自动生效
+4. Windows 路径的反斜杠是否转义（`\\`），Linux 是否用了正斜杠
 
-| 模式 | 表现 |
-|---|---|
-| `^\s*pkill` | 命令只要**以 pkill 开头**就被拦。杀进程改用 `kill <PID>` |
-| `.*;\s*rm\s+-rf` | **`rm -rf` 前有 `;` 分隔**时被拦（即复合命令中的 `rm -rf`）。单独一条且不以 `;` 开头的 `rm -rf <path>` 可放行 |
-
-**实践建议**（两条组合使用，基本可实现零删除操作）：
-
-- 优先「换新目录名」而非删旧目录
-- 单个删除操作单独成条命令发起，不要拼接在长脚本里
-
-## 附录 B：命令回显被吞（空输出）
-
-**现象**：执行耗时长、或含多个网络超时的命令时，工具返回**完全为空**（无 stdout、无 stderr、无退出码），看起来像命令失败，实则可能仍在运行或已超时被放弃。
-
-**规律**：秒级返回的命令正常有回显；超过工具响应窗口的命令容易返回空。
-
-**对策**：长任务一律后台化（详见 `shell-mcp-usage.md`），用日志文件承接输出并轮询。
+> 自定义 MCP 不走 `reconnect_plugin` 流程，恢复只能在连接器页手动开关。

@@ -1,0 +1,4 @@
+# 测试产物与本地备份，不进版本库
+results/
+.backup/
+__pycache__/
