@@ -1,0 +1,98 @@
+[
+  {
+    "n": 1,
+    "url": "https://www.anthropic.com/claude-opus-5-5",
+    "anchor": "Claude Opus 5.5 (opens in new tab)",
+    "anchors": [
+      "Claude Opus 5.5 (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      3
+    ],
+    "first_line": 3,
+    "in_image": false,
+    "context": "Public benchmarks are a useful starting place for understanding model capabilities. But as we noted when introducing [Claude Opus 5.5 (opens in new tab)](https:"
+  },
+  {
+    "n": 2,
+    "url": "https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf",
+    "anchor": "Claude Opus 5.5 solved 89.9% of tasks and Claude Fable 5.2 solved 93%. (opens in new tab)",
+    "anchors": [
+      "Claude Opus 5.5 solved 89.9% of tasks and Claude Fable 5.2 solved 93%. (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      3
+    ],
+    "first_line": 3,
+    "in_image": false,
+    "context": "Public benchmarks are a useful starting place for understanding model capabilities. But as we noted when introducing [Claude Opus 5.5 (opens in new tab)](https:"
+  },
+  {
+    "n": 3,
+    "url": "https://www.anthropic.com/engineering/infrastructure-noise",
+    "anchor": "infrastructure noise (opens in new tab)",
+    "anchors": [
+      "infrastructure noise (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      3
+    ],
+    "first_line": 3,
+    "in_image": false,
+    "context": "Public benchmarks are a useful starting place for understanding model capabilities. But as we noted when introducing [Claude Opus 5.5 (opens in new tab)](https:"
+  },
+  {
+    "n": 4,
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+    "anchor": "evals for AI agents (opens in new tab)",
+    "anchors": [
+      "evals for AI agents (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      5
+    ],
+    "first_line": 5,
+    "in_image": false,
+    "context": "Our guide to [evals for AI agents (opens in new tab)](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) covers the mechanics of graders, t"
+  },
+  {
+    "n": 5,
+    "url": "https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code",
+    "anchor": "choose model and effort settings (opens in new tab)",
+    "anchors": [
+      "choose model and effort settings (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      37
+    ],
+    "first_line": 37,
+    "in_image": false,
+    "context": "Optiver, Deloitte, and Factory each found that a new model at a lower effort setting matched or beat an earlier model at a higher effort. (We’ve written extensi"
+  },
+  {
+    "n": 6,
+    "url": "https://claude.com/resources/webinars/evals-for-ai-agents-how-product-builders-get-the-most-out-of-every-new-model",
+    "anchor": "Evals for AI agents (opens in new tab)",
+    "anchors": [
+      "Evals for AI agents (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      127
+    ],
+    "first_line": 127,
+    "in_image": false,
+    "context": "To build your first eval suite, watch our on-demand session, [Evals for AI agents (opens in new tab)](https://claude.com/resources/webinars/evals-for-ai-agents-"
+  }
+]

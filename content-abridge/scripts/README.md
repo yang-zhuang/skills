@@ -55,6 +55,7 @@ python convert.py <article_dir> <out_dir>
 - `<article_dir>`：语料文章目录（含 content.html，可选 meta.json 供 base url）
 - 产出：`source.md`（图片引用 `assets/img-NNN.ext` 相对路径）、`assets/`、`assets-manifest.json`
 - 下载失败的图保留原 URL，manifest 标 failed；data: 内联图跳过
+- **无图文章也产出空 `assets/`**（实测 2026-12-20）：`build_task_pack.py` 无条件 `copytree(converted/assets)`，若 convert 不建该目录则打包崩溃。convert 收尾处已统一 mkdir，保证产物结构同构。
 - 转换后**自动调用 `repair_math.py` 的还原函数**：修掉 markdownify 在数学区/代码区转义出的 `\_`（不修会让下标塌陷，见附录 A）。若手动加工 md，可单独跑 repair_math.py。
 
 ### convert_paddle.py —— PaddleOCR-VL JSON 转 markdown（ACL 语料）

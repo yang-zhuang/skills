@@ -118,6 +118,8 @@ def main():
               f"（markdownify 会把 $a_t$ 写成 $a\\_t$，KaTeX 会渲染成字面下划线而非下标）")
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    # 无图文章也建空 assets/，保证 build_task_pack 的 copytree 假设成立
+    (out_dir / "assets").mkdir(exist_ok=True)
     (out_dir / "source.md").write_text(markdown, encoding="utf-8")
     (out_dir / "assets-manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
