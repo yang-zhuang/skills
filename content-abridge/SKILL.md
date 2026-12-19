@@ -1,6 +1,6 @@
 ---
 name: content-abridge
-description: 按编辑方针把文章（paper / blog / 教程）忠实缩编成中文短版（非摘要）。仅在 content-distill 项目内、由主 agent 编排起草/评审/修订循环时使用。
+description: 按编辑方针把文章（paper / blog / 教程）忠实缩编成中文短版（非摘要）。自包含：输入可为本地文章目录或 URL，全部产物（含最终交付物）落在 skill 包内 output/ 并随 git 提交。
 ---
 
 # 缩编（abridgement）
@@ -25,6 +25,56 @@ description: 按编辑方针把文章（paper / blog / 教程）忠实缩编成�
 **长文档附加**（source.md ≥ 30,000 字符，`meta.json` 的 mode=long）：起草前先过 trim 阶段——`build_outline.py` 出目录 → trimmer（新角色，见路由表）裁决 → `execute_trim.py` 删除达标；仍超再走二轮简化指令。短文档没有 trim 阶段。
 
 > **预期说明（别把常态当故障）**：30,000 是"达标即停"的机械判据，**不是交付稿的目标长度**。当文章的核心内容本身落在完整保留档（Methods / 公式 / 伪代码 / 提示词）或带大附录时，两轮 trim 之后仍远超 30k 完全正常（ACL paper 实测：106,912 → 83,596 → 成稿 55,580）。剩余压缩由起草阶段按 `simplify-directives.json` 完成，不需要为了让数字降到 30k 去删不可删的内容。
+
+## 输出目录与输入解析（自包含）
+
+本 skill **自包含**：输入解析、流水线产物、最终交付物全部落在 skill 包内 `output/`（正式产物，**随 git 提交**——`.gitignore` 只忽略 `outputs/`（运行时缓存）与 `corpus/`，注意单复数区别，别把产物写进 `outputs/`）。
+
+### 输出结构
+
+```
+content-abridge/output/
+└── <来源>/                        # anthropic-research / claude-resources / langchain-blog / lilianweng-posts / felixrieseberg-blog / sujianlin-blog …
+    └── <分类…>/                   # 有几层镜像几层；无分类的来源（lilianweng-posts / felixrieseberg-blog）直接到年
+        └── <年>/
+            └── <月>/              # 两位补零（01–12）
+                └── <slug>/       # 任务文件夹 = 文章 slug，天然唯一 id
+                    ├── meta.json       # 输入文章元数据（URL 输入时由解析步骤生成）
+                    ├── content.html    # 输入原文副本（URL 输入时为拉取的页面）
+                    ├── converted/      # convert.py 产物（source.md / assets/ / manifest / refs 候选）
+                    ├── runs/<task_id>/ # 任务包（含方针快照、draft/ reviews/ revised/ 与全部审计链）
+                    └── 缩编稿/         # 最终交付（中文缩编稿.md + assets/，从最新定稿同步）
+```
+
+### 输入解析（两种形态）
+
+**形态 A：本地文章目录**（含 content.html/meta.json）——从路径镜像推导，**不硬编码**来源与分类清单：
+
+1. 路径里找 `output/articles/` 锚点：其下的相对路径 = 分类层…/年/月/slug（有几层镜像几层）；来源 = `articles` 上级的爬虫项目名（如 `blog-research-crawlers/claude-resources` → 来源 `claude-resources`）。
+2. 无锚点（裸目录）→ 读 meta.json 推导：date 取年/月；分类字段各来源不同（category / categories / primary_category），取实际存在的字段；来源名从路径或 meta.json 的 url 域名推断。
+3. 推导不出 → 终止并问用户，不猜。
+
+**形态 B：URL**——域名 → 来源映射（2026-12-19 逐来源核实 meta.json，新来源按同规则扩展）：
+
+| URL 特征 | 来源 |
+|---|---|
+| `claude.com/resources/articles/` | claude-resources |
+| `anthropic.com/research/` | anthropic-research |
+| `langchain.com/blog/` | langchain-blog |
+| `lilianweng.github.io/posts/` | lilianweng-posts |
+| `felixrieseberg.com/` | felixrieseberg-blog |
+| `spaces.ac.cn/archives/` | sujianlin-blog |
+
+1. 先查本地爬虫仓 `D:/Code/blog-research-crawlers/<来源>/output/articles/` 是否已爬取（按 slug/日期搜）；已有 → 转形态 A 处理（复用爬虫已抽好的正文，质量优于裸抓）。
+2. 未爬取 → 用 requests 拉取页面 HTML 存为 `content.html`，写 meta.json（url/title/date/category 从页面与 URL 推导；分类推导不出用 `_未分类`，claude-resources 已有此约定）；再走转换。
+3. 拉取失败（403/404）→ 终止并报告，不猜。
+
+### 断点续传（每次执行入口必做）
+
+1. 按上述规则算出目标任务文件夹（唯一 id = slug）；
+2. **不存在** → 新建，走完整流水线；
+3. **已存在** → 读 `runs/<task_id>/state.json` 的 stage + 角色判定规则（见"角色路由"），如实报告进度并从断点继续：`converted/source.md` 已有 → 跳过 convert；任务包已有 → 跳过 build_task_pack；其后续传判定与"角色路由"的判定规则完全一致。判定不了就报告，不猜。
+4. slug 万一撞名（同来源同分类同年月），`build_task_pack.py` 的目录存在检查会直接拒绝——此时人工改 slug 并说明，不静默覆盖。
 
 ## 目录结构
 
@@ -100,7 +150,7 @@ runs/<task_id>/
 
 ## 机制脚本速查
 
-判断规则在 `references/`，机制操作一律跑脚本（详细用法与坑见 `scripts/README.md`）。Python 用 managed venv：`C:/Users/lenovo/.workbuddy/binaries/python/envs/default/Scripts/python.exe`，工作目录为项目根 `content-distill/`：
+判断规则在 `references/`，机制操作一律跑脚本（详细用法与坑见 `scripts/README.md`）。Python 用 conda 环境 `py12`（`D:/Ananconda3/envs/py12/python.exe`，bs4/markdownify/lxml/requests 已实测装齐；缺包用清华镜像 `-i https://pypi.tuna.tsinghua.edu.cn/simple` 安装）：
 
 ```bash
 # 预处理：html → md（含数学区转义还原）

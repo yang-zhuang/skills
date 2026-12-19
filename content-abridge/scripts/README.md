@@ -88,6 +88,8 @@ python build_task_pack.py <converted_dir> <runs_dir> <skill_dir> <task_id>
 
 - 从 converted_dir 建 `runs/<task_id>/`，复制方针快照进 `policy/`，meta.json 初始 `type=uncertain`
 - skill_dir 传本 skill 包目录（content-abridge/）
+- **runs_dir / task_id 约定（2026-12-19 起自包含）**：runs_dir = 任务文件夹下的 `runs/`，task_id = 文章 slug（与任务文件夹同名），即任务包落在 `output/<来源>/<分类…>/<年>/<月>/<slug>/runs/<slug>/`；详见 SKILL.md「输出目录与输入解析」
+- **目录已存在即拒绝**（`pack.exists()` 直接报错退出）：这是撞名兜底，不是故障——同来源同分类同年月出现相同 slug 时人工改 slug，不静默覆盖
 - **只组装不剥离**（2026-10-05 重做）：全文原样入包，长文档的删除一律走 trimmer 裁决 + execute_trim 执行；v1 的"打包时正则直剥 References/附录"已废弃（它折叠空行、绕过四道门）
 - **顺带生成 `input/refs-candidates.json`**（调 extract_refs.py）：原文全部外链的候选引用表，供起草角色按方针铁律 10 挑用，避免自造 URL
 - 依 `thresholds.THRESHOLD_CHARS` 判 mode：`>=` 阈值写 `mode=long` + `state.stage=trim-delete-pending`，否则 `mode=short` + `stage=ready`

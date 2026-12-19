@@ -1,0 +1,65 @@
+# 评审 r2：用户反馈「图没有对图进行解释」落地为 6 条 must-fix
+# 立项维度：completeness —— 图注只有一句标题式描述，图面承载的关键信息未文字化，读者看图无法自理解。
+# 边界：以下 instruction 中的解读文字全部严格转述图面已画出的元素与图内文字，不引入外部知识、不评价作者。
+- id: E-001
+  category: must-fix
+  dimension: completeness
+  location: draft.md 第 23 行「图 1：构建循环——从想法到上线与持续维护。」
+  problem: 图注只有一句标题，图中循环的节点归属、步骤分布与 ONGOING 含义未文字化，读者看图无法自理解。
+  instruction: |
+    把该图注一行扩写为标题句 + 一段图面解读，新增段落逐字写为：
+    图中水平箭头线是一条从「想法（Idea）」到「持续进行（ONGOING）」的时间轴；中间圆圈是「构建循环（The build loop）」，圈内注明「每个新用例都在同一平台上从第 1 步重新开始」。循环上的四段依次对应：优先级排序（阶段 1，步骤 01）、发现与设计（阶段 2，步骤 02–05）、构建（阶段 3，步骤 06–10）、上线（阶段 4，步骤 11）。循环之外、时间轴靠 ONGOING 一侧是「持续维护（Sustain）」（步骤 12 推广、13 维护），标为 ONGOING，表示上线后仍要长期进行、不在循环之内。
+  evidence: 图 1 图面元素与时间轴、循环节点、Sustain 标注；原文图注仅一句「The build loop, from idea to go-live and ongoing maintenance.」
+
+- id: E-002
+  category: must-fix
+  dimension: completeness
+  location: draft.md 第 39 行「图 2：两道优先级检查点与四条出口路径。」
+  problem: 图注未说明两道检查点的分支逻辑与四条出口分别是什么，读者无法从文字判断用例流向。
+  instruction: |
+    把该图注一行扩写为标题句 + 一段图面解读，新增段落逐字写为：
+    图左是候选用例（由客户提出，或从用例清单中取出），先过第一道检查点「是不是 agent 型？」。答「是」再过第二道检查点「能不能开工？」：能 →「构建（Build）」，继续进入发现与设计；不能 →「延后（Delay）」，留在路线图上等缺口补上。答「不是」同样要看「能不能开工」：能 →「改道（Redirect）」，改用其他工具（如 Claude Code、Cowork、Claude Design）；不能 →「搁置（Backlog）」，等模型和就绪度变化时再回看。四条出口即 Build、Delay、Redirect、Backlog。
+  evidence: 图 2 图面的两道检查点方框、Yes/No 与 Ready/Not yet 分支、四个出口框；原文图注仅一句「The two prioritization checkpoints and the four routes out.」
+
+- id: E-003
+  category: must-fix
+  dimension: completeness
+  location: draft.md 第 55 行「图 3：确定性工作流与高判断 agent 的对比。」
+  problem: 图注未说明左右两栏各自的步骤与颜色含义，读者无法从文字看出两条路径的差别。
+  instruction: |
+    把该图注一行扩写为标题句 + 一段图面解读，新增段落逐字写为：
+    左栏是确定性工作流（传统自动化或确定性代码）：任务到达 → 取数 → 套用规则 → 算出结果 → 交付输出，图下注明「每次都是相同步骤、相同顺序」。右栏是高判断 agent：同样从任务到达开始，但图例写明「每种颜色代表一次示例运行」——三条彩色路径分别走了「读文档 → 核对数字」「查系统 → 标记人工复核」「查政策或先例 → 调整方法」（其中一条还有箭头折回查系统），最后都汇到「带理由的答案（Answer, with rationale）」。图下注明「agent 根据它在途中发现的情况选择路径」。两栏对比点在于：确定性流程路径唯一且固定，高判断任务有多条可达答案的路径，走哪条取决于执行中的发现。
+  evidence: 图 3 图面左右两栏的步骤框、三条彩色路径、汇合终点与两条图下注；原文图注仅一句「A deterministic workflow compared with a high-judgment agent.」
+
+- id: E-004
+  category: must-fix
+  dimension: completeness
+  location: draft.md 第 85 行「图 4：用例如何落入 agent 开发的技术与商业标准。」
+  problem: 图注未说明四象限各自的坐标与结论，读者无法从文字知道用例该落在哪一格。
+  instruction: |
+    把该图注一行扩写为标题句 + 一段图面解读，新增段落逐字写为：
+    图是 2×2 网格，横轴为技术适配度（低 → 高），纵轴为商业适配度（低 → 高）。右上（两项都高）是「最高优先级构建」。左上（商业高、技术低）是「agent 候选：先证明技术可行」，图中提醒投入前先确认推理与判断确实胜过规则或流程自动化，风险是过度工程。右下（技术高、商业低）是「agent 候选：先证明商业价值」，提醒要有适当的人工在环控制，规模化前先找到可重复性。左下（两项都低）是「降低优先级」。
+  evidence: 图 4 图面 2×2 网格、两轴标注、四格标题与左上/右下的 Watch out 提示；原文图注仅一句「How a use case fits technical and commercial criteria for agent development.」
+
+- id: E-005
+  category: must-fix
+  dimension: completeness
+  location: draft.md 第 177 行「图 5：结果出来后才设的门槛，与设计时商定的门槛对比。」
+  problem: 图注未说明左右两卡的门槛设定时机差异与步骤含义，读者无法从文字理解「门槛移动」的问题。
+  instruction: |
+    把该图注一行扩写为标题句 + 一段图面解读，新增段落逐字写为：
+    左卡是反例：「结果出来后才设门槛」——审批方看到结果后再抬高标准、或提出没人讨论过的边缘案例；图注写「目标一直在移动」，agent 每次达标就被打回去重新 hillclimb。右卡是正解：「设计时就商定的门槛」——审批方依据定义清楚的需求和当前工作流准确率设门槛，图注写「步骤 2：与签核方商定标准；步骤 3：对照该门槛收集证据；步骤 4：只应是一个 go/no-go 决定」。两卡底部都有代表 agent 实际结果的灰柱：左卡柱低于门槛且门槛在移动，右卡柱越过固定的门槛。
+  evidence: 图 5 图面左右两卡、虚线验收门槛、Step 2/3/4 标注与底部灰柱；原文图注仅一句「An acceptance bar set after the results compared with one agreed at design time.」
+
+- id: E-006
+  category: must-fix
+  dimension: completeness
+  location: draft.md 第 241 行「图 6：hillclimb 循环与带版本发布，朝验收门槛推进。图中数字仅为示意。」
+  problem: 图注未说明四步循环的先后顺序、先聚类后修补的原因与版本发布的含义，读者无法从文字复现迭代过程。
+  instruction: |
+    把该图注一行扩写为标题句 + 一段图面解读，新增段落逐字写为：
+    左侧是四步循环：① 跑完整集（每个案例跑几次）→ ② 读轨迹（标出 agent 走错的那一步）→ ③ 聚类失败（先修最常见的模式）→ ④ 修补基本构件（改系统提示词、工具或 skill），然后「重跑完整集」回到第 ① 步。图下注明：先聚类再修补，是为了让 agent 贴合端到端工作流、而不是贴合个别案例。右侧是「带版本的发布」：一根虚线为验收门槛，门槛上方橙色带标「最后 10%」；下方柱图从 v0（原型）到 v1–v5（hillclimb）逐级升高、逼近门槛，表示每次修补发一个版本、分数逐步提升。图中数字仅为示意。
+  evidence: 图 6 图面左侧四步循环框与箭头、图下注、右侧版本发布柱图与验收门槛虚线；原文图注仅一句「The hillclimb loop and versioned releases toward the acceptance bar. Figures are illustrative.」
+
+# 备查：本轮 6 条均属图面信息文字化，不改动图注标题句本身、不改动任何其他段落。
+# 6 张图已由具备图像能力的编排器逐张打开核对（本会话内 ViewImage 实看），图面转述与所见一致。
