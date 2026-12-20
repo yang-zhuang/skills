@@ -1,0 +1,490 @@
+[
+  {
+    "n": 1,
+    "url": "https://calif.io/php2shell/#writeup",
+    "anchor": "PHP2Shell",
+    "anchors": [
+      "PHP2Shell"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      3
+    ],
+    "first_line": 3,
+    "in_image": false,
+    "context": "AI is proving to be an accelerant for attackers and defenders alike. Researchers recently used AI to uncover [PHP2Shell](https://calif.io/php2shell/#writeup), a"
+  },
+  {
+    "n": 2,
+    "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+    "anchor": "joint statement on post-quantum cryptography",
+    "anchors": [
+      "joint statement on post-quantum cryptography"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      5
+    ],
+    "first_line": 5,
+    "in_image": false,
+    "context": "And while patching has rightly risen to the top of most security teams' priority lists, it's just one of many actions teams must take to prepare for new threats"
+  },
+  {
+    "n": 3,
+    "url": "https://www.anthropic.com/research/building-ai-cyber-defenders",
+    "anchor": "discussed",
+    "anchors": [
+      "discussed"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      13
+    ],
+    "first_line": 13,
+    "in_image": false,
+    "context": "In September 2025, we first [discussed](https://www.anthropic.com/research/building-ai-cyber-defenders) our work on using AI for defensive cybersecurity. This y"
+  },
+  {
+    "n": 4,
+    "url": "https://red.anthropic.com/2026/mythos-preview/",
+    "anchor": "zero-day vulnerabilities",
+    "anchors": [
+      "zero-day vulnerabilities"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      13
+    ],
+    "first_line": 13,
+    "in_image": false,
+    "context": "In September 2025, we first [discussed](https://www.anthropic.com/research/building-ai-cyber-defenders) our work on using AI for defensive cybersecurity. This y"
+  },
+  {
+    "n": 5,
+    "url": "https://www.anthropic.com/glasswing",
+    "anchor": "Project Glasswing",
+    "anchors": [
+      "Project Glasswing"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      13
+    ],
+    "first_line": 13,
+    "in_image": false,
+    "context": "In September 2025, we first [discussed](https://www.anthropic.com/research/building-ai-cyber-defenders) our work on using AI for defensive cybersecurity. This y"
+  },
+  {
+    "n": 6,
+    "url": "https://www.anthropic.com/research/mythos-preview",
+    "anchor": "Source",
+    "anchors": [
+      "Source"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      17
+    ],
+    "first_line": 17,
+    "in_image": false,
+    "context": "*Claude Mythos Preview built working exploits in 72.4% of trials, compared with less than 1% for Claude Opus 4.6. The test used known, since-patched flaws in Fi"
+  },
+  {
+    "n": 7,
+    "url": "https://www.anthropic.com/research/glasswing-initial-update",
+    "anchor": "thousands of vulnerabilities",
+    "anchors": [
+      "thousands of vulnerabilities"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      19
+    ],
+    "first_line": 19,
+    "in_image": false,
+    "context": "Project Glasswing partners found [thousands of vulnerabilities](https://www.anthropic.com/research/glasswing-initial-update), but more must be done to reduce cy"
+  },
+  {
+    "n": 8,
+    "url": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+    "anchor": "Claude Fable 5",
+    "anchors": [
+      "Claude Fable 5"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      21
+    ],
+    "first_line": 21,
+    "in_image": false,
+    "context": "This summer, we released [Claude Fable 5](https://www.anthropic.com/news/claude-fable-5-mythos-5), with safeguards that [block most offensive cyber work](https:"
+  },
+  {
+    "n": 9,
+    "url": "https://www.anthropic.com/news/cyber-verification-program",
+    "anchor": "block most offensive cyber work",
+    "anchors": [
+      "Defense Access",
+      "apply",
+      "block most offensive cyber work"
+    ],
+    "bare": false,
+    "count": 3,
+    "lines": [
+      21,
+      21,
+      99
+    ],
+    "first_line": 21,
+    "in_image": false,
+    "context": "This summer, we released [Claude Fable 5](https://www.anthropic.com/news/claude-fable-5-mythos-5), with safeguards that [block most offensive cyber work](https:"
+  },
+  {
+    "n": 10,
+    "url": "https://claude.com/resources/articles/bringing-claude-mythos-5-to-more-defenders",
+    "anchor": "working with partners",
+    "anchors": [
+      "working with partners"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      21
+    ],
+    "first_line": 21,
+    "in_image": false,
+    "context": "This summer, we released [Claude Fable 5](https://www.anthropic.com/news/claude-fable-5-mythos-5), with safeguards that [block most offensive cyber work](https:"
+  },
+  {
+    "n": 11,
+    "url": "https://www.anthropic.com/news/anthropic-cyber-mission",
+    "anchor": "AI will favor defense",
+    "anchors": [
+      "AI will favor defense"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      29
+    ],
+    "first_line": 29,
+    "in_image": false,
+    "context": "Our forecast is that, in the long run, [AI will favor defense](https://www.anthropic.com/news/anthropic-cyber-mission). It will be far easier to ship secure cod"
+  },
+  {
+    "n": 12,
+    "url": "https://www.anthropic.com/research/formal-verification",
+    "anchor": "Source",
+    "anchors": [
+      "Source"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      33
+    ],
+    "first_line": 33,
+    "in_image": false,
+    "context": "*Anthropic research on formal verification points to one way defenders could gain a long-term advantage. Attackers need only one path to a bug, but a proof can "
+  },
+  {
+    "n": 13,
+    "url": "https://claude.com/resources/articles/preparing-your-security-program-for-ai-accelerated-offense",
+    "anchor": "in April",
+    "anchors": [
+      "in April",
+      "scan index"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      41,
+      47
+    ],
+    "first_line": 41,
+    "in_image": false,
+    "context": "Now is the time to do so. Some of what follows is advice we gave [in April](https://claude.com/resources/articles/preparing-your-security-program-for-ai-acceler"
+  },
+  {
+    "n": 14,
+    "url": "https://www.ic3.gov/CSA/2026/261113.pdf",
+    "anchor": "FBI advisory",
+    "anchors": [
+      "FBI advisory"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      45
+    ],
+    "first_line": 45,
+    "in_image": false,
+    "context": "AI agents are good at finding forgotten systems, and an [FBI advisory](https://www.ic3.gov/CSA/2026/261113.pdf) in November put reducing exposure first among it"
+  },
+  {
+    "n": 15,
+    "url": "https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/README.md",
+    "anchor": "Claude Security plugin for Claude Code",
+    "anchors": [
+      "Claude Security plugin for Claude Code"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      51
+    ],
+    "first_line": 51,
+    "in_image": false,
+    "context": "The [Claude Security plugin for Claude Code](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/README.md) recently added a"
+  },
+  {
+    "n": 16,
+    "url": "https://www.anthropic.com/research/attack-surface-reduction",
+    "anchor": "research",
+    "anchors": [
+      "Source",
+      "research"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      51,
+      55
+    ],
+    "first_line": 51,
+    "in_image": false,
+    "context": "The [Claude Security plugin for Claude Code](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/README.md) recently added a"
+  },
+  {
+    "n": 17,
+    "url": "https://red.anthropic.com/2026/n-days",
+    "anchor": "working exploit",
+    "anchors": [
+      "working exploit"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      59
+    ],
+    "first_line": 59,
+    "in_image": false,
+    "context": "Models can turn a published patch into a [working exploit](https://red.anthropic.com/2026/n-days), so the time defenders have to apply patches is shrinking. In "
+  },
+  {
+    "n": 18,
+    "url": "https://www.verizon.com/business/resources/T343/reports/2026-dbir-data-breach-investigations-report.pdf",
+    "anchor": "Data Breach Investigation Report",
+    "anchors": [
+      "Data Breach Investigation Report"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      61
+    ],
+    "first_line": 61,
+    "in_image": false,
+    "context": "Exploited vulnerabilities are now the most common way into an organization, accounting for 31% of breaches in Verizon’s latest [Data Breach Investigation Report"
+  },
+  {
+    "n": 19,
+    "url": "https://red.anthropic.com/oss-scanner/",
+    "anchor": "OSS Scanner",
+    "anchors": [
+      "OSS Scanner"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      63
+    ],
+    "first_line": 63,
+    "in_image": false,
+    "context": "We have seen how short the patching window can be. A Drupal flaw found by our [OSS Scanner](https://red.anthropic.com/oss-scanner/), which reviews open-source r"
+  },
+  {
+    "n": 20,
+    "url": "https://www.securityweek.com/drupal-flaw-found-by-anthropic-scanner-exploited-in-attacks/",
+    "anchor": "exploited",
+    "anchors": [
+      "exploited"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      63
+    ],
+    "first_line": 63,
+    "in_image": false,
+    "context": "We have seen how short the patching window can be. A Drupal flaw found by our [OSS Scanner](https://red.anthropic.com/oss-scanner/), which reviews open-source r"
+  },
+  {
+    "n": 21,
+    "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "anchor": "Known Exploited Vulnerabilities Catalog",
+    "anchors": [
+      "Known Exploited Vulnerabilities Catalog"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      65
+    ],
+    "first_line": 65,
+    "in_image": false,
+    "context": "Also check everything you run that faces the internet against CISA’s [Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilit"
+  },
+  {
+    "n": 22,
+    "url": "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026",
+    "anchor": "voice phishing",
+    "anchors": [
+      "voice phishing"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      69
+    ],
+    "first_line": 69,
+    "in_image": false,
+    "context": "Mandiant found that [voice phishing](https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026) is now the second most common way to bypass securit"
+  },
+  {
+    "n": 23,
+    "url": "https://www.anthropic.com/threat-intelligence-report-september-2026",
+    "anchor": "AI-enabled scale",
+    "anchors": [
+      "AI-enabled scale"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      71
+    ],
+    "first_line": 71,
+    "in_image": false,
+    "context": "Passkeys and hardware security keys resist phishing in ways that text-message codes do not. Controls that work mainly by adding friction hold up poorly against "
+  },
+  {
+    "n": 24,
+    "url": "https://www.helpnetsecurity.com/2026/10/19/connectwise-cloud-backup-suspended-security-incident/",
+    "anchor": "backup application's",
+    "anchors": [
+      "backup application's"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      77
+    ],
+    "first_line": 77,
+    "in_image": false,
+    "context": "Access granted to an application lasts until someone takes it away, whether or not anyone still uses it. In October, Microsoft reported that attackers had used "
+  },
+  {
+    "n": 25,
+    "url": "https://www.darkreading.com/cyberattacks-data-breaches/microsoft-storm-0940-connectwise-supply-chain-attack",
+    "anchor": "2,250",
+    "anchors": [
+      "2,250"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      77
+    ],
+    "first_line": 77,
+    "in_image": false,
+    "context": "Access granted to an application lasts until someone takes it away, whether or not anyone still uses it. In October, Microsoft reported that attackers had used "
+  },
+  {
+    "n": 26,
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/",
+    "anchor": "quickly gained lasting, high-level access",
+    "anchors": [
+      "quickly gained lasting, high-level access"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      77
+    ],
+    "first_line": 77,
+    "in_image": false,
+    "context": "Access granted to an application lasts until someone takes it away, whether or not anyone still uses it. In October, Microsoft reported that attackers had used "
+  },
+  {
+    "n": 27,
+    "url": "https://www.csoonline.com/article/4243816/armed-with-ai-hackers-target-endpoint-security-blind-spots-raising-stakes-for-cisos.html",
+    "anchor": "AI agents",
+    "anchors": [
+      "AI agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      85
+    ],
+    "first_line": 85,
+    "in_image": false,
+    "context": "In one campaign, attackers directed [AI agents](https://www.csoonline.com/article/4243816/armed-with-ai-hackers-target-endpoint-security-blind-spots-raising-sta"
+  },
+  {
+    "n": 28,
+    "url": "https://www.tomshardware.com/tech-industry/cyber-security/microsoft-says-china-aligned-hackers-used-ai-agents-in-connectwise-supply-chain-attack-agents-attempted-sign-ins-at-more-than-2-250-microsoft-365-tenants-with-some-of-the-groups-attacks-reaching-privileged-access-in-under-three-hours",
+    "anchor": "three hours",
+    "anchors": [
+      "three hours"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      85
+    ],
+    "first_line": 85,
+    "in_image": false,
+    "context": "In one campaign, attackers directed [AI agents](https://www.csoonline.com/article/4243816/armed-with-ai-hackers-target-endpoint-security-blind-spots-raising-sta"
+  },
+  {
+    "n": 29,
+    "url": "https://www.paloaltonetworks.com/resources/research/unit-42-incident-response-report",
+    "anchor": "Unit 42",
+    "anchors": [
+      "Unit 42"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      93
+    ],
+    "first_line": 93,
+    "in_image": false,
+    "context": "In 87% of the incidents that Palo Alto Networks’ [Unit 42](https://www.paloaltonetworks.com/resources/research/unit-42-incident-response-report) investigated in"
+  },
+  {
+    "n": 30,
+    "url": "https://claude.com/resources/articles/how-anthropic-uses-claude-cybersecurity",
+    "anchor": "first pass",
+    "anchors": [
+      "first pass"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      97
+    ],
+    "first_line": 97,
+    "in_image": false,
+    "context": "Start by ensuring logs are collected from all relevant systems, especially identity, cloud, and applications. Send them to central storage that an intruder can’"
+  }
+]

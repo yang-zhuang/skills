@@ -1,0 +1,24 @@
+[]
+# review-r1 — giving-defenders-the-advantage-in-the-ai-transition（tutorial / short / v6.8）
+# 逐维度核验结论：
+# - fidelity：3 张图逐张打开与稿内图注比对——图 1 柱状图（Sonnet 4.6 4.4%/Opus 4.6 14.4%/Mythos 72.4%
+#   + 11.6% 寄存器控制，深橙/浅橙/灰图例）、图 2 形式化验证迷宫（绿线=已证明、红点=bug、勾=修补后再证明、
+#   机器人=Claude 写证明）、图 3 攻击面分析柱状图（25 项目分 Public10/Gated11/Private4 三组、三技术配色、
+#   Gated 组早期可达性发现最多）——图面元素与图注一一对应，无替换/重绘/丢失。
+#   数值逐项与原文核对一致：72.4%/11.6%/4.4%/14.4%、493 问题/25 项目、18 补丁中 8 个且首个<1 小时、
+#   31% vs 20%、2,250 云环境、Drupal 11-18 补丁约一天后被利用、24 小时建议、语音钓鱼 11%、不到三小时、
+#   87% 需两来源、120,000 次调查/六分钟、90 天、10/11/4 分组。无改写、无夹带解释、无评价作者。
+# - completeness：教程三栏表要求的六步操作步骤（减少暴露/快补丁/抗钓鱼认证/削减常设访问/EDR/日志）完整保留，
+#   每步的"为什么"数据、操作建议、踩坑注意（如"应用以自身身份登录 MFA 拦不住""日志当不可信输入"）均在。
+#   背景节（How we got here / Where this leads）按 B4 压到最小集，读者能回答"为什么现在、长期走向"。
+#   宣传性内容（Fable 5 发布、访问限制计划细节、系列预告、结尾征集反馈邮箱）按三栏表直接删除。
+# - self-containment：术语首次出现给中性释义——零日漏洞、通行密钥、EDR、红队测试、OSS Scanner、遥测数据，
+#   读者无需回原文。v6.8 新判据应用：总纲"统一管控的通道"该项在本篇无对应（本篇总纲无此词组），
+#   但稿件自查修掉两处英文词残留（recently→最近、timeline→时间线），符合 v6.7/v6.8 翻译层要求。
+# - format：图片路径 input/assets/ 规范（collect_assets 已改写为 assets/），标题层级与原文节对应。
+# - citation：26 条 URL 逐字节源自原文；编号 1..26 连续、28 处引用一一对应、首次出现顺序正确；
+#   同一 URL（attack-surface-reduction 用于正文研究 + 图 3 来源、preparing-your-security-program 用于四月文章
+#   + 扫描索引、cyber-verification-program 用于 Defense Access）复用单号；原文删掉的宣传节其外源未进表。
+# - 数学/围栏：本篇无数学内容、无代码/提示词围栏块，无需处理。
+# - 压缩力度：短文档任务包无 simplify-directives.json，跳过。
+# 结论：无 must-fix、无 defer、无 policy-gap，空意见提前终止评审循环。

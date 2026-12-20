@@ -1,0 +1,17 @@
+{
+  "https://assets.claude.com/05e791317ffec9ef216da94dadd241dc9d1031a0.png": {
+    "file": "img-001.png",
+    "status": "ok",
+    "stable_name": "img-001.png"
+  },
+  "https://assets.claude.com/821882f993b27f029d362e6f54556f5df2fccb43.gif": {
+    "file": "img-002.gif",
+    "status": "ok",
+    "stable_name": "img-002.gif"
+  },
+  "https://assets.claude.com/4e9a66e21de73f4f4e77ec96b2e5e39afc8fbbd2.png": {
+    "file": "img-003.png",
+    "status": "ok",
+    "stable_name": "img-003.png"
+  }
+}
