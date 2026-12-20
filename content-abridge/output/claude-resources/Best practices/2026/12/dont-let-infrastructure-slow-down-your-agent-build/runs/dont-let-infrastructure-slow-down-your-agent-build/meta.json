@@ -1,7 +1,7 @@
 {
   "task_id": "dont-let-infrastructure-slow-down-your-agent-build",
   "type": "tutorial",
-  "policy_version": "v6.6（2026-12-19）",
+  "policy_version": "v6.7（2026-12-20）",
   "converted_from": "D:\\Code\\skills\\content-abridge\\output\\claude-resources\\Best practices\\2026\\12\\dont-let-infrastructure-slow-down-your-agent-build\\converted",
   "mode": "short",
   "source_chars_full": 23151
