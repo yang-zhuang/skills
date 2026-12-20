@@ -1,0 +1,37 @@
+{
+  "https://assets.claude.com/4656a21629720362d1cefc47ef85cabf3b28a107.png": {
+    "file": "img-001.png",
+    "status": "ok",
+    "stable_name": "img-001.png"
+  },
+  "https://assets.claude.com/08cea8a7b86ac97f75c8bb10f790209ef6c27ed4.png": {
+    "file": "img-002.png",
+    "status": "ok",
+    "stable_name": "img-002.png"
+  },
+  "https://assets.claude.com/87bc53f46b7bfa66b735f70ec8463e203b3ae280.png": {
+    "file": "img-003.png",
+    "status": "ok",
+    "stable_name": "img-003.png"
+  },
+  "https://assets.claude.com/c59823b698389a4aec99004234b8c6db0b97f758.png": {
+    "file": "img-004.png",
+    "status": "ok",
+    "stable_name": "img-004.png"
+  },
+  "https://assets.claude.com/f04f94c540b14291fce9bfaf0711d4e1d8b9dc79.png": {
+    "file": "img-005.png",
+    "status": "ok",
+    "stable_name": "img-005.png"
+  },
+  "https://assets.claude.com/057f2a666ecbe57233ed19c7d7a2828d46c67de4.png": {
+    "file": "img-006.png",
+    "status": "ok",
+    "stable_name": "img-006.png"
+  },
+  "https://assets.claude.com/9e7c4f628ca6385ff68b77ec01fb26368430cf7d.png": {
+    "file": "img-007.png",
+    "status": "ok",
+    "stable_name": "img-007.png"
+  }
+}

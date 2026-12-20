@@ -1,0 +1,184 @@
+[
+  {
+    "n": 1,
+    "url": "https://claude.com/resources/collections/notes-from-the-field",
+    "anchor": "Notes from the Field series",
+    "anchors": [
+      "Notes from the Field series"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      3
+    ],
+    "first_line": 3,
+    "in_image": false,
+    "context": "*In our [Notes from the Field series](https://claude.com/resources/collections/notes-from-the-field), Anthropic forward deployed engineers and technical deploym"
+  },
+  {
+    "n": 2,
+    "url": "https://www.anthropic.com/research/measuring-agent-autonomy",
+    "anchor": "analyzed nearly a million tool calls",
+    "anchors": [
+      "analyzed nearly a million tool calls"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      11
+    ],
+    "first_line": 11,
+    "in_image": false,
+    "context": "You can see this issue reflected in the types of agents that get built as well. Earlier this year we [analyzed nearly a million tool calls](https://www.anthropi"
+  },
+  {
+    "n": 3,
+    "url": "https://claude.com/platform/claude-managed-agents",
+    "anchor": "Claude Managed Agents",
+    "anchors": [
+      "Claude Managed Agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      55
+    ],
+    "first_line": 55,
+    "in_image": false,
+    "context": "This guide is for teams that have chosen a custom build, usually because they want to write and run the agent loop themselves. If you use [Claude Managed Agents"
+  },
+  {
+    "n": 4,
+    "url": "https://claude.dev/blog/automating-eval-design-and-hillclimbing/",
+    "anchor": "hillclimbing",
+    "anchors": [
+      "Automating eval design and hillclimbing with Claude",
+      "hillclimbing"
+    ],
+    "bare": false,
+    "count": 3,
+    "lines": [
+      71,
+      147,
+      210
+    ],
+    "first_line": 71,
+    "in_image": false,
+    "context": "Before any production launch, you need to evaluate the agent. You gain confidence in it by running evals on realistic data, through the same gateway and runtime"
+  },
+  {
+    "n": 5,
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+    "anchor": "*Demystifying evals for AI agents*",
+    "anchors": [
+      "*Demystifying evals for AI agents*",
+      "Demystifying evals for AI agents"
+    ],
+    "bare": false,
+    "count": 3,
+    "lines": [
+      73,
+      81,
+      209
+    ],
+    "first_line": 73,
+    "in_image": false,
+    "context": "We cover many of the best practices and mechanics of agent evals in [*Demystifying evals for AI agents*](https://www.anthropic.com/engineering/demystifying-eval"
+  },
+  {
+    "n": 6,
+    "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+    "anchor": "Writing effective tools for agents",
+    "anchors": [
+      "Writing effective tools for agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      117
+    ],
+    "first_line": 117,
+    "in_image": false,
+    "context": "*Figure 5. The agent makes the same tool call in both environments. The gateway routes calls, but the tools behind it decide how well the agent works. [Writing "
+  },
+  {
+    "n": 7,
+    "url": "https://platform.claude.com/docs/en/managed-agents/overview",
+    "anchor": "Claude Managed Agents",
+    "anchors": [
+      "Claude Managed Agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      125
+    ],
+    "first_line": 125,
+    "in_image": false,
+    "context": "A runtime allows you to pin the harness, package it in a container, and set a network policy with resource limits. In most enterprises, that policy sends the ru"
+  },
+  {
+    "n": 8,
+    "url": "https://code.claude.com/docs/en/routines",
+    "anchor": "scheduled tasks in Claude.ai",
+    "anchors": [
+      "scheduled tasks in Claude.ai"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      203
+    ],
+    "first_line": 203,
+    "in_image": false,
+    "context": "- **You're looking for an early win.** You can achieve a lot with [scheduled tasks in Claude.ai](https://code.claude.com/docs/en/routines) or other simple workf"
+  },
+  {
+    "n": 9,
+    "url": "https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp",
+    "anchor": "Building agents that reach production systems with MCP",
+    "anchors": [
+      "Building agents that reach production systems with MCP"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      211
+    ],
+    "first_line": 211,
+    "in_image": false,
+    "context": "- Read [Building agents that reach production systems with MCP](https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp) fo"
+  },
+  {
+    "n": 10,
+    "url": "https://www.anthropic.com/engineering/managed-agents",
+    "anchor": "Scaling Managed Agents",
+    "anchors": [
+      "Scaling Managed Agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      212
+    ],
+    "first_line": 212,
+    "in_image": false,
+    "context": "- Read [Scaling Managed Agents](https://www.anthropic.com/engineering/managed-agents) if you would rather not operate the runtime yourself."
+  },
+  {
+    "n": 11,
+    "url": "https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents",
+    "anchor": "How Anthropic's engineers turn ideas into AI agents",
+    "anchors": [
+      "How Anthropic's engineers turn ideas into AI agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      213
+    ],
+    "first_line": 213,
+    "in_image": false,
+    "context": "- Read [How Anthropic's engineers turn ideas into AI agents](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) for how o"
+  }
+]

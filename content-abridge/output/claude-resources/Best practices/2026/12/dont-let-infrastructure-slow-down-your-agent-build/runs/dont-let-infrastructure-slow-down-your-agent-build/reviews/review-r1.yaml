@@ -1,0 +1,17 @@
+[]
+# review-r1 — dont-let-infrastructure-slow-down-your-agent-build（tutorial / short / v6.6）
+# 逐维度核验结论：
+# - fidelity：7 张图逐张打开与稿内图注比对，图面信息（依赖时间线、三种测试方式、7 步技术栈
+#   与 5→7 回环、快照有无对比、网关双路由、可观测平台 run-0142 案例、自改进循环）一致，无替换/
+#   重绘/丢失。数值（15 位里 14 位、约五个月/两个月、20–50 个用例、100 用例×5 次=500 次、
+#   48,385.00/48,200.00/185.00 美元、50 个里过 38 个、各 run 分数）与原文一致。
+# - completeness：教程三栏表要求的组件（7 项）、操作建议（专业提示）、week-one 请求表（8 行）、
+#   9 个自查问题、归属分工、4 种「不需要全套」情形均保留；示例项目（应付账款发票异常）完整。
+# - self-containment：术语首次出现有中性释义（FDE、MCP、schema、PII、staging/UAT、留出集、
+#   hillclimbing、影子模式等），读者无需回原文。
+# - format：图片路径 input/assets/ 规范（collect_assets 已改写），标题层级与原文节对应。
+# - citation：7 条 URL 逐字节源自原文；编号 1..7 连续、9 处引用一一对应、首次出现顺序正确；
+#   同一 URL（hillclimbing 两条）复用 [3]；文末 To learn more 5 条按教程收尾重复段删除（B5/铁律6）。
+# - 数学/围栏：本篇无数学内容、无代码/提示词围栏块，无需处理。
+# - 压缩力度：短文档任务包无 simplify-directives.json，跳过。
+# 结论：无 must-fix、无 defer、无 policy-gap，空意见提前终止评审循环。
