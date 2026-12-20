@@ -1,0 +1,17 @@
+items:
+  - id: E-001
+    category: must-fix
+    dimension: fidelity
+    location: "「验证一个假设」小节的图 3 图注"
+    problem: "图注把图的大标题「慢的那些不是大改动，是误了车」写成了「工程师的直觉」，与图面文字归属不符。图面上这是大字标题（结论）；工程师 Daniel 真正的直觉写在「DANIEL'S HUNCH」处，原文是「The long ones are big changes stuck in review.」（慢的那些是卡在评审里的大改动），两者意思相反。把标题当直觉，会让读者误以为工程师一开始就猜对了方向，扭曲了原文「直觉不成立」的论证。"
+    instruction: "把该图注中描述工程师直觉与结论的那几句，替换为以下自包含文本（数字与图面一致，不需查原文）：「图 3：产品发布时间线。每条横杠是一个 PR（#412 到 #460）从开 PR 到 100% 用户可用的耗时，红色标出等待时间（如『等待 13 天』『等待 14 天』）。图的大字标题是『慢的那些不是大改动，是误了车』。工程师一开始的直觉正相反——『慢的那些是卡在评审里的大改动』。Claude 的核对结果：80 天里，最慢的三个有 40 天在等切量；评审平均耗时 3.3 对 4.0 天；九个改动里最长的三个，恰好是最大的三处改动（排第 4、第 5、第 7）。直觉不成立。这个 artifact 只在 Claude 核对假设时刷新过一次，之后就没动过。」"
+    evidence: "source.md 第 49-51 行为图 3 引用与图注；img-003.png 图面文字：大字标题『The slow ones weren't big. They missed the train.』、『DANIEL'S HUNCH: The long ones are big changes stuck in review.』、『CLAUDE'S CHECK: 40 of 80 / 3.3 vs 4.0 / 4th, 5th, 7th』。原文正文第 45-47 行只说工程师产生假设、Claude 核对后证明为假，未给假设内容；假设内容仅图面给出。"
+
+# 已核验，无需立项：
+# - fidelity：图 1/2/4/5/6/7/8/9/10/11 图注数字与图面逐项一致（55/57 天、38.2%、99.4%、4.1s、41/34 次变更；24 位 63 条、23/16/13/11；#482-#485；9:12→4417 与 9:20→2290；8,120/31；iOS 44.6%/Android 41.0%/Web 19.5%；PR #512 阻塞 12-15；1,284/498、118/236 对 39%）。正文叙述性数值与结论均未改写、未夹带评价。
+# - completeness：blog 类型，作者自身例子与经历齐全——6 个短期例子（验证假设、社区反馈、会议白板、评审简报、midput 原型、设计决策）与 4 个长期例子（Tracker、仪表盘、评审队列、保持最新 4 法）全在；删致谢段符合 blog 直接删除档。
+# - self-containment：每条意见自带正确图注全文，修订无需看图或原文。
+# - format：图片引用已由 collect_assets 物化为 assets/ 相对路径；标题层级与原文对应；无残留 input/assets/ 前缀。
+# - citation：6 条 URL 逐字节源自原文，正文 8 处 [n] 与文末 6 条一一对应、编号连续、首次出现顺序 1-6；已通过 verify_citations.py。
+# - 数学与围栏块：无数学记号；2 个提示词落于无语言标记 ``` 围栏（正确，非 python）；已通过 verify_blocks.py。
+# - 压缩力度：mode=short，无 simplify-directives.json，跳过。

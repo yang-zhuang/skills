@@ -1,0 +1,102 @@
+[
+  {
+    "n": 1,
+    "url": "https://claude.com/features/artifacts",
+    "anchor": "artifact (opens in new tab)",
+    "anchors": [
+      "artifact (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      19
+    ],
+    "first_line": 19,
+    "in_image": false,
+    "context": "An [artifact (opens in new tab)](https://claude.com/features/artifacts) is anything Claude makes for you. It can be a document, a dashboard, a prototype, or a s"
+  },
+  {
+    "n": 2,
+    "url": "https://code.claude.com/docs/en/artifacts",
+    "anchor": "Each published update (opens in new tab)",
+    "anchors": [
+      "Each published update (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      119
+    ],
+    "first_line": 119,
+    "in_image": false,
+    "context": "- **One link.** [Each published update (opens in new tab)](https://code.claude.com/docs/en/artifacts) becomes a new version at the same URL, and a fresh session"
+  },
+  {
+    "n": 3,
+    "url": "https://code.claude.com/docs/en/artifacts#pull-live-data-with-mcp-connectors",
+    "anchor": "call connectors (opens in new tab)",
+    "anchors": [
+      "call connectors (opens in new tab)",
+      "live data (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      120,
+      152
+    ],
+    "first_line": 120,
+    "in_image": false,
+    "context": "- **Live data.** An artifact can [call connectors (opens in new tab)](https://code.claude.com/docs/en/artifacts#pull-live-data-with-mcp-connectors) each time so"
+  },
+  {
+    "n": 4,
+    "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+    "anchor": "save information between visits (opens in new tab)",
+    "anchors": [
+      "save information between visits (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      121
+    ],
+    "first_line": 121,
+    "in_image": false,
+    "context": "- **Stored data.** Artifacts can [save information between visits (opens in new tab)](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how"
+  },
+  {
+    "n": 5,
+    "url": "https://code.claude.com/docs/en/routines",
+    "anchor": "scheduled task (opens in new tab)",
+    "anchors": [
+      "scheduled task (opens in new tab)",
+      "update the artifact (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      122,
+      153
+    ],
+    "first_line": 122,
+    "in_image": false,
+    "context": "- **A scheduled task (formerly routine).** You can point a [scheduled task (opens in new tab)](https://code.claude.com/docs/en/routines) at an artifact you've a"
+  },
+  {
+    "n": 6,
+    "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+    "anchor": "the cloud (opens in new tab)",
+    "anchors": [
+      "the cloud (opens in new tab)"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      122
+    ],
+    "first_line": 122,
+    "in_image": false,
+    "context": "- **A scheduled task (formerly routine).** You can point a [scheduled task (opens in new tab)](https://code.claude.com/docs/en/routines) at an artifact you've a"
+  }
+]
