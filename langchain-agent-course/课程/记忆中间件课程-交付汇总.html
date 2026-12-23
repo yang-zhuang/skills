@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记忆（memory）中间件课程 · 交付汇总</title>
+<style>
+:root { --fg:#1f2328; --muted:#59636e; --border:#d1d9e0; --card:#f6f8fa; --accent:#0969da; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #ffffff; color: var(--fg);
+       font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 20px 80px; }
+h1, h2, h3, h4 { line-height: 1.4; margin: 1.6em 0 0.6em; }
+h1 { font-size: 1.6em; } h2 { font-size: 1.35em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+p { margin: 0.8em 0; }
+img { max-width: 100%; }
+table { border-collapse: collapse; margin: 1em 0; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--card); }
+blockquote { margin: 1em 0; padding: 2px 14px; color: var(--muted); border-left: 3px solid var(--border); }
+a { color: var(--accent); }
+code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 0.88em;
+       background: var(--card); border-radius: 4px; padding: 1px 5px; }
+pre { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; overflow-x: auto; }
+pre code { background: none; padding: 0; white-space: pre-wrap; word-break: break-word; }
+.topbar { position: sticky; top: 0; background: #ffffffee; backdrop-filter: blur(4px);
+          border-bottom: 1px solid var(--border); z-index: 9; }
+.topbar-inner { max-width: 860px; margin: 0 auto; padding: 10px 20px;
+                display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.topbar .meta { font-size: 13px; color: var(--muted); }
+button { font: inherit; font-size: 13px; cursor: pointer; color: var(--fg);
+         background: #ffffff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 14px; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+.bilingual { border: 1px solid var(--border); border-radius: 8px; margin: 1em 0; overflow: hidden; }
+.bi-head { display: flex; align-items: center; justify-content: space-between;
+           padding: 6px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+.bi-label { font-size: 12px; color: var(--muted); }
+.bi-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.bi-switch button { border: none; border-radius: 0; padding: 3px 12px; }
+.bi-switch button.on { background: var(--accent); color: #ffffff; }
+.bilingual .bi-pane { margin: 0; }
+.bilingual pre { border: none; border-radius: 0; margin: 0; }
+.bilingual pre[data-pane="zh"] { background: #fffdf6; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <span class="meta">原文语言：英文（提示词默认显示原文，可切中文翻译）</span>
+  <button id="toggle-all">全部切换</button>
+</div></div>
+<main>
+<h1>记忆（memory）中间件课程 · 交付汇总</h1>
+<blockquote>
+<p><strong>主题</strong>：deepagents 记忆（memory）中间件</p>
+<p><strong>源码版本</strong>：commit <code>e3f3b85</code>（2026-12-23 拉取）</p>
+<p><strong>大纲版本</strong>：v2（8 课时，唯一人工确认点）</p>
+<p><strong>资料锚点</strong>：源码 41 + 官方文档 19 + 官方博客 8 = 68 条（初始 47 条 + 实战补充 21 条），见 <code>资料/索引.md</code></p>
+<p><strong>交付日期</strong>：2026-12-23</p>
+</blockquote>
+<h2>一、8 课交付清单</h2>
+<table>
+<thead>
+<tr>
+<th>课时</th>
+<th>标题</th>
+<th>终稿 HTML</th>
+<th>初稿拦截</th>
+<th>轮数</th>
+<th>双语组件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>手搓一次「记忆注入」</td>
+<td><code>第1课-手搓记忆注入/终稿.html</code></td>
+<td>7 项</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>02</td>
+<td>记忆存在哪：三种后端对照</td>
+<td><code>第2课-三种后端对照/终稿.html</code></td>
+<td>6 项</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>03</td>
+<td>启动时加载：before_agent 与 memory_contents</td>
+<td><code>第3课-启动时加载/终稿.html</code></td>
+<td>9 项</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>04</td>
+<td>注入到系统提示词：modify_request 到底做了什么</td>
+<td><code>第4课-注入系统提示词/终稿.html</code></td>
+<td>7 项</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>05</td>
+<td>记忆怎么被更新：edit_file 到后端写入</td>
+<td><code>第5课-记忆回写与权限/终稿.html</code></td>
+<td>9 项</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>06</td>
+<td>混合路由与跨会话：CompositeBackend 实战</td>
+<td><code>第6课-混合路由跨会话/终稿.html</code></td>
+<td>10 项</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>07</td>
+<td>记忆 vs skills vs 摘要 vs subagent：边界与坑</td>
+<td><code>第7课-边界与坑/终稿.html</code></td>
+<td>7 项</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>08</td>
+<td>源码全解析：memory.py 逐段走读 + 精华分析</td>
+<td><code>第8课-源码全解析/终稿.html</code></td>
+<td>4 项</td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>每课目录内均含：<code>r1-初稿.md</code>、<code>r1-评估报告.md</code>、<code>r2-修改稿.md</code>、<code>r2-评估报告.md</code>、<code>终稿.md</code>（唯一内容正典）、<code>终稿.html</code>（读者视图）、白盒示例脚本、SVG 源文件与 <code>assets/</code>。所有中间产物按版本留档，未覆盖。</p>
+<h2>二、评估结果</h2>
+<ul>
+<li>累计拦截 <strong>59 项</strong>问题，8 课全部在 <strong>第 2 轮通过</strong>，无一课达到 3 轮上限，遗留不通过项 <strong>0 项</strong></li>
+<li>每课 5 个审计脚本（代码围栏 / SVG 质量 / 段落长度 / 证据风格 / 双语提示词）终稿全部退出码 0</li>
+<li>每课示例脚本均用 <code>D:/Ananconda3/envs/py12/python.exe</code> 真实运行，讲义输出与真实 stdout 逐字一致</li>
+<li>全课共 <strong>23 组</strong>英文提示词「原文 / 中文翻译」切换组件，由 <code>scripts/render_html.py</code> 自动生成</li>
+<li>第 8 课对 <code>memory.py</code> L88~L435 的 61 个源码引用块、283 行非空行做了逐字与行号零错位校验</li>
+</ul>
+<h2>三、本轮反馈固化记录</h2>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>固化位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户反馈：博客不能漏</td>
+<td><code>SKILL.md</code> 第 0/1 步（博客必做）+ 评估 rubric 第 7 项 + 样例 7</td>
+</tr>
+<tr>
+<td>用户反馈：英文 prompt 要能切中文</td>
+<td><code>references/双语提示词.md</code> + <code>scripts/check_bilingual_prompts.py</code> + <code>scripts/render_html.py</code></td>
+</tr>
+<tr>
+<td>用户反馈：预览挤成一段不换行</td>
+<td><code>scripts/check_prose_length.py</code> 引用块分段检查 + <code>references/lesson-template.md</code> 硬规则</td>
+</tr>
+<tr>
+<td>用户拍板：md 正典 + HTML 视图</td>
+<td><code>SKILL.md</code> 第 3 步交付流程（6 审计 PASS 后渲染 <code>终稿.html</code>）</td>
+</tr>
+<tr>
+<td>用户拍板：逐课自动交付不设门禁</td>
+<td><code>SKILL.md</code> 第 3 步（跑完一课即打开预览，不阻塞）</td>
+</tr>
+<tr>
+<td>评估两次出现：输出标签与布尔表达式反转</td>
+<td>评估 rubric 第 8 项 + 样例 8 + <code>lesson-template.md</code> 硬规则（按升级规则固化）</td>
+</tr>
+<tr>
+<td>实战发现：运行产物污染仓库</td>
+<td><code>.gitignore</code> 追加 <code>*.sqlite3</code>、<code>demo_backends_disk.txt</code>、<code>demo_composite*.log</code></td>
+</tr>
+<tr>
+<td>实战发现：出处表锚点未登记索引</td>
+<td><code>资料/索引.md</code> 累计补 21 条真实锚点</td>
+</tr>
+</tbody>
+</table>
+<p>详细台账见 <code>课程/反馈记录.md</code>。</p>
+<h2>四、核心问题答案（对应手动学习时的追问）</h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>答案所在课</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modify_request</code> 有没有副作用</td>
+<td>第 4 课</td>
+<td>不改 <code>state</code>、不就地改原 system message；返回新 request 与新 <code>SystemMessage</code>（共享同一 state 引用）</td>
+</tr>
+<tr>
+<td><code>cache_control</code> 为什么放记忆之后</td>
+<td>第 4 课</td>
+<td>静态前缀 <code>[0..2]</code> 可稳定命中缓存；记忆更新只让 <code>block[3]</code> 之后失效</td>
+</tr>
+<tr>
+<td><code>before_agent</code> 什么时候跳过加载</td>
+<td>第 3 课</td>
+<td>按 <code>state</code>（线程/checkpoint）幂等，已有 <code>memory_contents</code> 即跳过；不是按进程首次</td>
+</tr>
+<tr>
+<td><code>AGENTS.md</code> 谁能写、谁只读</td>
+<td>第 5 课</td>
+<td>通过 <code>FilesystemPermission</code> 将共享策略路径设为 deny write，用户记忆路径可写</td>
+</tr>
+<tr>
+<td>checkpointer 与 store 的区别</td>
+<td>第 2、6 课</td>
+<td>checkpointer 是单线程 state 快照，换线程读不到；store 按 namespace 跨线程持久化</td>
+</tr>
+<tr>
+<td>记忆 / skills / 摘要 / subagent 怎么选</td>
+<td>第 7 课</td>
+<td>记忆"总是注入"、skills"渐进披露"、摘要"压缩历史"、subagent"隔离上下文"</td>
+</tr>
+</tbody>
+</table>
+<h2>五、非阻塞遗留提示</h2>
+<p>各轮 <code>r2-评估报告.md</code> 末尾记录了少量 P3 级润色建议（如个别行号末行差 1、措辞微调、代理写法注释），均不影响事实正确性与代码可复现性，按流程随讲义交付，不阻塞后续课时。</p>
+</main>
+<script>
+(function () {
+  function setPane(box, which) {
+    box.dataset.show = which;
+    box.querySelectorAll('.bi-pane').forEach(function (p) {
+      p.hidden = p.dataset.pane !== which;
+    });
+    box.querySelectorAll('.bi-switch button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.pane === which);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.bi-switch button');
+    if (btn) { setPane(btn.closest('.bilingual'), btn.dataset.pane); return; }
+    if (e.target.closest('#toggle-all')) {
+      var boxes = document.querySelectorAll('.bilingual');
+      if (!boxes.length) return;
+      var to = boxes[0].dataset.show === 'src' ? 'zh' : 'src';
+      boxes.forEach(function (b) { setPane(b, to); });
+    }
+  });
+})();
+</script>
+</body>
+</html>
