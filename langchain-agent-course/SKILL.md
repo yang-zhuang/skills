@@ -20,6 +20,7 @@ langchain-agent-course/
 │                              输出落 资料/文档镜像/docs/，增量状态落 资料/文档镜像/state/
 ├── references/             ← 参考文档（skill 标准骨架）
 │   ├── 评估rubric.md        ← 评估 agent 的检查清单 + 正负样例（蒸馏自 chatqwen-export）
+│   ├── 双语提示词.md        ← 英文 prompt 原文 + ```zh 中文参考翻译契约（来自 content-abridge B8）
 │   ├── outline-template.md / lesson-template.md / svg-rules.md
 ├── 资料/                   ← 学习资料（每次学习前刷新到最新，非预存）
 │   ├── 文档镜像/docs/       ← 官方文档镜像（sync 脚本产物）
@@ -43,7 +44,8 @@ langchain-agent-course/
    （langchain 用 langchain-ai/langchain，langgraph 用 langchain-ai/langgraph；clone 后记录 HEAD commit 到 `资料/索引.md` 的资料状态表）
 2. **官方文档镜像**：`"D:/Ananconda3/envs/py12/python.exe" scripts/文档同步/sync_all.py`
    （增量同步：只有官方变更的页面会重新下载，state/ 里每页 sha256 做增量判断；跑完自动汇总 OK/FAILED）
-3. **第三方博客**：需要时 `"D:/Ananconda3/envs/py12/python.exe" scripts/博客抓取/crawl_langchain_blog.py`
+3. **第三方博客（必做，每次刷新）**：`"D:/Ananconda3/envs/py12/python.exe" scripts/博客抓取/crawl_langchain_blog.py`
+   （LangChain 官方博客增量抓取，翻页更新列表 + 只补新文章正文；提供设计动机、教程与英文 prompt 原文，是源码/文档之外的第三类依据，冲突时以源码/文档为准）
 4. **用户手动提供的材料**：落盘 `资料/博客/手动补充-<主题>.md`，注明来源
 
 冲突裁决：源码 > 官方文档 > 博客。刷新结果（commit、同步日期）写入 `资料/索引.md` 底部"资料状态"表。
@@ -71,7 +73,7 @@ langchain-agent-course/
 **章节严格串行**（前序课时的修正会影响后续内容，禁止并行）。每个课时依次过三道工序：
 
 1. **初稿子 agent**（全新上下文）：输入 = 索引条目 + 大纲中本课条目 + `references/lesson-template.md` + 已完成的前序课时文件路径。产出 `课程/第N课-<标题>/r1-初稿.md`。**硬规则：讲义开头必须有「本课资料出处」段**——表格列出本课实际引用的索引条目（类别/路径/函数+行号），让读者知道每个结论来自哪份材料，可自行回溯核对。
-2. **评估子 agent**（全新上下文）：逐条过 `references/评估rubric.md`，**必须实际运行讲义中的示例代码**（用 `D:/Ananconda3/envs/py12/python.exe`），产出 `课程/第N课-<标题>/r<R>-评估报告.md`（表格：检查项/结果/位置/问题/建议修法）。
+2. **评估子 agent**（全新上下文）：逐条过 `references/评估rubric.md`，**必须实际运行讲义中的示例代码**（用 `D:/Ananconda3/envs/py12/python.exe`），产出 `课程/第N课-<标题>/r<R>-评估报告.md`（表格：检查项/结果/位置/问题/建议修法）。英文 prompt 按 `references/双语提示词.md` 配 `zh` 中文参考翻译。
 3. **修改子 agent**（全新上下文）：按评估报告做**内容保留式合并**——历史铁律"需要一字不拉，不要有任何省略"；合并后与修改前 diff，无理由删减 = 违规必须回退。产出 `课程/第N课-<标题>/r<R>-修改稿.md`。
 
 修改后**仅重评被改动的部分**，循环封顶 3 轮。3 轮后仍有不通过项的，原样记录在评估报告里随讲义交付，不阻塞下一课时。
@@ -100,6 +102,7 @@ langchain-agent-course/
 "D:/Ananconda3/envs/py12/python.exe" scripts/check_svg_quality.py 课程/第N课-<标题>/终稿.md
 "D:/Ananconda3/envs/py12/python.exe" scripts/check_prose_length.py 课程/第N课-<标题>/终稿.md
 "D:/Ananconda3/envs/py12/python.exe" scripts/check_evidence_style.py 课程/第N课-<标题>/终稿.md
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_bilingual_prompts.py 课程/第N课-<标题>/终稿.md
 ```
 
 退出码非 0 即整改重跑，不许"目测检查"替代。
