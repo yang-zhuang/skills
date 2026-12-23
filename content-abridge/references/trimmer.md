@@ -24,6 +24,7 @@
 ### 2.2 不可判删硬约束（违反 = 整份打回）
 
 - **完整保留档**（paper：方法描述、方法图、算法/伪代码、公式、提示词原文）——任何 priority 不得指向。
+- **fence_chars / chars ≥ 0.5 的节（v6.9）**——围栏主体 = 代码 / 命令 / 配置 / 提示词，教程类 §3 完整保留档（paper 类同样属完整保留），任何 priority 不得指向。`execute_trim.py` 对 priority ≥ 2 命中者机械置 `held-fence`，列了也白费一轮。判定看 outline.json 的 `fences` / `fence_chars` 字段：chars 量大但大头是 fence_chars 的节，是"操作内容多"，不是"冗余多"。
 - **figs > 0 的节**——图片归属有误判风险，你判了也会被 `execute_trim.py` 置 `held`，别列（省一轮返工）。
 - **Limitations / Ethical Considerations 等作者论述段**——policy-gap 候选，宁留勿删（脚本有同名硬拦截）。
 - **简化保留档不可整节删**（铁律 9：背景只压缩、不消失）——它归二轮 simplify-directives 管。
@@ -37,6 +38,8 @@
 | `in-appendix` | 附录内 | 见 2.1，默认保留 |
 | `numbered` | 编号标题 | 结构化正文的信号，配合三栏表对号入座 |
 | `suspect-split` | 标题超 100 字符或下行小写续接 | 跨行断裂嫌疑，该节的行区间可能不准——**不判删**，留给起草阶段处理 |
+
+补充字段（v6.9，非 flag 的数值字段）：`fences` / `fence_chars` = 子树内围栏块数 / 围栏内容字符量，是 chars 的构成拆解——`fence_chars` 占比高说明该节主体是操作性内容（硬约束见 2.2），不是叙述冗余。
 
 预算直觉：`chars` 是删掉该节实际消失的字符量。**你的目标不是删够 30k**——达标即停是 `execute_trim.py` 的机械行为（≤30,000 剩余即停），你只负责把"方针说该删的"列全；106k 级论文剥完仍超是常态，超出部分本来就是二轮简化的活。
 

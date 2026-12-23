@@ -15,6 +15,12 @@ r"""build_outline.py -- 解析 source.md 标题结构，产出长文档裁决用
     title   标题原文（去行内锚点 [#](#...)）。
     chars   该节**子树**总字符量（含嵌套子节、不含标题行本身）——即删除该节时
             实际消失的字符量，trimmer 做预算看的就是它。
+    fences  子树内围栏块（``` / ~~~）数量（v6.9）。
+    fence_chars
+            子树内**围栏内容行**的字符量（v6.9）——chars 的构成拆解。围栏主体 =
+            代码 / 命令 / 配置 / 提示词，属方针完整保留档；fence_chars 占 chars
+            比例高的节是操作性内容，trimmer 不得判删（trimmer.md §2.2），
+            execute_trim.py 对 priority>=2 命中者机械置 held-fence。
     figs    子树内 ![](assets/...) 行数（删除影响面，铁律 1：含方法图的节是高危对象）。
     first   该节自有正文（不含子节）的首句预览，截 120 字符；无正文为 null。
     last    自有正文的末句预览，截 120 字符；无正文为 null。
@@ -74,9 +80,32 @@ def _preview(body):
     return first, last
 
 
+def _scan_fences(lines):
+    """单遍扫描，返回 (fence_content, fence_opens)：
+    fence_content = 围栏内容行的 0 基行号集合（不含开/闭栏分隔行）；
+    fence_opens   = 开栏分隔行的 0 基行号集合。未闭合围栏到 EOF 都算内容。
+    判定规则与 verify_blocks.fenced_blocks 同口径（闭栏 = 同字符且长度不小于开栏）。"""
+    content, opens = set(), set()
+    open_mark = None
+    for i, ln in enumerate(lines):
+        m = FENCE.match(ln)
+        if open_mark is None:
+            if m:
+                open_mark = m.group(1)
+                opens.add(i)
+            continue
+        close = ln.strip()
+        if close and set(close) <= {open_mark[0]} and len(close) >= len(open_mark):
+            open_mark = None
+        else:
+            content.add(i)
+    return content, opens
+
+
 def build_outline(source: Path):
     lines = source.read_text(encoding="utf-8").split("\n")
     n = len(lines)
+    fence_content, fence_opens = _scan_fences(lines)
 
     # 扫描标题行（跳过围栏代码块内部——代码注释里的 # 不是标题）
     headings = []       # (line_idx0, level, title)
@@ -110,8 +139,11 @@ def build_outline(source: Path):
 
         # 子树统计（chars/figs = 删除影响面；不含本节标题行）
         subtree_lines = lines[start + 1:end]
+        subtree = range(start + 1, end)
         chars = sum(len(l.strip()) for l in subtree_lines)
         figs = sum(1 for l in subtree_lines if re.match(r"^\s*!\[\]\(assets/", l))
+        fences = sum(1 for i in subtree if i in fence_opens)
+        fence_chars = sum(len(lines[i].strip()) for i in subtree if i in fence_content)
 
         first, last = _preview(own_body)
         has_sub = own_end < end
@@ -135,6 +167,8 @@ def build_outline(source: Path):
             "title": title,
             "chars": chars,
             "figs": figs,
+            "fences": fences,
+            "fence_chars": fence_chars,
             "first": first,
             "last": last,
             "flags": flags,
@@ -168,6 +202,7 @@ def build_outline(source: Path):
     return {
         "source": str(source),
         "total_chars": sum(len(l.strip()) for l in lines),
+        "total_fence_chars": sum(len(lines[i].strip()) for i in fence_content),
         "sections": sections,
     }
 

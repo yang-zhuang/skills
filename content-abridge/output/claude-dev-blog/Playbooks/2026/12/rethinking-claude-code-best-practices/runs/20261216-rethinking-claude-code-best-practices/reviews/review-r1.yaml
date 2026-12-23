@@ -1,0 +1,16 @@
+# 评审 r1（type=教程/经验分享，长文档，10 条 simplify-directives）
+# 机器校验已过：verify_blocks（26 围栏逐字节溯源 + 15 组 zh 配对合规）、verify_citations（71 URL 逐字源自原文、58 条一一对应）、verify_assets（0 图）。
+# 维度核对记录（备查，不立项）：
+# - fidelity：全文逐节对照 source.md，关键数值（1,053/14%/89%、三次/二十次、十分钟 hook 超时、五十多轮、五分钟缓存）逐一在稿。视觉核对义务：任务包 0 图（figs=0），无需图面核对；无 SVG。
+# - completeness：10 条 directive 的 instruction 写明"保留 X"的 X（对照表×6、JSON×4、脚本×2、提示词×15、What to change、Good to know）逐条在稿；尾部 suspect-split 伪标题节（L824-L843）的内容已并入"给 Claude 更大的任务"的大提示词围栏，无内容丢失。
+# - citation：(a) 保留的外源内容均带 [n]；(b) URL 逐字节；(c) 1-58 连续、无重复占号。[32][44][10][11][3] 复用同号合规。
+# - format：骨架 11 个顶级节与原文一一对应；围栏语言标记与内容相符（json 4 个、bash 2 个为 bash 内容、提示词无标记与原文同类一致）。
+# - B8 翻译忠实性：15 组逐条对照，不增不删不加点评；REVIEW.md 翻译中 "Nit（吹毛求疵）" 的括号是对该词的中文对应释义、非新增内容（按铁律 11 括注口径判合规，不立项）；大提示词翻译中 "## The hook script" 标题与其后 bash 脚本按 B8 保持原样不译，合规。
+# - 压缩力度：机械核对 10 个 directive 节，稿内散文字符/原节散文字符 = 0.31-0.39，全部低于 target_ratio（0.45-0.6）且符合英译中收缩基线，无超标；instruction 指定保留项全在。
+- id: E-001
+  category: must-fix
+  dimension: fidelity
+  location: 「删掉不再需要的指令」节第 2 段
+  problem: "『对越强的指令硬推新模型，甚至可能适得其反』与原文不符：原文是 'If you keep pushing newer models as hard as before, it can even work against you.'，语义为『像以前那样持续用力地推新模型』，不含『越强的指令』这一比较级含义，属于改写中添加了原文没有的含义。"
+  instruction: "将该句改为：『**继续像以前那样用力地推新模型，甚至可能适得其反。**』（保留加粗与句号，其余不动。）"
+  evidence: "input/source.md L38：'If you keep pushing newer models as hard as before, it can even work against you.'"

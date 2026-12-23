@@ -1,0 +1,82 @@
+{
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de0e04c9af9189220f7_6b179bd7e04c9af91891766f_persistent-agents-fig-timeline.png": {
+    "file": "img-001.png",
+    "status": "ok",
+    "stable_name": "img-001.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af91892210b_6b179c427de2110bf5d025cb_persistent-agents-fig-task-goal.png": {
+    "file": "img-002.png",
+    "status": "ok",
+    "stable_name": "img-002.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de0e04c9af918922100_6b179c412d513abc17f5c7a5_persistent-agents-fig-sales-motion.png": {
+    "file": "img-003.png",
+    "status": "ok",
+    "stable_name": "img-003.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de0e04c9af9189220fd_6b179c3fc80e5592dff9e362_persistent-agents-fig-always-on-triggers.png": {
+    "file": "img-004.png",
+    "status": "ok",
+    "stable_name": "img-004.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de0e04c9af9189220fa_6b179c40856360b800335684_persistent-agents-fig-memory-lifecycle.png": {
+    "file": "img-005.png",
+    "status": "ok",
+    "stable_name": "img-005.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b18355352dc5912e68b0359_fig-runtime-analogy-v10.png": {
+    "file": "img-006.png",
+    "status": "ok",
+    "stable_name": "img-006.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af918922118_6b179c40ea085647d7b369f1_persistent-agents-fig-harness.png": {
+    "file": "img-007.png",
+    "status": "ok",
+    "stable_name": "img-007.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af91892211b_6b179c3f9c9509cf91f5cf28_persistent-agents-fig-async-subagent.png": {
+    "file": "img-008.png",
+    "status": "ok",
+    "stable_name": "img-008.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af918922126_6b179c41b43cf094f302e29f_persistent-agents-fig-runtime.png": {
+    "file": "img-009.png",
+    "status": "ok",
+    "stable_name": "img-009.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af918922108_6b179c3f6475769b2e870f56_persistent-agents-fig-double-texting.png": {
+    "file": "img-010.png",
+    "status": "ok",
+    "stable_name": "img-010.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af918922112_6b179c4005db9b6eeffe5045_persistent-agents-fig-durable.png": {
+    "file": "img-011.png",
+    "status": "ok",
+    "stable_name": "img-011.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af918922123_6b179c403b634e910c8b85a2_persistent-agents-fig-managed-agents.png": {
+    "file": "img-012.png",
+    "status": "ok",
+    "stable_name": "img-012.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af91892211e_6b179c412be67ed434c38e00_persistent-agents-fig-sandbox.png": {
+    "file": "img-013.png",
+    "status": "ok",
+    "stable_name": "img-013.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af918922129_6b179c40b640c93d90bfca7b_persistent-agents-fig-improvement-loop.png": {
+    "file": "img-014.png",
+    "status": "ok",
+    "stable_name": "img-014.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af91892212f_6b179c40d88f4df70400e443_persistent-agents-fig-governance.png": {
+    "file": "img-015.png",
+    "status": "ok",
+    "stable_name": "img-015.png"
+  },
+  "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6b179de1e04c9af91892212c_6b179c3f7332df3600e1eb71_persistent-agents-fig-credentials.png": {
+    "file": "img-016.png",
+    "status": "ok",
+    "stable_name": "img-016.png"
+  }
+}

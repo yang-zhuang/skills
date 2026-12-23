@@ -1,0 +1,7 @@
+[
+  {
+    "id": "L18",
+    "target_ratio": 0.5,
+    "instruction": "保留从 LLMs 到工具调用、推理模型、coding agent、persistent agent 的演进主线与时间线图（图 1）。Examples of persistent agents 每类只保留一个代表例（通用个人/工作、LangChain 内部、垂直领域各一个），删去其余产品名称与逐条介绍。删去与后文重复的铺垫性表述。"
+  }
+]

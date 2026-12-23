@@ -43,7 +43,7 @@ content-abridge/output/
                     ├── content.html    # 输入原文副本（URL 输入时为拉取的页面）
                     ├── converted/      # convert.py 产物（source.md / assets/ / manifest / refs 候选）
                     ├── runs/<task_id>/ # 任务包（含方针快照、draft/ reviews/ revised/ 与全部审计链）
-                    └── 缩编稿/         # 最终交付（中文缩编稿.md + assets/，从最新定稿同步）
+                    └── 缩编稿/         # 最终交付（中文缩编稿.md + 中文缩编稿.html + assets/，从最新定稿同步）
 ```
 
 ### 输入解析（两种形态）
@@ -59,6 +59,7 @@ content-abridge/output/
 | URL 特征 | 来源 |
 |---|---|
 | `claude.com/resources/articles/` | claude-resources |
+| `claude.dev/blog/` | claude-dev-blog |
 | `anthropic.com/research/` | anthropic-research |
 | `langchain.com/blog/` | langchain-blog |
 | `lilianweng.github.io/posts/` | lilianweng-posts |
@@ -88,7 +89,8 @@ skills/content-abridge/
 │   ├── draft.md                    #   起草角色：判断规则 + 输出契约（含长文档简化执行规则）
 │   ├── evaluator.md                #   评审角色：维度、三分类、YAML 契约（含压缩力度核对）
 │   ├── reviser.md                  #   修订角色：执行标准 + 禁读原文
-│   └── trimmer.md                  #   trimmer 角色（长文档专属）：目录裁决规则 + 两轮输出契约
+│   ├── trimmer.md                  #   trimmer 角色（长文档专属）：目录裁决规则 + 两轮输出契约
+│   └── presentation.md             #   双语提示词呈现契约（B8）：md 配对写法、source_lang、HTML 渲染规则
 └── scripts/                        # 机制层，全部 Python，agent 只跑不写
     ├── README.md                   #   每个脚本的用法、参数、坑（含 KaTeX 实测附录）
     ├── convert.py                  #   本地 html → md + 图片本地化 + 数学区转义还原
@@ -96,15 +98,16 @@ skills/content-abridge/
     ├── repair_math.py              #   回填历史稿：还原数学/代码区被转义的 \_ \*
     ├── build_task_pack.py          #   构造任务包（只组装不删改）+ 方针快照 + 候选引用表
     ├── thresholds.py               #   长文档判定阈值唯一事实来源（build_task_pack 与 execute_trim 同口径）
-    ├── build_outline.py            #   长文档目录提取（outline.json：id/chars/figs/首末句/flags）
-    ├── execute_trim.py             #   长文档裁决校验 + 整节删除 + manifest（--validate-directives 校验二轮指令）
+    ├── build_outline.py            #   长文档目录提取（outline.json：id/chars/fences/fence_chars/figs/首末句/flags）
+    ├── execute_trim.py             #   长文档裁决校验 + 整节删除 + manifest（--validate-directives 校验二轮指令；围栏占比 ≥0.5 的节对 priority≥2 机械 held-fence）
     ├── extract_refs.py             #   原文外链抽取 → 候选引用表（补生成用）
     ├── classify.py                 #   类型判定（可选自动化；打磨阶段由主 agent 直接判定，端点暂不接）
     ├── validate_review.py          #   评审 YAML schema 校验
-    ├── verify_blocks.py            #   围栏块逐字节/去转义/行级三档溯源 + 语言标记检查
+    ├── verify_blocks.py            #   围栏块逐字节/去转义/行级三档溯源 + 语言标记检查 + 翻译围栏（zh）配对校验
     ├── verify_citations.py         #   引用合规校验（铁律 10 的机器检查）
     ├── verify_assets.py            #   图片引用一致性校验（含被删段图片防回流）
     ├── collect_assets.py           #   草稿图片引用物化 + SVG 围栏转文件
+    ├── render_html.py              #   定稿 md → 自包含交互 HTML（双语提示词切换组件，呈现契约见 references/presentation.md）
     └── aggregate.py                #   defer 意见跨任务频次聚合
 ```
 
@@ -174,6 +177,9 @@ python skills/content-abridge/scripts/collect_assets.py runs/<task_id> draft/dra
 
 # 评审 YAML 校验（不合格直接打回重出）
 python skills/content-abridge/scripts/validate_review.py runs/<task_id>/reviews/review-r1.yaml
+
+# 定稿后渲染 HTML 交付视图（双语提示词切换组件；--source-lang 取任务包 meta.json）
+python skills/content-abridge/scripts/render_html.py "output/<来源>/<分类>/<年>/<月>/<slug>/缩编稿/中文缩编稿.md" "output/<来源>/<分类>/<年>/<月>/<slug>/缩编稿/中文缩编稿.html" --source-lang en
 
 # 其余：repair_math.py（回填历史稿，接受多个 md 路径）、extract_refs.py、aggregate.py；类型判定 2026-10-06 起由主 agent（多模态 LLM 本体）直接填 meta.json，classify.py 保留为端点自动化选项，暂不接
 ```

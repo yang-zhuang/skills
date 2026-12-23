@@ -17,7 +17,9 @@ r"""build_task_pack.py -- 构造缩编任务包（只组装，不做任何删除
 产出结构:
     <runs_dir>/<task_id>/
     ├── meta.json           # type=uncertain 待 classify.py 或人工填；mode=short/long；
-    │                       #   长文档判定 = len(全文) >= 30,000（阈值与 execute_trim 同口径）
+    │                       #   长文档判定 = len(全文) >= 30,000（阈值与 execute_trim 同口径）；
+    │                       #   source_lang=zh/en（v6.9，CJK 占比机械判定，双语呈现的
+    │                       #   默认显示语言，见 references/presentation.md）
     ├── state.json          # 编排状态：short -> stage=ready（直接入起草）；
     │                       #   long  -> stage=trim-delete-pending（先 classify ->
     │                       #   build_outline -> trimmer 裁决 -> execute_trim）
@@ -82,12 +84,20 @@ def main():
     mode = "long" if len(full_text) >= THRESHOLD_CHARS else "short"
     stage = "trim-delete-pending" if mode == "long" else "ready"
 
+    # source_lang（v6.9）：CJK 字符占非空白字符比例 >= 0.2 判中文原文，否则按"非中文原文"
+    # 处理（默认显示原文语言）。机械判定，不走 LLM——判定错了只影响呈现默认值，
+    # 不影响删留；呈现契约见 references/presentation.md。
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", full_text))
+    nonspace = max(len(re.sub(r"\s", "", full_text)), 1)
+    source_lang = "zh" if cjk / nonspace >= 0.2 else "en"
+
     meta = {
         "task_id": task_id,
         "type": "uncertain",
         "policy_version": policy_version,
         "converted_from": str(converted.resolve()),
         "mode": mode,
+        "source_lang": source_lang,
         "source_chars_full": len(full_text),
     }
     (pack / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2),
@@ -97,7 +107,7 @@ def main():
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"done: {pack}（候选引用 {len(refs)} 条，mode={mode}，stage={stage}，"
-          f"全文 {len(full_text)} 字符原样入包）")
+          f"source_lang={source_lang}，全文 {len(full_text)} 字符原样入包）")
 
 
 if __name__ == "__main__":

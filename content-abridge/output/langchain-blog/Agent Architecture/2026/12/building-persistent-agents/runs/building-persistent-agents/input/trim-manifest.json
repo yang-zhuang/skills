@@ -1,0 +1,14 @@
+{
+  "threshold_chars": 30000,
+  "full_chars": 56722,
+  "remaining_chars": 56722,
+  "budget_met": false,
+  "deleted_chars": 0,
+  "counts": {
+    "deleted": 0,
+    "held": 0,
+    "held-fence": 0,
+    "skipped-budget": 0
+  },
+  "decisions": []
+}

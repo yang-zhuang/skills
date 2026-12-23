@@ -20,6 +20,8 @@ r"""execute_trim.py -- 校验 trimmer 裁决并执行整节删除（长文档管
        - outline.json 与 source.md 逐节比对（目录陈旧即打回，须重跑 build_outline.py）
     2. 按 priority 升序执行:
        - figs>0 的节一律 status=held 不执行（图归属有误判风险，宁漏勿错，编排器复查）
+       - priority>=2 且 fence_chars/chars >= 0.5 的节 status=held-fence（v6.9 围栏保护门：
+         围栏主体是代码/命令/配置/提示词，属完整保留档，编排器复查）
        - priority 1（方针判删必删）恒执行；priority 2+ 删到剩余字符 <= 30,000 即停，
          未执行到的裁决记 skipped-budget
     3. 产出（剥离 = 纯整行删除，不改写、不折叠空行）:
@@ -55,6 +57,8 @@ ID_RE = re.compile(r"^L\d+$")
 SEP_RE = re.compile(r"(?m)^---\s*$")
 # 作者论述段硬约束：任何 priority 不得指向（§10.3-B 不可删硬约束）
 NO_TRIM_TITLE = re.compile(r"(?i)^(limitations|ethical considerations|ethics)\b")
+# 围栏保护门（v6.9）：围栏内容占节 chars 的比例下限，priority>=2 命中即 held-fence
+FENCE_RATIO_HELD = 0.5
 
 
 def parse_decision(path: Path):
@@ -127,6 +131,13 @@ def execute(seen, secs, lines):
         if s["figs"] > 0:
             status[rid] = "held"
             continue
+        # 围栏保护门（v6.9）：围栏主体 = 代码/命令/配置/提示词，教程类 §3 完整保留档；
+        # trimmer 误把"看起来肥"的操作节列进裁量删（priority>=2）时机械拦截，编排器复查。
+        # priority 1（方针判删必删的 References/致谢等结构段）不放行本门。
+        if seen[rid]["priority"] >= 2 and s["chars"] > 0 \
+                and s.get("fence_chars", 0) / s["chars"] >= FENCE_RATIO_HELD:
+            status[rid] = "held-fence"
+            continue
         if seen[rid]["priority"] == 1 or not met:
             deleted |= set(range(s["start_line"] - 1, s["end_line"]))
             remaining = len("\n".join(l for i, l in enumerate(lines) if i not in deleted))
@@ -141,6 +152,7 @@ def execute(seen, secs, lines):
         entries.append({"id": rid, "title": s["title"], "priority": d["priority"],
                         "reason": d["reason"], "status": status[rid],
                         "figs": s["figs"], "chars": s["chars"],
+                        "fences": s.get("fences", 0), "fence_chars": s.get("fence_chars", 0),
                         "start_line": s["start_line"], "end_line": s["end_line"]})
     return entries, deleted, remaining
 
@@ -249,7 +261,7 @@ def main():
     shutil.copy2(src, full)
     stripped = "\n".join(l for i, l in enumerate(lines) if i not in deleted)
     src.write_text(stripped, encoding="utf-8", newline="")
-    n = {"deleted": 0, "held": 0, "skipped-budget": 0}
+    n = {"deleted": 0, "held": 0, "held-fence": 0, "skipped-budget": 0}
     for e in entries:
         n[e["status"]] += 1
     manifest = {"threshold_chars": THRESHOLD_CHARS,
@@ -272,7 +284,7 @@ def main():
     assert src.read_text(encoding="utf-8") == stripped, "落盘的剥离版与计算结果不一致"
 
     print(f"done: 裁决 {len(entries)} 条（deleted {n['deleted']} / held {n['held']} / "
-          f"skipped-budget {n['skipped-budget']}），"
+          f"held-fence {n['held-fence']} / skipped-budget {n['skipped-budget']}），"
           f"删除 {manifest['deleted_chars']} 字符，剩余 {remaining} "
           f"（阈值 {THRESHOLD_CHARS}，{'达标 -> ready' if manifest['budget_met'] else '仍超 -> trim-simplify-pending'}）")
     print(f"产出: {full} / {src} / {inp / 'trim-manifest.json'}")

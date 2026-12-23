@@ -1,0 +1,1247 @@
+[
+  {
+    "n": 1,
+    "url": "https://docs.smith.langchain.com/",
+    "anchor": "traces, evals",
+    "anchors": [
+      "traces, evals"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      13
+    ],
+    "first_line": 13,
+    "in_image": false,
+    "context": "- **Observed behavior:** How do you know it's getting better when most of the work happens out of sight? This is tracked via [traces, evals](https://docs.smith."
+  },
+  {
+    "n": 2,
+    "url": "https://www.langchain.com/langsmith",
+    "anchor": "LangSmith",
+    "anchors": [
+      "LangSmith"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      16,
+      480
+    ],
+    "first_line": 16,
+    "in_image": false,
+    "context": "In this white paper, we'll discuss how the industry has advanced to the persistent agent architecture, the core characteristics that define agents in this new c"
+  },
+  {
+    "n": 3,
+    "url": "https://openai.com/index/chatgpt/",
+    "anchor": "release of ChatGPT",
+    "anchors": [
+      "release of ChatGPT"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      20
+    ],
+    "first_line": 20,
+    "in_image": false,
+    "context": "Since the [release of ChatGPT](https://openai.com/index/chatgpt/) four years ago, there have been a few notable step changes that broadened what work could be d"
+  },
+  {
+    "n": 4,
+    "url": "https://openclaw.ai/",
+    "anchor": "**OpenClaw**",
+    "anchors": [
+      "**OpenClaw**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      35
+    ],
+    "first_line": 35,
+    "in_image": false,
+    "context": "  - [**OpenClaw**](https://openclaw.ai/) was the first well-known agent in this category. The open-source project popularized the idea of an always-on, proactiv"
+  },
+  {
+    "n": 5,
+    "url": "https://ai.meta.com/muse/",
+    "anchor": "**Meta's Muse**",
+    "anchors": [
+      "**Meta's Muse**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      36
+    ],
+    "first_line": 36,
+    "in_image": false,
+    "context": "  - **Consumer personal agents:** More recent personal agents like [**Meta's Muse**](https://ai.meta.com/muse/) and [**Instinct**](https://www.tryprofound.com/b"
+  },
+  {
+    "n": 6,
+    "url": "https://www.tryprofound.com/blog/the-era-of-personal-agents-muse-and-instinct",
+    "anchor": "**Instinct**",
+    "anchors": [
+      "**Instinct**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      36
+    ],
+    "first_line": 36,
+    "in_image": false,
+    "context": "  - **Consumer personal agents:** More recent personal agents like [**Meta's Muse**](https://ai.meta.com/muse/) and [**Instinct**](https://www.tryprofound.com/b"
+  },
+  {
+    "n": 7,
+    "url": "https://claude.com/product/claude-duet",
+    "anchor": "**Claude Duet**",
+    "anchors": [
+      "**Claude Duet**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      37
+    ],
+    "first_line": 37,
+    "in_image": false,
+    "context": "  - **Workplace teammates:** Major AI labs also launched cloud-hosted, always-on agents built primarily for knowledge work, including [**Claude Duet**](https://"
+  },
+  {
+    "n": 8,
+    "url": "https://openai.com/index/introducing-dots/",
+    "anchor": "**OpenAI Dots**",
+    "anchors": [
+      "**OpenAI Dots**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      37
+    ],
+    "first_line": 37,
+    "in_image": false,
+    "context": "  - **Workplace teammates:** Major AI labs also launched cloud-hosted, always-on agents built primarily for knowledge work, including [**Claude Duet**](https://"
+  },
+  {
+    "n": 9,
+    "url": "https://grok.com/product/bot",
+    "anchor": "**xAI's Grok Bot**",
+    "anchors": [
+      "**xAI's Grok Bot**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      37
+    ],
+    "first_line": 37,
+    "in_image": false,
+    "context": "  - **Workplace teammates:** Major AI labs also launched cloud-hosted, always-on agents built primarily for knowledge work, including [**Claude Duet**](https://"
+  },
+  {
+    "n": 10,
+    "url": "https://www.langchain.com/",
+    "anchor": "**LangChain**",
+    "anchors": [
+      "**LangChain**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      38
+    ],
+    "first_line": 38,
+    "in_image": false,
+    "context": "- **Many of our internal agents at** [**LangChain**](https://www.langchain.com/) **are persistent:**"
+  },
+  {
+    "n": 11,
+    "url": "https://www.youtube.com/watch?v=ID6SE3eY3PY",
+    "anchor": "**GTM Agent**",
+    "anchors": [
+      "**GTM Agent**",
+      "GTM Agent"
+    ],
+    "bare": false,
+    "count": 8,
+    "lines": [
+      39,
+      113,
+      117,
+      129,
+      158,
+      181,
+      187,
+      440
+    ],
+    "first_line": 39,
+    "in_image": false,
+    "context": "  - [**GTM Agent**](https://www.youtube.com/watch?v=ID6SE3eY3PY), our sales agent, watches for new leads and replies, sends daily briefs, and drafts outbound em"
+  },
+  {
+    "n": 12,
+    "url": "https://www.langchain.com/langsmith/engine",
+    "anchor": "**LangSmith Engine**",
+    "anchors": [
+      "**LangSmith Engine**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      40
+    ],
+    "first_line": 40,
+    "in_image": false,
+    "context": "  - [**LangSmith Engine**](https://www.langchain.com/langsmith/engine), our agent for agent engineering, works toward the [goals](https://docs.langchain.com/lan"
+  },
+  {
+    "n": 13,
+    "url": "https://docs.langchain.com/langsmith/engine-goals",
+    "anchor": "goals",
+    "anchors": [
+      "goals"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      40
+    ],
+    "first_line": 40,
+    "in_image": false,
+    "context": "  - [**LangSmith Engine**](https://www.langchain.com/langsmith/engine), our agent for agent engineering, works toward the [goals](https://docs.langchain.com/lan"
+  },
+  {
+    "n": 14,
+    "url": "https://www.actively.ai/",
+    "anchor": "**Actively**",
+    "anchors": [
+      "**Actively**",
+      "Actively"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      42,
+      73
+    ],
+    "first_line": 42,
+    "in_image": false,
+    "context": "  - [**Actively**](https://www.actively.ai/) builds always-on agents for sales teams that research accounts and draft outreach for reps to approve. Its newer ag"
+  },
+  {
+    "n": 15,
+    "url": "https://harmonic.ai/",
+    "anchor": "**Harmonic**",
+    "anchors": [
+      "**Harmonic**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      43
+    ],
+    "first_line": 43,
+    "in_image": false,
+    "context": "  - [**Harmonic**](https://harmonic.ai/), a startup discovery platform for venture capitalists, builds deep research agents called [**Scouts**](https://harmonic"
+  },
+  {
+    "n": 16,
+    "url": "https://harmonic.ai/scout",
+    "anchor": "**Scouts**",
+    "anchors": [
+      "**Scouts**",
+      "Scout"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      43,
+      121
+    ],
+    "first_line": 43,
+    "in_image": false,
+    "context": "  - [**Harmonic**](https://harmonic.ai/), a startup discovery platform for venture capitalists, builds deep research agents called [**Scouts**](https://harmonic"
+  },
+  {
+    "n": 17,
+    "url": "https://hone.com/",
+    "anchor": "**Hone**",
+    "anchors": [
+      "**Hone**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      44
+    ],
+    "first_line": 44,
+    "in_image": false,
+    "context": "  - [**Hone**](https://hone.com/) builds [**Engines**](https://hone.com/blog/introducing-engines/), persistent agents that are assigned an outcome like \"improve"
+  },
+  {
+    "n": 18,
+    "url": "https://hone.com/blog/introducing-engines/",
+    "anchor": "**Engines**",
+    "anchors": [
+      "**Engines**",
+      "Engines"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      44,
+      65
+    ],
+    "first_line": 44,
+    "in_image": false,
+    "context": "  - [**Hone**](https://hone.com/) builds [**Engines**](https://hone.com/blog/introducing-engines/), persistent agents that are assigned an outcome like \"improve"
+  },
+  {
+    "n": 19,
+    "url": "https://www.langchain.com/blog/from-tasks-to-goals",
+    "anchor": "move from tasks to goals",
+    "anchors": [
+      "move from tasks to goals"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      54
+    ],
+    "first_line": 54,
+    "in_image": false,
+    "context": "Most agents work on one-off tasks and stop when the task is done. Persistent agents work toward loftier goals instead. The [move from tasks to goals](https://ww"
+  },
+  {
+    "n": 20,
+    "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+    "anchor": "LangSmith Engine",
+    "anchors": [
+      "Engine Goals",
+      "LangSmith Engine"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      67,
+      410
+    ],
+    "first_line": 67,
+    "in_image": false,
+    "context": "> 📖 [LangSmith Engine](https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine) is another goal-oriented agent. A team names an outcome "
+  },
+  {
+    "n": 21,
+    "url": "https://www.langchain.com/blog/goal-engineering",
+    "anchor": "Goal engineering",
+    "anchors": [
+      "Goal engineering"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      77
+    ],
+    "first_line": 77,
+    "in_image": false,
+    "context": "> 💡 [Goal engineering](https://www.langchain.com/blog/goal-engineering) is an emerging discipline with high leverage for agent engineers. As we discussed in a r"
+  },
+  {
+    "n": 22,
+    "url": "https://metr.org/blog/2025-06-05-recent-reward-hacking/",
+    "anchor": "reward hacking",
+    "anchors": [
+      "reward hacking"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      81
+    ],
+    "first_line": 81,
+    "in_image": false,
+    "context": "One challenge with setting agents loose to work on goals is that models, especially those at the frontier, are prone to [reward hacking](https://metr.org/blog/2"
+  },
+  {
+    "n": 23,
+    "url": "https://www.langchain.com/blog/introducing-ambient-agents",
+    "anchor": "ambient agents",
+    "anchors": [
+      "ambient agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      93
+    ],
+    "first_line": 93,
+    "in_image": false,
+    "context": "The first agents were chatbots, which ran only when a user sent a message. In early 2025 we wrote about [ambient agents](https://www.langchain.com/blog/introduc"
+  },
+  {
+    "n": 24,
+    "url": "https://docs.langchain.com/langsmith/engine",
+    "anchor": "LangSmith Engine",
+    "anchors": [
+      "LangSmith Engine"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      95
+    ],
+    "first_line": 95,
+    "in_image": false,
+    "context": "> 📖 [LangSmith Engine](https://docs.langchain.com/langsmith/engine) is an example of an always-on agent. It reviews production traces in batches on a dynamic sc"
+  },
+  {
+    "n": 25,
+    "url": "https://claude.com/resources/articles/building-always-on-agents",
+    "anchor": "always-on agents",
+    "anchors": [
+      "always-on agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      105
+    ],
+    "first_line": 105,
+    "in_image": false,
+    "context": "The first criterion for an always-on agent is that it is event-driven, meaning that it can be triggered by real-world events and scheduled jobs as well as by a "
+  },
+  {
+    "n": 26,
+    "url": "https://www.langchain.com/blog/what-weve-learned-building-proactive-agents",
+    "anchor": "event sources",
+    "anchors": [
+      "event sources"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      109
+    ],
+    "first_line": 109,
+    "in_image": false,
+    "context": "Drilling down on these [event sources](https://www.langchain.com/blog/what-weve-learned-building-proactive-agents):"
+  },
+  {
+    "n": 27,
+    "url": "https://docs.langchain.com/langsmith/python/managed-deep-agents-schedules",
+    "anchor": "schedule its own runs",
+    "anchors": [
+      "schedule its own runs",
+      "schedules"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      119,
+      335
+    ],
+    "first_line": 119,
+    "in_image": false,
+    "context": "3. **Agent schedules:** These triggers are configured by the agent: it uses a tool to [schedule its own runs](https://docs.langchain.com/langsmith/python/manage"
+  },
+  {
+    "n": 28,
+    "url": "https://www.langchain.com/blog/customers-harmonic",
+    "anchor": "Harmonic",
+    "anchors": [
+      "Harmonic"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      121
+    ],
+    "first_line": 121,
+    "in_image": false,
+    "context": "> 📖 [Harmonic](https://www.langchain.com/blog/customers-harmonic), a startup discovery platform for venture capitalists, builds self-scheduling into its researc"
+  },
+  {
+    "n": 29,
+    "url": "https://support.harmonic.ai/en/articles/15861097-schedule-a-scout",
+    "anchor": "schedules itself",
+    "anchors": [
+      "schedules itself"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      121
+    ],
+    "first_line": 121,
+    "in_image": false,
+    "context": "> 📖 [Harmonic](https://www.langchain.com/blog/customers-harmonic), a startup discovery platform for venture capitalists, builds self-scheduling into its researc"
+  },
+  {
+    "n": 30,
+    "url": "https://x.com/DeepSeekHarness/status/2116857257245987236",
+    "anchor": "*Super-agents*",
+    "anchors": [
+      "*Super-agents*"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      127
+    ],
+    "first_line": 127,
+    "in_image": false,
+    "context": "DeepSeek calls this trait *being productive* and applies it to its persistent agents, which it calls [*Super-agents*](https://x.com/DeepSeekHarness/status/21168"
+  },
+  {
+    "n": 31,
+    "url": "https://github.com/openclaw/openclaw/blob/main/docs/gateway/heartbeat.md",
+    "anchor": "OpenClaw",
+    "anchors": [
+      "OpenClaw"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      137
+    ],
+    "first_line": 137,
+    "in_image": false,
+    "context": "> 📖 [OpenClaw](https://github.com/openclaw/openclaw/blob/main/docs/gateway/heartbeat.md) wakes on a heartbeat every 30 minutes by default. On each heartbeat it "
+  },
+  {
+    "n": 32,
+    "url": "https://www.langchain.com/blog/components-building-company-harness",
+    "anchor": "built a custom review UI",
+    "anchors": [
+      "built a custom review UI"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      187
+    ],
+    "first_line": 187,
+    "in_image": false,
+    "context": "> 📖 Our [GTM Agent](https://www.youtube.com/watch?v=ID6SE3eY3PY) works in both Slack and a web app. In Slack, reps can approve one-off Gmail drafts as they come"
+  },
+  {
+    "n": 33,
+    "url": "https://docs.langchain.com/langsmith/python/managed-deep-agents-overview",
+    "anchor": "LangSmith Managed Agents",
+    "anchors": [
+      "LangSmith Managed Agents",
+      "Managed Agents"
+    ],
+    "bare": false,
+    "count": 4,
+    "lines": [
+      211,
+      306,
+      373,
+      480
+    ],
+    "first_line": 211,
+    "in_image": false,
+    "context": "A hospital also gives its doctors the equipment and facilities to do the work, from stethoscopes and X-ray machines to an operating room. For an agent, that's i"
+  },
+  {
+    "n": 34,
+    "url": "https://docs.langchain.com/oss/python/deepagents/overview",
+    "anchor": "Deep Agents",
+    "anchors": [
+      "Deep Agents"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      221,
+      480
+    ],
+    "first_line": 221,
+    "in_image": false,
+    "context": "The characteristics of persistent agents pose new context engineering challenges for a harness. In this section we'll explore how [Deep Agents](https://docs.lan"
+  },
+  {
+    "n": 35,
+    "url": "https://www.langchain.com/blog/context-management-for-deepagents",
+    "anchor": "two strategies",
+    "anchors": [
+      "two strategies"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      227
+    ],
+    "first_line": 227,
+    "in_image": false,
+    "context": "Persistent agents work toward a goal over hours or days, so their context grows far past what fits in a single window. Deep Agents manages this with [two strate"
+  },
+  {
+    "n": 36,
+    "url": "https://docs.langchain.com/oss/python/deepagents/skills",
+    "anchor": "Skills",
+    "anchors": [
+      "Skills"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      234
+    ],
+    "first_line": 234,
+    "in_image": false,
+    "context": "> 💡 Progressive disclosure means giving the agent a short summary of a resource and loading the full thing only when it's needed. [Skills](https://docs.langchai"
+  },
+  {
+    "n": 37,
+    "url": "https://docs.langchain.com/oss/python/langchain/middleware/built-in#provider-tool-search",
+    "anchor": "Tool search",
+    "anchors": [
+      "Tool search"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      234
+    ],
+    "first_line": 234,
+    "in_image": false,
+    "context": "> 💡 Progressive disclosure means giving the agent a short summary of a resource and loading the full thing only when it's needed. [Skills](https://docs.langchai"
+  },
+  {
+    "n": 38,
+    "url": "https://docs.langchain.com/oss/python/langchain/middleware/overview",
+    "anchor": "middleware",
+    "anchors": [
+      "middleware"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      236,
+      260
+    ],
+    "first_line": 236,
+    "in_image": false,
+    "context": "As mentioned above, alignment is a challenge with goal-oriented agents. Deep Agents exposes a primitive called [middleware](https://docs.langchain.com/oss/pytho"
+  },
+  {
+    "n": 39,
+    "url": "https://docs.langchain.com/oss/python/deepagents/async-subagents",
+    "anchor": "async subagents",
+    "anchors": [
+      "async subagents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      242
+    ],
+    "first_line": 242,
+    "in_image": false,
+    "context": "Being always-on also means staying available while work is in flight. Deep Agents is designed with support for [async subagents](https://docs.langchain.com/oss/"
+  },
+  {
+    "n": 40,
+    "url": "https://docs.langchain.com/oss/python/deepagents/memory",
+    "anchor": "memory",
+    "anchors": [
+      "memory"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      248
+    ],
+    "first_line": 248,
+    "in_image": false,
+    "context": "A persistent agent should get better the longer it runs. In Deep Agents, [memory](https://docs.langchain.com/oss/python/deepagents/memory) is stored as files in"
+  },
+  {
+    "n": 41,
+    "url": "https://docs.langchain.com/oss/python/deepagents/backends",
+    "anchor": "virtual filesystem",
+    "anchors": [
+      "virtual filesystem"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      256
+    ],
+    "first_line": 256,
+    "in_image": false,
+    "context": "Deep Agents treats memory as first-class and supports loading memory up front in the system prompt, or via progressive disclosure through the [virtual filesyste"
+  },
+  {
+    "n": 42,
+    "url": "https://docs.langchain.com/langsmith/agent-server",
+    "anchor": "LangSmith Agent Server",
+    "anchors": [
+      "LangSmith Agent Server"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      266,
+      480
+    ],
+    "first_line": 266,
+    "in_image": false,
+    "context": "We built [LangSmith Agent Server](https://docs.langchain.com/langsmith/agent-server) to be the runtime for persistent agents. Returning to the hospital analogy,"
+  },
+  {
+    "n": 43,
+    "url": "https://docs.langchain.com/langsmith/cron-jobs#cron-job-on-a-thread",
+    "anchor": "schedule",
+    "anchors": [
+      "schedule"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      280
+    ],
+    "first_line": 280,
+    "in_image": false,
+    "context": "Persistent agents also need to wake up on their own, without anyone calling in. Agent Server includes a built-in scheduling (cron) API that fires runs automatic"
+  },
+  {
+    "n": 44,
+    "url": "https://docs.langchain.com/langsmith/run-priority",
+    "anchor": "prioritize runs",
+    "anchors": [
+      "prioritize runs"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      284
+    ],
+    "first_line": 284,
+    "in_image": false,
+    "context": "When a persistent agent serves many people across multiple surfaces while background jobs fire on schedules, there is a lot of work coming from different surfac"
+  },
+  {
+    "n": 45,
+    "url": "https://docs.langchain.com/langsmith/double-texting",
+    "anchor": "Double texting",
+    "anchors": [
+      "Double texting"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      286
+    ],
+    "first_line": 286,
+    "in_image": false,
+    "context": "Users also send messages while an agent is already mid-run. [Double texting](https://docs.langchain.com/langsmith/double-texting) on Agent Server decides what h"
+  },
+  {
+    "n": 46,
+    "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance#retry-boundaries-and-idempotency",
+    "anchor": "retries",
+    "anchors": [
+      "retries"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      292
+    ],
+    "first_line": 292,
+    "in_image": false,
+    "context": "An agent working toward a goal over days will live through crashes and redeploys along the way. Agent Server provides **durable execution** (the same pattern wo"
+  },
+  {
+    "n": 47,
+    "url": "https://docs.langchain.com/oss/langchain/frontend/join-rejoin",
+    "anchor": "disconnect",
+    "anchors": [
+      "disconnect"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      300
+    ],
+    "first_line": 300,
+    "in_image": false,
+    "context": "For a persistent agent, streaming has to be decoupled from execution. Someone might kick off a task on their laptop, close the tab the agent was running in, and"
+  },
+  {
+    "n": 48,
+    "url": "https://docs.langchain.com/langsmith/agent-server-api/thread-runs/join-run-stream",
+    "anchor": "rejoin",
+    "anchors": [
+      "rejoin"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      300
+    ],
+    "first_line": 300,
+    "in_image": false,
+    "context": "For a persistent agent, streaming has to be decoupled from execution. Someone might kick off a task on their laptop, close the tab the agent was running in, and"
+  },
+  {
+    "n": 49,
+    "url": "https://docs.langchain.com/langsmith/python/managed-deep-agents-channels",
+    "anchor": "channel",
+    "anchors": [
+      "channel"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      320
+    ],
+    "first_line": 320,
+    "in_image": false,
+    "context": "A [channel](https://docs.langchain.com/langsmith/python/managed-deep-agents-channels) handles all of that for you, either through a prebuilt integration like Sl"
+  },
+  {
+    "n": 50,
+    "url": "https://docs.langchain.com/langsmith/python/managed-deep-agents-connections",
+    "anchor": "connection",
+    "anchors": [
+      "connection"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      326
+    ],
+    "first_line": 326,
+    "in_image": false,
+    "context": "A [connection](https://docs.langchain.com/langsmith/python/managed-deep-agents-connections) handles that for you. It links your agent to external services like "
+  },
+  {
+    "n": 51,
+    "url": "https://docs.langchain.com/langsmith/use-the-context-hub",
+    "anchor": "Context Hub",
+    "anchors": [
+      "Context Hub"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      341
+    ],
+    "first_line": 341,
+    "in_image": false,
+    "context": "Because the runtime knows who is calling on every run, Managed Agents lets you opt into durable, [Context Hub](https://docs.langchain.com/langsmith/use-the-cont"
+  },
+  {
+    "n": 52,
+    "url": "https://docs.langchain.com/langsmith/python/managed-deep-agents-memory",
+    "anchor": "memory",
+    "anchors": [
+      "memory"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      341
+    ],
+    "first_line": 341,
+    "in_image": false,
+    "context": "Because the runtime knows who is calling on every run, Managed Agents lets you opt into durable, [Context Hub](https://docs.langchain.com/langsmith/use-the-cont"
+  },
+  {
+    "n": 53,
+    "url": "https://docs.langchain.com/langsmith/python/managed-deep-agents-dreaming",
+    "anchor": "dreaming",
+    "anchors": [
+      "dreaming"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      346
+    ],
+    "first_line": 346,
+    "in_image": false,
+    "context": "LangSmith Context Hub provides version-controlled, environment-aware management of the instructions and skills your agents use in production. Pair user memory w"
+  },
+  {
+    "n": 54,
+    "url": "https://www.anthropic.com/engineering/managed-agents",
+    "anchor": "splitting the \"brain\" from the \"hands\"",
+    "anchors": [
+      "splitting the \"brain\" from the \"hands\""
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      354
+    ],
+    "first_line": 354,
+    "in_image": false,
+    "context": "Modern agent platforms keep the agent loop separate from the sandbox where agent-written code runs, a pattern Anthropic calls [splitting the \"brain\" from the \"h"
+  },
+  {
+    "n": 55,
+    "url": "https://builders.ramp.com/post/building-laminar",
+    "anchor": "Ramp's Laminar",
+    "anchors": [
+      "Ramp's Laminar"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      354
+    ],
+    "first_line": 354,
+    "in_image": false,
+    "context": "Modern agent platforms keep the agent loop separate from the sandbox where agent-written code runs, a pattern Anthropic calls [splitting the \"brain\" from the \"h"
+  },
+  {
+    "n": 56,
+    "url": "https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai",
+    "anchor": "OpenAI's persistent agents",
+    "anchors": [
+      "OpenAI's persistent agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      354
+    ],
+    "first_line": 354,
+    "in_image": false,
+    "context": "Modern agent platforms keep the agent loop separate from the sandbox where agent-written code runs, a pattern Anthropic calls [splitting the \"brain\" from the \"h"
+  },
+  {
+    "n": 57,
+    "url": "https://docs.langchain.com/oss/python/deepagents/sandboxes",
+    "anchor": "Deep Agents",
+    "anchors": [
+      "Deep Agents"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      354
+    ],
+    "first_line": 354,
+    "in_image": false,
+    "context": "Modern agent platforms keep the agent loop separate from the sandbox where agent-written code runs, a pattern Anthropic calls [splitting the \"brain\" from the \"h"
+  },
+  {
+    "n": 58,
+    "url": "https://docs.langchain.com/langsmith/sandboxes",
+    "anchor": "LangSmith Sandboxes",
+    "anchors": [
+      "LangSmith Sandboxes"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      358
+    ],
+    "first_line": 358,
+    "in_image": false,
+    "context": "[LangSmith Sandboxes](https://docs.langchain.com/langsmith/sandboxes) spin up these isolated environments on demand and sleep through idle periods so you are no"
+  },
+  {
+    "n": 59,
+    "url": "https://docs.langchain.com/langsmith/sandbox-snapshots",
+    "anchor": "snapshots",
+    "anchors": [
+      "snapshots"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      358
+    ],
+    "first_line": 358,
+    "in_image": false,
+    "context": "[LangSmith Sandboxes](https://docs.langchain.com/langsmith/sandboxes) spin up these isolated environments on demand and sleep through idle periods so you are no"
+  },
+  {
+    "n": 60,
+    "url": "https://docs.langchain.com/langsmith/sandbox-auth-proxy",
+    "anchor": "auth proxy",
+    "anchors": [
+      "LangSmith Sandboxes",
+      "auth proxy"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      358,
+      444
+    ],
+    "first_line": 358,
+    "in_image": false,
+    "context": "[LangSmith Sandboxes](https://docs.langchain.com/langsmith/sandboxes) spin up these isolated environments on demand and sleep through idle periods so you are no"
+  },
+  {
+    "n": 61,
+    "url": "https://docs.langchain.com/langsmith/python/managed-deep-agents-sandboxes",
+    "anchor": "adding a sandbox",
+    "anchors": [
+      "adding a sandbox"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      360
+    ],
+    "first_line": 360,
+    "in_image": false,
+    "context": "In Managed Agents, [adding a sandbox](https://docs.langchain.com/langsmith/python/managed-deep-agents-sandboxes) takes a `sandbox/` folder in your project, and "
+  },
+  {
+    "n": 62,
+    "url": "https://github.com/langchain-samples/Persistent-Agent",
+    "anchor": "Persistent Agent template",
+    "anchors": [
+      "Persistent Agent template"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      373,
+      480
+    ],
+    "first_line": 373,
+    "in_image": false,
+    "context": "You can start building with [Managed Agents](https://docs.langchain.com/langsmith/python/managed-deep-agents-overview), or deploy our [Persistent Agent template"
+  },
+  {
+    "n": 63,
+    "url": "https://www.langchain.com/blog/langsmith-trajectories-tracing",
+    "anchor": "Trajectory view",
+    "anchors": [
+      "Trajectory view"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      387
+    ],
+    "first_line": 387,
+    "in_image": false,
+    "context": "Capturing the trace is only half the battle; making sense of a multi-day run is still hard when you are staring at a tree of hundreds of nested steps. [Trajecto"
+  },
+  {
+    "n": 64,
+    "url": "https://www.langchain.com/blog/agent-traces-ai-search-langsmith",
+    "anchor": "AI Search",
+    "anchors": [
+      "AI Search"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      389
+    ],
+    "first_line": 389,
+    "in_image": false,
+    "context": "Finding problems across *thousands* of long traces is a different challenge. Traditional log filters look for status codes or keywords, like HTTP 500 errors, bu"
+  },
+  {
+    "n": 65,
+    "url": "https://docs.langchain.com/langsmith/chat",
+    "anchor": "**LangSmith Chat**",
+    "anchors": [
+      "**LangSmith Chat**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      406
+    ],
+    "first_line": 406,
+    "in_image": false,
+    "context": "- **Debug complex traces fast with** [**LangSmith Chat**](https://docs.langchain.com/langsmith/chat)**.** Built directly into LangSmith, Chat lets you ask quest"
+  },
+  {
+    "n": 66,
+    "url": "https://www.langchain.com/blog/insights-agent-multiturn-evals-langsmith",
+    "anchor": "**Insights**",
+    "anchors": [
+      "**Insights**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      407
+    ],
+    "first_line": 407,
+    "in_image": false,
+    "context": "- **Discover patterns you did not know to look for with** [**Insights**](https://www.langchain.com/blog/insights-agent-multiturn-evals-langsmith)**.** Insights "
+  },
+  {
+    "n": 67,
+    "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+    "anchor": "**Engine**",
+    "anchors": [
+      "**Engine**"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      408
+    ],
+    "first_line": 408,
+    "in_image": false,
+    "context": "- **Turn production traces into recommendations with** [**Engine**](https://www.langchain.com/blog/introducing-langsmith-engine)**.** Engine monitors your produ"
+  },
+  {
+    "n": 68,
+    "url": "https://www.langchain.com/blog/langsmith-engine-agents-fine-tuning-trajectories",
+    "anchor": "more than 120 million traces",
+    "anchors": [
+      "more than 120 million traces"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      408
+    ],
+    "first_line": 408,
+    "in_image": false,
+    "context": "- **Turn production traces into recommendations with** [**Engine**](https://www.langchain.com/blog/introducing-langsmith-engine)**.** Engine monitors your produ"
+  },
+  {
+    "n": 69,
+    "url": "https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals",
+    "anchor": "Anthropic's sandbox-escape findings",
+    "anchors": [
+      "Anthropic's sandbox-escape findings"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      414
+    ],
+    "first_line": 414,
+    "in_image": false,
+    "context": "Once an agent can work toward a goal on its own, stay always-on, and act for an entire team, you cannot rely on prompt instructions or probabilistic guardrails "
+  },
+  {
+    "n": 70,
+    "url": "https://openai.com/index/hugging-face-incident-and-the-road-ahead/",
+    "anchor": "OpenAI's evaluation-environment incident",
+    "anchors": [
+      "OpenAI's evaluation-environment incident"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      414
+    ],
+    "first_line": 414,
+    "in_image": false,
+    "context": "Once an agent can work toward a goal on its own, stay always-on, and act for an entire team, you cannot rely on prompt instructions or probabilistic guardrails "
+  },
+  {
+    "n": 71,
+    "url": "https://docs.langchain.com/langsmith/agent-registry",
+    "anchor": "Agent Registry",
+    "anchors": [
+      "Agent Registry"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      430
+    ],
+    "first_line": 430,
+    "in_image": false,
+    "context": "You can't govern an agent you can't see. [Agent Registry](https://docs.langchain.com/langsmith/agent-registry) gives every agent a permanent ID, a named owner, "
+  },
+  {
+    "n": 72,
+    "url": "https://docs.langchain.com/langsmith/tool-gateway",
+    "anchor": "Tool Gateway",
+    "anchors": [
+      "Tool Gateway"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      444
+    ],
+    "first_line": 444,
+    "in_image": false,
+    "context": "Instead, [Tool Gateway](https://docs.langchain.com/langsmith/tool-gateway) and [LangSmith Sandboxes](https://docs.langchain.com/langsmith/sandbox-auth-proxy) ke"
+  },
+  {
+    "n": 73,
+    "url": "https://docs.langchain.com/langsmith/llm-gateway",
+    "anchor": "LLM Gateway",
+    "anchors": [
+      "LLM Gateway"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      450
+    ],
+    "first_line": 450,
+    "in_image": false,
+    "context": "At the model boundary, [LLM Gateway](https://docs.langchain.com/langsmith/llm-gateway) controls which models an agent can call, strips sensitive data before it "
+  },
+  {
+    "n": 74,
+    "url": "https://docs.langchain.com/langsmith/sandbox-auth-proxy#egress-and-network-access-control",
+    "anchor": "LangSmith Sandboxes",
+    "anchors": [
+      "LangSmith Sandboxes"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      454
+    ],
+    "first_line": 454,
+    "in_image": false,
+    "context": "At the sandbox boundary, [LangSmith Sandboxes](https://docs.langchain.com/langsmith/sandbox-auth-proxy#egress-and-network-access-control) enforce network egress"
+  },
+  {
+    "n": 75,
+    "url": "https://docs.langchain.com/langsmith/sandbox-permissions",
+    "anchor": "sandbox access",
+    "anchors": [
+      "sandbox access"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      454
+    ],
+    "first_line": 454,
+    "in_image": false,
+    "context": "At the sandbox boundary, [LangSmith Sandboxes](https://docs.langchain.com/langsmith/sandbox-auth-proxy#egress-and-network-access-control) enforce network egress"
+  },
+  {
+    "n": 76,
+    "url": "https://docs.langchain.com/langsmith/audit-logs",
+    "anchor": "audit logs",
+    "anchors": [
+      "audit logs"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      468
+    ],
+    "first_line": 468,
+    "in_image": false,
+    "context": "On Enterprise plans, [audit logs](https://docs.langchain.com/langsmith/audit-logs) capture admin changes, credential issuance, and tool calls so security teams "
+  }
+]

@@ -1,0 +1,1038 @@
+[
+  {
+    "n": 1,
+    "url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering",
+    "anchor": "the prompt",
+    "anchors": [
+      "the prompt"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      3
+    ],
+    "first_line": 3,
+    "in_image": false,
+    "context": "Our best practices for Claude Code have shifted a lot this year. They used to be about [the prompt](https://claude.com/resources/articles/best-practices-for-pro"
+  },
+  {
+    "n": 2,
+    "url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more",
+    "anchor": "your setup",
+    "anchors": [
+      "your setup"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      5
+    ],
+    "first_line": 5,
+    "in_image": false,
+    "context": "Now they're a lot more about [your setup](https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more). Models have gotten "
+  },
+  {
+    "n": 3,
+    "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/#give-claude-a-bigger-task",
+    "anchor": "one at the end",
+    "anchors": [
+      "one at the end"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      7
+    ],
+    "first_line": 7,
+    "in_image": false,
+    "context": "This article is for both you *and* Claude. You can just paste it into your session (there are example prompts you can copy directly, and [one at the end](https:"
+  },
+  {
+    "n": 4,
+    "url": "https://code.claude.com/docs/en/claude-projects",
+    "anchor": "Projects",
+    "anchors": [
+      "Claude Code Projects",
+      "Projects"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      17,
+      701
+    ],
+    "first_line": 17,
+    "in_image": false,
+    "context": "But as these models got better at taking on bigger tasks, our sessions also changed. Today, a lot of us on the Claude Code team are running many sessions at the"
+  },
+  {
+    "n": 5,
+    "url": "https://claude.com/product/tag",
+    "anchor": "Claude Tag",
+    "anchors": [
+      "Claude Tag"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      17,
+      733
+    ],
+    "first_line": 17,
+    "in_image": false,
+    "context": "But as these models got better at taking on bigger tasks, our sessions also changed. Today, a lot of us on the Claude Code team are running many sessions at the"
+  },
+  {
+    "n": 6,
+    "url": "https://claude.dev/blog/claude-code-in-the-cloud/",
+    "anchor": "in the cloud",
+    "anchors": [
+      "in the cloud"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      17
+    ],
+    "first_line": 17,
+    "in_image": false,
+    "context": "But as these models got better at taking on bigger tasks, our sessions also changed. Today, a lot of us on the Claude Code team are running many sessions at the"
+  },
+  {
+    "n": 7,
+    "url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+    "anchor": "go off track",
+    "anchors": [
+      "go off track"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      40
+    ],
+    "first_line": 40,
+    "in_image": false,
+    "context": "For example, let's say your CLAUDE.md has `IMPORTANT: always use the auth helper`. Today's models don't need that anymore, and it can actually make them [go off"
+  },
+  {
+    "n": 8,
+    "url": "https://code.claude.com/docs/en/memory#audit-your-instruction-files",
+    "anchor": "`/doctor prompt-audit`",
+    "anchors": [
+      "`/doctor prompt-audit`"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      44
+    ],
+    "first_line": 44,
+    "in_image": false,
+    "context": "So now Claude is using that helper in places where you never wanted it. To find outdated instructions like this one, we have a command called [`/doctor prompt-a"
+  },
+  {
+    "n": 9,
+    "url": "https://code.claude.com/docs/en/model-config#adjust-effort-level",
+    "anchor": "effort level",
+    "anchors": [
+      "effort level"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      51
+    ],
+    "first_line": 51,
+    "in_image": false,
+    "context": "| \"Think hard\" or \"be thorough\" | You set that with the [effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level) now |"
+  },
+  {
+    "n": 10,
+    "url": "https://code.claude.com/docs/en/best-practices#tell-claude-what-it-cant-see",
+    "anchor": "what's worth telling Claude",
+    "anchors": [
+      "what's worth telling Claude"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      59
+    ],
+    "first_line": 59,
+    "in_image": false,
+    "context": "**Try it:** Run `/context` to see how much space your CLAUDE.md files take up. And here's [what's worth telling Claude](https://code.claude.com/docs/en/best-pra"
+  },
+  {
+    "n": 11,
+    "url": "https://claude.com/resources/articles/auto-mode-default-in-claude-code",
+    "anchor": "**auto mode**",
+    "anchors": [
+      "**auto mode**",
+      "a study we published in August"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      76,
+      96
+    ],
+    "first_line": 76,
+    "in_image": false,
+    "context": "Earlier this year, Claude Code started in **manual mode**, where you had to approve nearly every edit and command. You no longer have to do that, since we start"
+  },
+  {
+    "n": 12,
+    "url": "https://claude.dev/media/a1127a91cdaef8d6fa84537dffa06a5965dfc194c79d9f89488ddde7fa94335b.mp4",
+    "anchor": "Video: A run with tool calls on it, in auto mode. Read and Edit just run. The classifier, a shield, allows the test command and blocks git reset --hard.",
+    "anchors": [
+      "Video: A run with tool calls on it, in auto mode. Read and Edit just run. The classifier, a shield, allows the test command and blocks git reset --hard."
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      80
+    ],
+    "first_line": 80,
+    "in_image": false,
+    "context": "[Video: A run with tool calls on it, in auto mode. Read and Edit just run. The classifier, a shield, allows the test command and blocks git reset --hard.](https"
+  },
+  {
+    "n": 13,
+    "url": "https://code.claude.com/docs/en/auto-mode-config",
+    "anchor": "tell it what you trust",
+    "anchors": [
+      "everything you can configure",
+      "tell it what you trust"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      86,
+      139
+    ],
+    "first_line": 86,
+    "in_image": false,
+    "context": "But now we're back where we started: we're back in the loop, approving commands ourselves. So if you notice that it keeps blocking things you know are safe, you"
+  },
+  {
+    "n": 14,
+    "url": "https://code.claude.com/docs/en/permission-modes#what-the-classifier-blocks-by-default",
+    "anchor": "what it blocks and allows by default",
+    "anchors": [
+      "what it blocks and allows by default"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      88
+    ],
+    "first_line": 88,
+    "in_image": false,
+    "context": "**Learn more:** Run `claude auto-mode defaults` to see the built-in rules, or check [what it blocks and allows by default](https://code.claude.com/docs/en/permi"
+  },
+  {
+    "n": 15,
+    "url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
+    "anchor": "deep dive",
+    "anchors": [
+      "deep dive"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      88
+    ],
+    "first_line": 88,
+    "in_image": false,
+    "context": "**Learn more:** Run `claude auto-mode defaults` to see the built-in rules, or check [what it blocks and allows by default](https://code.claude.com/docs/en/permi"
+  },
+  {
+    "n": 16,
+    "url": "https://code.claude.com/docs/en/permissions",
+    "anchor": "deny rule",
+    "anchors": [
+      "deny rule"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      158
+    ],
+    "first_line": 158,
+    "in_image": false,
+    "context": "If you have a [deny rule](https://code.claude.com/docs/en/permissions) for a specific tool call in your project, Claude Code looks at this rule before the auto "
+  },
+  {
+    "n": 17,
+    "url": "https://claude.dev/media/eb95de4c718098806972eac0c62cfed8a0f7257fafccc2ff2973e8b743f9e9ea.mp4",
+    "anchor": "Video: A run in auto mode where Claude reads .env, which is fine by default. With deny Read(/.env) in .claude/settings.json, that read is blocked right there and the run goes on to its goal.",
+    "anchors": [
+      "Video: A run in auto mode where Claude reads .env, which is fine by default. With deny Read(/.env) in .claude/settings.json, that read is blocked right there and the run goes on to its goal."
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      162
+    ],
+    "first_line": 162,
+    "in_image": false,
+    "context": "[Video: A run in auto mode where Claude reads .env, which is fine by default. With deny Read(/.env) in .claude/settings.json, that read is blocked right there a"
+  },
+  {
+    "n": 18,
+    "url": "https://code.claude.com/docs/en/permissions#permission-rule-syntax",
+    "anchor": "rule syntax",
+    "anchors": [
+      "rule syntax"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      197
+    ],
+    "first_line": 197,
+    "in_image": false,
+    "context": "**Learn more:** Here's the [rule syntax](https://code.claude.com/docs/en/permissions#permission-rule-syntax), and [what a Bash rule doesn't match](https://code."
+  },
+  {
+    "n": 19,
+    "url": "https://code.claude.com/docs/en/permissions#bash-rule-limits",
+    "anchor": "what a Bash rule doesn't match",
+    "anchors": [
+      "what a Bash rule doesn't match"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      197
+    ],
+    "first_line": 197,
+    "in_image": false,
+    "context": "**Learn more:** Here's the [rule syntax](https://code.claude.com/docs/en/permissions#permission-rule-syntax), and [what a Bash rule doesn't match](https://code."
+  },
+  {
+    "n": 20,
+    "url": "https://code.claude.com/docs/en/checkpointing#limitations",
+    "anchor": "not a file that only a shell command changed",
+    "anchors": [
+      "not a file that only a shell command changed"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      197
+    ],
+    "first_line": 197,
+    "in_image": false,
+    "context": "**Learn more:** Here's the [rule syntax](https://code.claude.com/docs/en/permissions#permission-rule-syntax), and [what a Bash rule doesn't match](https://code."
+  },
+  {
+    "n": 21,
+    "url": "https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods",
+    "anchor": "mod",
+    "anchors": [
+      "mod"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      220
+    ],
+    "first_line": 220,
+    "in_image": false,
+    "context": "- If you've installed a [mod](https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods), that can approve calls too, and in some setups"
+  },
+  {
+    "n": 22,
+    "url": "https://code.claude.com/docs/en/sandboxing",
+    "anchor": "sandbox",
+    "anchors": [
+      "isn't a security boundary",
+      "sandbox"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      242,
+      254
+    ],
+    "first_line": 242,
+    "in_image": false,
+    "context": "On your own machine, that's exactly what the built-in [sandbox](https://code.claude.com/docs/en/sandboxing) does, and you can turn it on with `/sandbox`. Claude"
+  },
+  {
+    "n": 23,
+    "url": "https://code.claude.com/docs/en/sandbox-setup#confirm-commands-run-inside-the-sandbox",
+    "anchor": "should fail",
+    "anchors": [
+      "should fail"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      279
+    ],
+    "first_line": 279,
+    "in_image": false,
+    "context": "**Try it:** You can try this for just one session with `claude --settings '{\"sandbox\": {\"enabled\": true, \"allowUnsandboxedCommands\": false}}'`. To see if it wor"
+  },
+  {
+    "n": 24,
+    "url": "https://code.claude.com/docs/en/sandbox-setup#set-up-linux-and-wsl2",
+    "anchor": "install `bubblewrap` and `socat`",
+    "anchors": [
+      "install `bubblewrap` and `socat`"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      284
+    ],
+    "first_line": 284,
+    "in_image": false,
+    "context": "2. Now you can add the settings, with a line for every token in your shell and a Read rule for the file you export them in. If you're on Linux or WSL2, you have"
+  },
+  {
+    "n": 25,
+    "url": "https://code.claude.com/docs/en/sandbox-troubleshooting",
+    "anchor": "docs",
+    "anchors": [
+      "docs"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      291
+    ],
+    "first_line": 291,
+    "in_image": false,
+    "context": "- Databases are tricky in there, so it's easier to run those tests in the cloud. The [docs](https://code.claude.com/docs/en/sandbox-troubleshooting) cover Docke"
+  },
+  {
+    "n": 26,
+    "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+    "anchor": "cloud session",
+    "anchors": [
+      "cloud session"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      297
+    ],
+    "first_line": 297,
+    "in_image": false,
+    "context": "Ideally, you want the whole thing to run somewhere where none of that is there in the first place. That's a [cloud session](https://code.claude.com/docs/en/clau"
+  },
+  {
+    "n": 27,
+    "url": "https://code.claude.com/docs/en/claude-code-on-the-web#security-and-isolation",
+    "anchor": "how a cloud session is isolated",
+    "anchors": [
+      "how a cloud session is isolated"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      307
+    ],
+    "first_line": 307,
+    "in_image": false,
+    "context": "**Learn more:** You can read more about [how a cloud session is isolated](https://code.claude.com/docs/en/claude-code-on-the-web#security-and-isolation). And if"
+  },
+  {
+    "n": 28,
+    "url": "https://code.claude.com/docs/en/sandbox-environments",
+    "anchor": "compare the options",
+    "anchors": [
+      "compare the options"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      307
+    ],
+    "first_line": 307,
+    "in_image": false,
+    "context": "**Learn more:** You can read more about [how a cloud session is isolated](https://code.claude.com/docs/en/claude-code-on-the-web#security-and-isolation). And if"
+  },
+  {
+    "n": 29,
+    "url": "https://code.claude.com/docs/en/cloud-environments",
+    "anchor": "cloud environment",
+    "anchors": [
+      "cloud environment"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      311
+    ],
+    "first_line": 311,
+    "in_image": false,
+    "context": "What's on that machine, and what it can reach, is up to your [cloud environment](https://code.claude.com/docs/en/cloud-environments). You start with a default o"
+  },
+  {
+    "n": 30,
+    "url": "https://claude.ai/code",
+    "anchor": "claude.ai/code",
+    "anchors": [
+      "claude.ai/code"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      320,
+      373
+    ],
+    "first_line": 320,
+    "in_image": false,
+    "context": "**Keep in mind:** Claude can set up the environment for you. If you'd rather do it yourself, go to [claude.ai/code](https://claude.ai/code), click the first but"
+  },
+  {
+    "n": 31,
+    "url": "https://api.staging.example.com",
+    "anchor": "",
+    "anchors": [],
+    "bare": true,
+    "count": 1,
+    "lines": [
+      337
+    ],
+    "first_line": 337,
+    "in_image": false,
+    "context": "API_URL=https://api.staging.example.com"
+  },
+  {
+    "n": 32,
+    "url": "https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup",
+    "anchor": "what actually carries over",
+    "anchors": [
+      "what actually carries over"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      357
+    ],
+    "first_line": 357,
+    "in_image": false,
+    "context": "**Try it:** If you're missing something from your laptop, here's [what actually carries over](https://code.claude.com/docs/en/cloud-environments#what-carries-ov"
+  },
+  {
+    "n": 33,
+    "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/#run-the-same-ci-on-every-pr",
+    "anchor": "Protect your default branch",
+    "anchors": [
+      "Protect your default branch"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      366
+    ],
+    "first_line": 366,
+    "in_image": false,
+    "context": "- [Protect your default branch](https://claude.dev/blog/rethinking-claude-code-best-practices/#run-the-same-ci-on-every-pr) before you start a real task, becaus"
+  },
+  {
+    "n": 34,
+    "url": "https://code.claude.com/docs/en/cloud-environments#default-allowed-domains",
+    "anchor": "default list",
+    "anchors": [
+      "default list"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      367
+    ],
+    "first_line": 367,
+    "in_image": false,
+    "context": "- For private code, uncheck **Allow package managers** and only list the domains you need (your package registry too), because anyone can upload to some of the "
+  },
+  {
+    "n": 35,
+    "url": "https://code.claude.com/docs/en/self-hosted-environments",
+    "anchor": "Self-hosted environments",
+    "anchors": [
+      "Self-hosted environments"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      386
+    ],
+    "first_line": 386,
+    "in_image": false,
+    "context": "- You need a Pro, Max, Ultra, Team or Enterprise plan for this (on Enterprise it depends on your seat). It doesn't work with an API key, a cloud provider, Zero "
+  },
+  {
+    "n": 36,
+    "url": "https://code.claude.com/docs/en/cloud-environments#add-network-secrets",
+    "anchor": "network secrets",
+    "anchors": [
+      "network secrets"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      387
+    ],
+    "first_line": 387,
+    "in_image": false,
+    "context": "- GitHub, your connectors (in your own environments), the Anthropic API (for Claude Code's own requests) and the hosts on your [network secrets](https://code.cl"
+  },
+  {
+    "n": 37,
+    "url": "https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/",
+    "anchor": "the ones that are harder to fool",
+    "anchors": [
+      "the ones that are harder to fool",
+      "we do the same on our team"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      410,
+      515
+    ],
+    "first_line": 410,
+    "in_image": false,
+    "context": "It does matter what kind of tests you choose, because unit tests can all pass while the feature is broken. Addy just wrote about [the ones that are harder to fo"
+  },
+  {
+    "n": 38,
+    "url": "https://code.claude.com/docs/en/skills#run-and-verify-your-app",
+    "anchor": "works without any setup",
+    "anchors": [
+      "works without any setup"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      422
+    ],
+    "first_line": 422,
+    "in_image": false,
+    "context": "**Try it:** Run `/verify` after your next change. It [works without any setup](https://code.claude.com/docs/en/skills#run-and-verify-your-app)."
+  },
+  {
+    "n": 39,
+    "url": "https://code.claude.com/docs/en/goal",
+    "anchor": "`/goal`",
+    "anchors": [
+      "`/goal`"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      450
+    ],
+    "first_line": 450,
+    "in_image": false,
+    "context": "So now we have our tests and a way to try the app, but they only help if Claude actually runs them before it says it's done. The easiest way to ask for that is "
+  },
+  {
+    "n": 40,
+    "url": "https://code.claude.com/docs/en/hooks",
+    "anchor": "hooks",
+    "anchors": [
+      "hooks"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      452
+    ],
+    "first_line": 452,
+    "in_image": false,
+    "context": "But again, prompting is not a guarantee that a model will do it, and in a long session your instructions can get lost after a compaction. So for the checks that"
+  },
+  {
+    "n": 41,
+    "url": "https://code.claude.com/docs/en/goal#compare-ways-to-keep-a-session-running",
+    "anchor": "compare `/goal` and a Stop hook",
+    "anchors": [
+      "compare `/goal` and a Stop hook"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      456
+    ],
+    "first_line": 456,
+    "in_image": false,
+    "context": "**Learn more:** The docs [compare `/goal` and a Stop hook](https://code.claude.com/docs/en/goal#compare-ways-to-keep-a-session-running), and show how to [write "
+  },
+  {
+    "n": 42,
+    "url": "https://code.claude.com/docs/en/goal#write-an-effective-condition",
+    "anchor": "write a good condition",
+    "anchors": [
+      "write a good condition"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      456
+    ],
+    "first_line": 456,
+    "in_image": false,
+    "context": "**Learn more:** The docs [compare `/goal` and a Stop hook](https://code.claude.com/docs/en/goal#compare-ways-to-keep-a-session-running), and show how to [write "
+  },
+  {
+    "n": 43,
+    "url": "https://code.claude.com/docs/en/hooks#debug-hooks",
+    "anchor": "read the log",
+    "anchors": [
+      "read the log"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      517
+    ],
+    "first_line": 517,
+    "in_image": false,
+    "context": "**Try it:** Run `/hooks` to see if Claude Code picked it up. If it's not doing what you expect, start with `claude --debug` and [read the log](https://code.clau"
+  },
+  {
+    "n": 44,
+    "url": "https://code.claude.com/docs/en/hooks-guide",
+    "anchor": "more examples",
+    "anchors": [
+      "more examples"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      517
+    ],
+    "first_line": 517,
+    "in_image": false,
+    "context": "**Try it:** Run `/hooks` to see if Claude Code picked it up. If it's not doing what you expect, start with `claude --debug` and [read the log](https://code.clau"
+  },
+  {
+    "n": 45,
+    "url": "https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests",
+    "anchor": "auto-fix",
+    "anchors": [
+      "auto-fix"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      552
+    ],
+    "first_line": 552,
+    "in_image": false,
+    "context": "And if you turn on [auto-fix](https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests), Claude can see when one of those checks fails (or "
+  },
+  {
+    "n": 46,
+    "url": "https://claude.dev/media/8b0e5064b19d5868b5672cf25d121cebf145f812bec456cedcba720e74370c8b.mp4",
+    "anchor": "Video: Six cloud sessions each open a pull request, and the same CI runs on every one. One fails and auto-fix sends it back to its session. After that they are all green.",
+    "anchors": [
+      "Video: Six cloud sessions each open a pull request, and the same CI runs on every one. One fails and auto-fix sends it back to its session. After that they are all green."
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      554
+    ],
+    "first_line": 554,
+    "in_image": false,
+    "context": "[Video: Six cloud sessions each open a pull request, and the same CI runs on every one. One fails and auto-fix sends it back to its session. After that they are"
+  },
+  {
+    "n": 47,
+    "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+    "anchor": "code owners",
+    "anchors": [
+      "code owners"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      574
+    ],
+    "first_line": 574,
+    "in_image": false,
+    "context": "**Learn more:** The GitHub docs have more on [code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-y"
+  },
+  {
+    "n": 48,
+    "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+    "anchor": "rulesets",
+    "anchors": [
+      "rulesets"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      574
+    ],
+    "first_line": 574,
+    "in_image": false,
+    "context": "**Learn more:** The GitHub docs have more on [code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-y"
+  },
+  {
+    "n": 49,
+    "url": "https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments",
+    "anchor": "environments",
+    "anchors": [
+      "environments"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      574
+    ],
+    "first_line": 574,
+    "in_image": false,
+    "context": "**Learn more:** The GitHub docs have more on [code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-y"
+  },
+  {
+    "n": 50,
+    "url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+    "anchor": "On our team",
+    "anchors": [
+      "On our team",
+      "went through more than fifty rounds"
+    ],
+    "bare": false,
+    "count": 2,
+    "lines": [
+      600,
+      633
+    ],
+    "first_line": 600,
+    "in_image": false,
+    "context": "[On our team](https://claude.dev/blog/solving-code-review-at-anthropic/), every PR gets reviewed by Claude first. It's a different session than the one that wro"
+  },
+  {
+    "n": 51,
+    "url": "https://code.claude.com/docs/en/code-review",
+    "anchor": "Code Review",
+    "anchors": [
+      "Code Review"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      609
+    ],
+    "first_line": 609,
+    "in_image": false,
+    "context": "| On the PR | Claude looks for bugs and comments on the lines | [Code Review](https://code.claude.com/docs/en/code-review) or the [GitHub Action](https://code.c"
+  },
+  {
+    "n": 52,
+    "url": "https://code.claude.com/docs/en/github-actions",
+    "anchor": "GitHub Action",
+    "anchors": [
+      "GitHub Action"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      609
+    ],
+    "first_line": 609,
+    "in_image": false,
+    "context": "| On the PR | Claude looks for bugs and comments on the lines | [Code Review](https://code.claude.com/docs/en/code-review) or the [GitHub Action](https://code.c"
+  },
+  {
+    "n": 53,
+    "url": "https://support.claude.com/en/articles/11932705-automated-security-reviews-in-claude-code",
+    "anchor": "Action",
+    "anchors": [
+      "Action"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      610
+    ],
+    "first_line": 610,
+    "in_image": false,
+    "context": "| Security | A separate review just for security | `/security-review` or the [Action](https://support.claude.com/en/articles/11932705-automated-security-reviews"
+  },
+  {
+    "n": 54,
+    "url": "https://code.claude.com/docs/en/code-review#compare-ways-to-get-a-review",
+    "anchor": "compare the different reviewers",
+    "anchors": [
+      "compare the different reviewers"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      614
+    ],
+    "first_line": 614,
+    "in_image": false,
+    "context": "**Try it:** You can run `/code-review` on the branch you're working on right now, on any plan. The docs also [compare the different reviewers](https://code.clau"
+  },
+  {
+    "n": 55,
+    "url": "https://code.claude.com/docs/en/code-review-customize",
+    "anchor": "`REVIEW.md`",
+    "anchors": [
+      "`REVIEW.md`"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      618
+    ],
+    "first_line": 618,
+    "in_image": false,
+    "context": "That reviewer doesn't know yet what matters in your code, so you can tell it in a [`REVIEW.md`](https://code.claude.com/docs/en/code-review-customize). Whoever "
+  },
+  {
+    "n": 56,
+    "url": "https://code.claude.com/docs/en/claude-ship",
+    "anchor": "Claude Ship",
+    "anchors": [
+      "Claude Ship"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      663
+    ],
+    "first_line": 663,
+    "in_image": false,
+    "context": "If you want this for your whole team, an admin can also turn it on for a GitHub repo with [Claude Ship](https://code.claude.com/docs/en/claude-ship), which cove"
+  },
+  {
+    "n": 57,
+    "url": "https://claude.com/form/projects",
+    "anchor": "join the waitlist",
+    "anchors": [
+      "join the waitlist"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      703
+    ],
+    "first_line": 703,
+    "in_image": false,
+    "context": "**Keep in mind:** Projects are in beta and still rolling out. If you don't have them, you can [join the waitlist](https://claude.com/form/projects) (on Team and"
+  },
+  {
+    "n": 58,
+    "url": "https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories",
+    "anchor": "what threads pick up from your repo",
+    "anchors": [
+      "what threads pick up from your repo"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      729
+    ],
+    "first_line": 729,
+    "in_image": false,
+    "context": "**Learn more:** The docs have the full list of [what threads pick up from your repo](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-y"
+  },
+  {
+    "n": 59,
+    "url": "https://code.claude.com/docs/en/claude-projects#tune-how-claude-runs-a-project",
+    "anchor": "just tell it",
+    "anchors": [
+      "just tell it"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      729
+    ],
+    "first_line": 729,
+    "in_image": false,
+    "context": "**Learn more:** The docs have the full list of [what threads pick up from your repo](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-y"
+  },
+  {
+    "n": 60,
+    "url": "https://code.claude.com/docs/en/routines",
+    "anchor": "scheduled task",
+    "anchors": [
+      "scheduled task"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      733
+    ],
+    "first_line": 733,
+    "in_image": false,
+    "context": "Sometimes you don't even have to send that first message. If the work comes in on a schedule or from an event, like a new PR or an API call from a nightly build"
+  },
+  {
+    "n": 61,
+    "url": "https://code.claude.com/docs/en/claude-projects#usage-and-cost",
+    "anchor": "usage",
+    "anchors": [
+      "usage"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      753
+    ],
+    "first_line": 753,
+    "in_image": false,
+    "context": "1. Now you can send your first tasks. Every thread is a full session, so keep that in mind with regards to your [usage](https://code.claude.com/docs/en/claude-p"
+  },
+  {
+    "n": 62,
+    "url": "https://code.claude.com/docs/en/claude-projects#run-a-thread-on-your-own-computer",
+    "anchor": "run a thread on your own computer",
+    "anchors": [
+      "run a thread on your own computer"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      767
+    ],
+    "first_line": 767,
+    "in_image": false,
+    "context": "- You can also [run a thread on your own computer](https://code.claude.com/docs/en/claude-projects#run-a-thread-on-your-own-computer) if you want your rules and"
+  },
+  {
+    "n": 63,
+    "url": "https://code.claude.com/docs/en/best-practices",
+    "anchor": "best practices in the docs",
+    "anchors": [
+      "best practices in the docs"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      852
+    ],
+    "first_line": 852,
+    "in_image": false,
+    "context": "You can also check out our [best practices in the docs](https://code.claude.com/docs/en/best-practices), or watch [my talk](https://youtu.be/vlfCjWuv4es) about "
+  },
+  {
+    "n": 64,
+    "url": "https://youtu.be/vlfCjWuv4es",
+    "anchor": "my talk",
+    "anchors": [
+      "my talk"
+    ],
+    "bare": false,
+    "count": 1,
+    "lines": [
+      852
+    ],
+    "first_line": 852,
+    "in_image": false,
+    "context": "You can also check out our [best practices in the docs](https://code.claude.com/docs/en/best-practices), or watch [my talk](https://youtu.be/vlfCjWuv4es) about "
+  }
+]

@@ -10,10 +10,10 @@ skills/content-abridge 的全部机制程序。**只做机制**（转换、构�
 C:\Users\lenovo\.workbuddy\binaries\python\envs\default\Scripts\python.exe
 ```
 
-依赖（2026-10-02 已装好，重装机器时执行）:
+依赖（2026-10-02 已装好，重装机器时执行；markdown 为 2026-12-21 render_html.py 新增）:
 
 ```
-...python.exe -m pip install -i https://pypi.org/simple beautifulsoup4 markdownify requests pyyaml lxml
+...python.exe -m pip install -i https://pypi.org/simple beautifulsoup4 markdownify requests pyyaml lxml markdown
 ```
 
 > 坑：本机 pip 全局配置的清华镜像 URL 带 `/pypi/web/simple` 后缀（错误路径），所有包都报
@@ -26,6 +26,7 @@ convert.py -> build_task_pack.py -> classify.py -> [起草]
 -> verify_assets.py + verify_citations.py + verify_blocks.py
 -> [评审] -> validate_review.py -> [修订]
 -> verify_assets.py + verify_citations.py + verify_blocks.py -> ...循环 N=3（无 must-fix 提前终止）
+-> render_html.py（定稿 → 缩编稿/中文缩编稿.html 交付视图，双语提示词切换组件）
 -> aggregate.py（跨任务，演化方针用）
 ```
 
@@ -94,6 +95,7 @@ python build_task_pack.py <converted_dir> <runs_dir> <skill_dir> <task_id>
 - **只组装不剥离**（2026-10-05 重做）：全文原样入包，长文档的删除一律走 trimmer 裁决 + execute_trim 执行；v1 的"打包时正则直剥 References/附录"已废弃（它折叠空行、绕过四道门）
 - **顺带生成 `input/refs-candidates.json`**（调 extract_refs.py）：原文全部外链的候选引用表，供起草角色按方针铁律 10 挑用，避免自造 URL
 - 依 `thresholds.THRESHOLD_CHARS` 判 mode：`>=` 阈值写 `mode=long` + `state.stage=trim-delete-pending`，否则 `mode=short` + `stage=ready`
+- **source_lang（v6.9）**：按 CJK 字符占非空白字符比例 ≥ 0.2 判 `zh`，否则 `en`，写进 meta.json——双语呈现（方针 B8 / references/presentation.md）的默认显示语言来源；机械判定，判错只影响呈现默认值，人工改 meta.json 即可，不需重跑
 
 ### thresholds.py —— 长文档判定阈值的唯一事实来源
 
@@ -126,9 +128,10 @@ python extract_refs.py <source.md> <out.json>
 python build_outline.py <source.md> <out.json>
 ```
 
-- 解析全部 `#` 标题（跳过围栏代码块内部的 `#`），每节产出 `{id, path, level, title, chars, figs, first, last, flags}`
+- 解析全部 `#` 标题（跳过围栏代码块内部的 `#`），每节产出 `{id, path, level, title, chars, figs, fences, fence_chars, first, last, flags}`
 - **id = `L<起始行号>` 是唯一键**——同名标题实测会撞名（`Output format` × 146），机器引用一律用 id；`path` 面包屑只给人看
 - `chars` 是节子树去空白行字符量（删除该节实际消失的量，trimmer 预算视角）；`figs` 是子树内 `![](assets/...)` 行数（铁律 1：含图节是高危删除对象）
+- **`fences` / `fence_chars`（v6.9）**：子树内围栏块数 / 围栏内容字符量，chars 的构成拆解——围栏主体是代码/命令/配置/提示词（完整保留档），fence_chars 占比高的节 trimmer 不得判删（trimmer.md §2.2），execute_trim.py 机械拦截
 - `first`/`last` 首末句预览各截 120 字符（句切分屏蔽 `et al.`/`Fig.`/小数/`$...$`/行内代码，防 preview 变噪音）
 - `flags` 机械打标：`parent` / `no-body` / `in-appendix` / `numbered` / `suspect-split`，只呈现不静默处理
 - 幂等（同一输入字节一致输出，sha256 已验）；对全文和剥离版都能跑，长文档流程里跑两次
@@ -142,7 +145,7 @@ python execute_trim.py <task_pack_dir>
 
 - 前置：`input/source.md`（全文）+ `input/outline.json` + `input/trim-decision.yaml`（trimmer 一轮裁决）
 - **校验任一不合格 = 整份打回**（列出全部错误、exit 1、零改动）：id 存在且不重复、区间不重叠（父子同列属意图不明）、priority >=1 整数、reason 非空、Limitations/Ethical Considerations 硬约束禁删、outline 与 source.md 逐节比对（目录陈旧即打回）、YAML 单文档无 `---`
-- 执行：figs>0 一律 `held` 不执行（图归属有误判风险，宁漏勿错，编排器复查）；priority 1（方针判删必删）恒执行；priority 2+ 删到剩余 <= 30,000 字符即停，未到的记 `skipped-budget`
+- 执行：figs>0 一律 `held` 不执行（图归属有误判风险，宁漏勿错，编排器复查）；**priority ≥ 2 且 fence_chars/chars ≥ 0.5 的节 `held-fence`（v6.9 围栏保护门：围栏主体是操作内容，编排器复查）**；priority 1（方针判删必删）恒执行；priority 2+ 删到剩余 <= 30,000 字符即停，未到的记 `skipped-budget`
 - `--validate-directives`：二轮模式，只校验 `input/simplify-directives.json` 不执行（id 存在/不重复/区间不重叠/ratio 0-1/instruction 非空/硬约束禁指；"是否简化保留档"属判断，归 trimmer 自查 + 评审核对）
 - 剥离 = **纯整行删除**，不改写不折叠空行；产出 `source-full.md`（全文留档）+ 剥离版 `source.md` + `trim-manifest.json`（每段 status/chars/reason + 统计）
 - 自检（脚本内置 assert）：留档与执行前字节一致、删除行集合 == manifest 宣称区间、落盘剥离版 == 计算结果
@@ -184,8 +187,21 @@ python verify_blocks.py <task_pack_dir> <md_file>
     而 PaddleOCR 转出的原文伪代码是「空行分隔的散行」，收进围栏必然改变换行结构。放行换行规范化、
     守住逐行内容不改，避免 B7 与铁律 2 直接打架（2026-10-05 长文档首次起草实测暴露）。行级档逐块列出，可见不静默。
 - 三档都找不到 = 内容被改写，违反铁律 2，非零退出（回归测试：`K = 5`→`K = 9` 仍被拦截）
+- **翻译围栏配对（v6.9，方针 B8）**：```zh 围栏是中文参考翻译，不参与溯源（内容本来就不在原文里），但强制三条配对约束——紧跟一个已通过溯源的非 zh 原文围栏；前一个围栏不能也是 zh；与原文围栏之间只允许空行与一行"中文参考翻译"说明行。违反任一 FAIL；呈现契约见 `references/presentation.md`
 - 顺带打印用到的围栏**语言标记清单**（方针 B7：提示词不写 ```python、JSON 写 ```json、拿不准就不加标记），便于评审与人工校对
 - 在此之前这一步是编排器临时写的一次性命令，2026-10-04 固化为本脚本
+
+### render_html.py —— 定稿 md → 自包含交互 HTML（双语提示词切换呈现，v6.9）
+
+```
+python render_html.py <缩编稿.md> <输出.html> [--source-lang en] [--title 标题]
+```
+
+- 依赖 `markdown` 库（fenced_code + tables 扩展）；产出单文件 HTML，无外部 CDN，离线可开
+- "原文围栏 + ```zh 翻译围栏"配对渲染为切换组件：默认显示原文，块内「原文/中文翻译」按钮，页首「全部切换」总开关；不做左右并排（裁决记录见 presentation.md §4）
+- 其余围栏按普通代码块渲染；**不改写任何围栏内容**——md 是审计正典，HTML 是渲染视图
+- 未配对的 zh 围栏按普通代码块渲染且**非零退出**警告（严格拦截在 verify_blocks.py，这里只把问题可见化）
+- `--source-lang` 取任务包 meta.json；只影响页首说明，切换默认恒为原文
 
 ### validate_review.py —— 评审 YAML schema 校验
 

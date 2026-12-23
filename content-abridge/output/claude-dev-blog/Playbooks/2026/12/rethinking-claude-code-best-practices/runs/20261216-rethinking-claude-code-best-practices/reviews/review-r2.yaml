@@ -1,0 +1,5 @@
+# 评审 r2（增量轮：唯一变化 = E-001 一句替换，改动面 +3 字符且仅在指定 location）
+# 机器校验：verify_blocks（26 逐字节 + 15 zh 配对）、verify_citations（71 URL/58 条目）、verify_assets 全过。
+# E-001 执行核对：instruction 指定的新句唯一出现 1 次，旧句残留 0，加粗与标点按 instruction 保留。
+# 其余维度无增量变化（修订未触碰任何其他段落，state.yaml 记 applied，无 skipped）。
+[]
