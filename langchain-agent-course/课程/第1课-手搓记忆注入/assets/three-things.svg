@@ -1,0 +1,22 @@
+<svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="10" width="200" height="90" rx="10" fill="#e8f1ff" stroke="#2563eb" stroke-width="2"/>
+<text x="25" y="36" font-size="15" font-weight="bold" fill="#1e3a8a">外部存储</text>
+<text x="25" y="59" font-size="12" fill="#1e3a8a">磁盘 AGENTS.md / Store</text>
+<text x="25" y="82" font-size="12" fill="#1e3a8a">进程结束后仍在</text>
+<rect x="240" y="10" width="200" height="90" rx="10" fill="#e6f8ee" stroke="#059669" stroke-width="2"/>
+<text x="255" y="36" font-size="15" font-weight="bold" fill="#065f46">记忆文本</text>
+<text x="255" y="59" font-size="12" fill="#065f46">system message 内字符串</text>
+<text x="255" y="82" font-size="12" fill="#065f46">每轮注入，进程内变量</text>
+<rect x="470" y="10" width="200" height="90" rx="10" fill="#fff3e6" stroke="#ea580c" stroke-width="2"/>
+<text x="485" y="36" font-size="15" font-weight="bold" fill="#9a3412">对话历史</text>
+<text x="485" y="59" font-size="12" fill="#9a3412">user / assistant 轮次</text>
+<text x="485" y="82" font-size="12" fill="#9a3412">随对话增长，不进记忆文件</text>
+<rect x="240" y="155" width="200" height="70" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="265" y="183" font-size="15" font-weight="bold" fill="#5b21b6">真正发给 LLM</text>
+<text x="265" y="207" font-size="12" fill="#5b21b6">messages = [system] + history</text>
+<path d="M110 100 L110 130 L290 130 L290 155" fill="none" stroke="#2563eb" stroke-width="2"/>
+<path d="M340 100 L340 155" fill="none" stroke="#059669" stroke-width="2"/>
+<path d="M570 100 L570 130 L390 130 L390 155" fill="none" stroke="#ea580c" stroke-width="2"/>
+<text x="125" y="124" font-size="11" fill="#2563eb">read_text + strip</text>
+<text x="425" y="124" font-size="11" fill="#ea580c">每轮追加</text>
+</svg>
