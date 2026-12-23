@@ -1,0 +1,33 @@
+<svg viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="680" height="400" fill="#ffffff"/>
+<text x="14" y="26" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2937">第 8 课 BEFORE / AFTER：散落源码片段 → memory.py 一条完整主线</text>
+<text x="14" y="44" font-family="sans-serif" font-size="11" fill="#475569">证据：demo_full_chain.py 在 py12 实跑 69 行输出，与讲义逐字一致</text>
+<rect x="14" y="56" width="318" height="300" rx="8" fill="#f4f5f7" stroke="#94a3b8" stroke-width="2"/>
+<text x="26" y="78" font-family="sans-serif" font-size="12" font-weight="bold" fill="#64748b">BEFORE：01~07 课的片段散落各处</text>
+<text x="26" y="100" font-family="monospace" font-size="10" fill="#475569">第 1 课 demo_inject.py：读文件 + 拼 system</text>
+<text x="26" y="120" font-family="monospace" font-size="10" fill="#475569">第 2 课 demo_backends.py：三种后端</text>
+<text x="26" y="140" font-family="monospace" font-size="10" fill="#475569">第 3 课 demo_before_agent.py：L297 加载</text>
+<text x="26" y="160" font-family="monospace" font-size="10" fill="#475569">第 4 课 demo_modify_request.py：L365 注入</text>
+<text x="26" y="180" font-family="monospace" font-size="10" fill="#475569">第 5 课 demo_edit_memory.py：L2549 回写</text>
+<text x="26" y="200" font-family="monospace" font-size="10" fill="#475569">第 6 课 demo_composite.py：L195 路由</text>
+<text x="26" y="220" font-family="monospace" font-size="10" fill="#475569">第 7 课 demo_risks.py：三类工程风险</text>
+<text x="26" y="250" font-family="sans-serif" font-size="10" fill="#64748b">痛点 1：看不清挂载顺序与运行顺序的差别</text>
+<text x="26" y="270" font-family="sans-serif" font-size="10" fill="#64748b">痛点 2：注入副作用与缓存断点结论分散</text>
+<text x="26" y="290" font-family="sans-serif" font-size="10" fill="#64748b">痛点 3：权限、路由、并发风险各自成岛</text>
+<text x="26" y="330" font-family="sans-serif" font-size="10" font-weight="bold" fill="#64748b">读者要自己拼图，容易出现因果说反</text>
+<rect x="348" y="56" width="318" height="300" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+<text x="360" y="78" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46">AFTER：一个脚本按真实顺序串完全链路</text>
+<text x="360" y="100" font-family="monospace" font-size="10" fill="#064e3b">1 加载：sources 顺序 + 清洗 + state 幂等</text>
+<text x="360" y="120" font-family="monospace" font-size="10" fill="#064e3b">2 注入：block 1→2 + 记忆后 cache_control</text>
+<text x="360" y="140" font-family="monospace" font-size="10" fill="#064e3b">3 回写：共享策略 deny / 用户记忆 ok</text>
+<text x="360" y="160" font-family="monospace" font-size="10" fill="#064e3b">4 路由：Store 跨线程 vs State 单线程</text>
+<text x="360" y="180" font-family="monospace" font-size="10" fill="#064e3b">5 风险：防注入 / 2107 字符 / last-write-wins</text>
+<text x="360" y="214" font-family="sans-serif" font-size="10" fill="#047857">每个步骤都能回指 memory.py 的确切行号</text>
+<text x="360" y="236" font-family="sans-serif" font-size="10" fill="#047857">L88 / L105 / L178 / L211 / L263 / L297</text>
+<text x="360" y="256" font-family="sans-serif" font-size="10" fill="#047857">L331 / L365 / L403 / L420 全段逐字走读</text>
+<text x="360" y="286" font-family="sans-serif" font-size="10" fill="#047857">副作用、断点位置、幂等、权限、后端分工</text>
+<text x="360" y="306" font-family="sans-serif" font-size="10" fill="#047857">五个当年追问全部由真实输出回答</text>
+<text x="360" y="330" font-family="sans-serif" font-size="10" font-weight="bold" fill="#065f46">结论：一条线收官，三栏分析直接落地</text>
+<rect x="14" y="366" width="652" height="24" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+<text x="26" y="382" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e40af">本图结论：全盘吸收其钩子分层与私有 state，按业务调后端与权限，抛弃无限扩张的单文件记忆</text>
+</svg>
