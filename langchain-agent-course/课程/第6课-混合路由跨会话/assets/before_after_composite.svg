@@ -1,0 +1,40 @@
+<svg viewBox="0 0 680 470" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="680" height="470" fill="#ffffff"/>
+<text x="14" y="26" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2937">单后端 vs 混合路由：为什么线程 2 读不到记忆</text>
+<text x="14" y="46" font-family="sans-serif" font-size="11" fill="#475569">实测来源 demo_composite.py 步骤 2、步骤 5；py12 实跑，2026-12-23</text>
+<rect x="14" y="60" width="318" height="380" rx="8" fill="#f4f5f7" stroke="#b8c0cc" stroke-width="2"/>
+<text x="26" y="82" font-family="sans-serif" font-size="12" font-weight="bold" fill="#64748b">BEFORE：单后端 / 路由顺序写反</text>
+<text x="26" y="104" font-family="monospace" font-size="10" fill="#64748b">CompositeBackendWrongOrder</text>
+<text x="26" y="126" font-family="sans-serif" font-size="10" fill="#64748b">所有路径都被默认后端 StateBackend 截走</text>
+<rect x="26" y="140" width="294" height="52" rx="6" fill="#e8ebef" stroke="#cbd5e1"/>
+<text x="36" y="160" font-family="monospace" font-size="10" fill="#475569">/memories/users/u1/MEMORY.md</text>
+<text x="36" y="180" font-family="sans-serif" font-size="10" fill="#475569">→ StateBackend（stripped 原路径）</text>
+<rect x="26" y="204" width="294" height="52" rx="6" fill="#e8ebef" stroke="#cbd5e1"/>
+<text x="36" y="224" font-family="monospace" font-size="10" fill="#475569">/scratch.txt</text>
+<text x="36" y="244" font-family="sans-serif" font-size="10" fill="#475569">→ StateBackend（files 通道）</text>
+<text x="26" y="280" font-family="sans-serif" font-size="10" font-weight="bold" fill="#9f3a3a">线程 1 state['files'] 键（真实输出）</text>
+<text x="26" y="300" font-family="monospace" font-size="10" fill="#64748b">['/memories/users/u1/MEMORY.md']</text>
+<text x="26" y="326" font-family="sans-serif" font-size="10" font-weight="bold" fill="#9f3a3a">线程 2 读记忆（真实输出）</text>
+<text x="26" y="346" font-family="monospace" font-size="10" fill="#64748b">content=None error=file_not_found</text>
+<text x="26" y="376" font-family="sans-serif" font-size="10" font-weight="bold" fill="#9f3a3a">结论：换线程记忆丢失，store 里没有该键</text>
+<text x="26" y="400" font-family="sans-serif" font-size="10" fill="#64748b">错误顺序下线程2 是否读不到该记忆: True</text>
+<text x="26" y="420" font-family="sans-serif" font-size="10" fill="#64748b">错误顺序下线程1 state['files'] 键: ['/memories/users/u1/MEMORY.md']</text>
+<rect x="348" y="60" width="318" height="380" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+<text x="360" y="82" font-family="sans-serif" font-size="12" font-weight="bold" fill="#166534">AFTER：CompositeBackend 前缀路由</text>
+<text x="360" y="104" font-family="monospace" font-size="10" fill="#166534">default=StateBackend(), routes={"/memories/": StoreBackend}</text>
+<text x="360" y="126" font-family="sans-serif" font-size="10" fill="#166534">先匹配最长前缀并剥离，兜底才走 default</text>
+<rect x="360" y="140" width="294" height="52" rx="6" fill="#dcfce7" stroke="#86efac"/>
+<text x="370" y="160" font-family="monospace" font-size="10" fill="#166534">/memories/users/u1/MEMORY.md</text>
+<text x="370" y="180" font-family="sans-serif" font-size="10" fill="#166534">→ StoreBackend，stripped=/users/u1/MEMORY.md</text>
+<rect x="360" y="204" width="294" height="52" rx="6" fill="#dcfce7" stroke="#86efac"/>
+<text x="370" y="224" font-family="monospace" font-size="10" fill="#166534">/scratch.txt</text>
+<text x="370" y="244" font-family="sans-serif" font-size="10" fill="#166534">→ StateBackend，stripped=/scratch.txt</text>
+<text x="360" y="280" font-family="sans-serif" font-size="10" font-weight="bold" fill="#166534">线程 1 写入落点（真实输出）</text>
+<text x="360" y="300" font-family="monospace" font-size="10" fill="#166534">Store keys: ['/users/u1/MEMORY.md']</text>
+<text x="360" y="320" font-family="monospace" font-size="10" fill="#166534">state['files']: ['/scratch.txt']</text>
+<text x="360" y="346" font-family="sans-serif" font-size="10" font-weight="bold" fill="#166534">线程 2 读记忆（真实输出）</text>
+<text x="360" y="366" font-family="monospace" font-size="10" fill="#166534">content='# 用户 u1 记忆\n- 回复用中文，结论先行。\n'</text>
+<text x="360" y="386" font-family="monospace" font-size="10" fill="#166534">error= None / scratch: None error= file_not_found</text>
+<text x="360" y="416" font-family="sans-serif" font-size="10" font-weight="bold" fill="#166534">结论：记忆跨线程可读，草稿留在线程内</text>
+<text x="360" y="436" font-family="sans-serif" font-size="10" fill="#166534">线程2 是否能读到线程1 写入的记忆: True</text>
+</svg>

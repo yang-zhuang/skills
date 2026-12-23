@@ -6,3 +6,4 @@
 demo_backends_disk.txt
 demo_backends_store.sqlite3
 *.sqlite3
+demo_composite*.log

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课时 06：混合路由与跨会话：CompositeBackend 实战</title>
+<style>
+:root { --fg:#1f2328; --muted:#59636e; --border:#d1d9e0; --card:#f6f8fa; --accent:#0969da; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #ffffff; color: var(--fg);
+       font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 20px 80px; }
+h1, h2, h3, h4 { line-height: 1.4; margin: 1.6em 0 0.6em; }
+h1 { font-size: 1.6em; } h2 { font-size: 1.35em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+p { margin: 0.8em 0; }
+img { max-width: 100%; }
+table { border-collapse: collapse; margin: 1em 0; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--card); }
+blockquote { margin: 1em 0; padding: 2px 14px; color: var(--muted); border-left: 3px solid var(--border); }
+a { color: var(--accent); }
+code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 0.88em;
+       background: var(--card); border-radius: 4px; padding: 1px 5px; }
+pre { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; overflow-x: auto; }
+pre code { background: none; padding: 0; white-space: pre-wrap; word-break: break-word; }
+.topbar { position: sticky; top: 0; background: #ffffffee; backdrop-filter: blur(4px);
+          border-bottom: 1px solid var(--border); z-index: 9; }
+.topbar-inner { max-width: 860px; margin: 0 auto; padding: 10px 20px;
+                display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.topbar .meta { font-size: 13px; color: var(--muted); }
+button { font: inherit; font-size: 13px; cursor: pointer; color: var(--fg);
+         background: #ffffff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 14px; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+.bilingual { border: 1px solid var(--border); border-radius: 8px; margin: 1em 0; overflow: hidden; }
+.bi-head { display: flex; align-items: center; justify-content: space-between;
+           padding: 6px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+.bi-label { font-size: 12px; color: var(--muted); }
+.bi-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.bi-switch button { border: none; border-radius: 0; padding: 3px 12px; }
+.bi-switch button.on { background: var(--accent); color: #ffffff; }
+.bilingual .bi-pane { margin: 0; }
+.bilingual pre { border: none; border-radius: 0; margin: 0; }
+.bilingual pre[data-pane="zh"] { background: #fffdf6; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <span class="meta">原文语言：英文（提示词默认显示原文，可切中文翻译）</span>
+  <button id="toggle-all">全部切换</button>
+</div></div>
+<main>
+<h1>课时 06：混合路由与跨会话：CompositeBackend 实战</h1>
+<blockquote>
+<p><strong>证据来源</strong></p>
+<ul>
+<li>
+<p>官方文档：https://docs.langchain.com/oss/python/deepagents/backends 、https://docs.langchain.com/oss/python/deepagents/context-engineering 、https://docs.langchain.com/oss/python/langgraph/persistence 、https://docs.langchain.com/oss/python/langchain/long-term-memory （本地镜像核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>源码/CHANGELOG：https://github.com/langchain-ai/deepagents （本地镜像 <code>资料/代码/deepagents</code>，commit <code>e3f3b85</code>，核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>官方博客：https://blog.langchain.com/launching-long-term-memory-support-in-langgraph/ （本地镜像见下表，核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>实测脚本：<code>课程/第6课-混合路由跨会话/demo_composite.py</code>，解释器 <code>D:/Ananconda3/envs/py12/python.exe</code>，2026-12-23 实跑，下文所有输出均为逐字复制的真实运行结果；交付前 5 个审计脚本退出码均为 0</p>
+</li>
+</ul>
+</blockquote>
+<h2>本课资料出处</h2>
+<p>下表列出本课实际引用的索引条目，与 <code>资料/索引.md</code>「### 主题：记忆（memory）中间件」一致。所有源码结论以 deepagents commit <code>e3f3b85</code> 为准，核实日期 2026-12-23。</p>
+<table>
+<thead>
+<tr>
+<th>资料类别</th>
+<th>路径</th>
+<th>函数+行号</th>
+<th>本课用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/composite.py</td>
+<td><code>_route_for_path()</code> (L195)、<code>CompositeBackend.__init__()</code> (L255)、<code>_get_backend_and_key()</code> (L285)</td>
+<td>最长前缀排序、前缀匹配与剥离、默认后端兜底</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/composite.py</td>
+<td><code>CompositeBackend.write()</code> (L713)、<code>CompositeBackend.download_files()</code> (L955)</td>
+<td>写入时剥离前缀并把返回 path 还原；下载时按后端分批再按原序合并</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/store.py</td>
+<td><code>StoreBackend._get_namespace()</code> (L162)、<code>write()</code> (L449)、<code>download_files()</code> (L714)</td>
+<td>命名空间解析、<code>store.put(namespace, file_path, ...)</code> 落盘与按命名空间批量读取</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/state.py</td>
+<td><code>StateBackend._send_files_update()</code> (L99)、<code>download_files()</code> (L355)</td>
+<td>单线程 <code>files</code> 状态通道的部分更新入队与按路径读取</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/03_execution_environment/backends.md</td>
+<td><code>### CompositeBackend (router)</code> (L854)</td>
+<td>官方混合路由配置：<code>/memories/</code> → StoreBackend、<code>store</code> 传给 <code>create_deep_agent</code></td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/04_context_management/context-engineering.md</td>
+<td><code>## Long-term memory</code> (L1200)</td>
+<td>state 文件仅存于单线程，长期记忆须用 CompositeBackend 路由到 Store</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/04_context_management/memory.md</td>
+<td><code>## Scoped memory</code> (L39)</td>
+<td><code>(assistant_id,)</code> / <code>(user_id,)</code> 命名空间隔离</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/langgraph/02_capabilities/persistence.md</td>
+<td><code>## Checkpointer vs. store</code> (L50)</td>
+<td>checkpointer（单线程 state 快照）与 store（跨线程长期记忆）的对照表</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/langchain/05_advanced_usage/long-term-memory.md</td>
+<td><code>## Memory storage</code> (L83)</td>
+<td>store 以 namespace + key 组织 JSON 文档的长期记忆存储模型</td>
+</tr>
+<tr>
+<td>博客</td>
+<td>资料/博客/articles/LangGraph/2024/10/launching-long-term-memory-support-in-langgraph/content.html</td>
+<td><code>## Cross-Thread Memory</code> (L20)</td>
+<td>checkpointer 管线程内短期记忆、document store 管跨线程记忆的历史起点</td>
+</tr>
+</tbody>
+</table>
+<h2>0. 上课答案回顾</h2>
+<p>第 5 课自查题答案如下，涉及的函数均在 <code>课程/第5课-记忆回写与权限/终稿.md</code> 出现过。</p>
+<ol>
+<li><code>validate_path</code> → <code>_permission_error</code> → <code>backend.edit</code>；把权限检查放到 <code>backend.edit</code> 之后，被拒请求已经先写进后端。</li>
+<li><code>_check_fs_permission()</code> (filesystem.py L453) 首次命中优先，默认 <code>"allow"</code>；宽泛 deny 排前面会连用户记忆一起拒写。</li>
+<li><code>_resolved_permission_error()</code> (L492) 补查解析目标；步骤 2 的 <code>别名路径解析目标被拒绝: Error: permission denied for write on /memories/users/u-1001/shared_link.md (resolves to /memories/global/AGENTS.md)</code> 是证据。</li>
+<li><code>_send_files_update()</code> (state.py L99) 只发变更文件，<code>files</code> 通道 dict-merge reducer 保留其余；<code>StoreBackend.write()</code> (store.py L449) 的写入键由 namespace 与 file_path 两部分组成。</li>
+<li>三类核心报错是空 <code>old_string</code>、<code>old_string</code> 不存在、多次命中且 <code>replace_all=False</code>；utils.py L818-L843 在 0 次命中分支还提示末尾换行缺失。步骤 1 的 <code>替换成功: 新内容='# 用户偏好\n- 回复用中文，保持项目符号。\n- 偏好：会议纪要先列结论。\n', 次数=1</code> 与 <code>replace_all=True 时替换次数: 2</code> 体现默认与全量替换的差别。</li>
+</ol>
+<p>第 5 课练习 1 的验收口径：把精确 allow 放在宽 deny 之前，权限判定不变，因为 <code>_check_fs_permission()</code> 首次命中 allow 即返回。</p>
+<p>把 <code>NEW_USER_LINE</code> 改成出现两次的片段，会得到「appears 2 times」错误，开 <code>replace_all=True</code> 后替换次数变为 2。</p>
+<p>第 5 课结尾钩子是「写入 Store 的命名空间怎么隔离、state 文件为什么跨不了会话」。</p>
+<p>本课回收 <code>CompositeBackend._get_backend_and_key()</code> (composite.py L285) 与 <code>StoreBackend._get_namespace()</code> (store.py L162)，用真实双线程把两件事放进同一张路由表。</p>
+<h2>1. 本课目标</h2>
+<p>学完你能做到四件可验证的事：</p>
+<ul>
+<li>用只依赖标准库的 <code>demo_composite.py</code>，打印最长前缀路由、前缀剥离与按后端分批下载的完整输入输出。</li>
+<li>白盒复现 <code>CompositeBackend._get_backend_and_key()</code> (composite.py L285) 与 <code>_route_for_path()</code> (L195)，配出 <code>/memories/</code> → StoreBackend、其余 → StateBackend。</li>
+<li>用真实 <code>threading.Thread</code> 实测「线程 1 写 <code>/memories/users/u1/MEMORY.md</code>、线程 2 按同一 namespace 读到」，同时看到 <code>/scratch.txt</code> 只留在 StateBackend。</li>
+<li>用真实输出与 <code>persistence.md</code> L50 对照，说清 checkpointer 换线程读不到、store 换线程读得到，并给出三栏工程判断。</li>
+</ul>
+<h2>2. Before：现状</h2>
+<p>第 5 课结束时，<code>edit_file</code> 已经能把用户记忆写进 State 或 Store，权限规则也拦住了共享策略。但路由尚未统一：默认 StateBackend 会把所有路径都放进 <code>files</code> 状态通道。</p>
+<p>结果有两个直接后果：不单独调用 <code>StoreBackend</code> 就跨不了会话；如果手写路由时把默认后端放在前面，<code>/memories/</code> 也会被它截走。</p>
+<p><img alt="单后端与混合路由前后对照：线程2 能否读到线程1 写入的记忆" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjgwIDQ3MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSI0NzAiIGZpbGw9IiNmZmZmZmYiLz4KPHRleHQgeD0iMTQiIHk9IjI2IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZjI5MzciPuWNleWQjuerryB2cyDmt7flkIjot6/nlLHvvJrkuLrku4DkuYjnur/nqIsgMiDor7vkuI3liLDorrDlv4Y8L3RleHQ+Cjx0ZXh0IHg9IjE0IiB5PSI0NiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0NzU1NjkiPuWunua1i+adpea6kCBkZW1vX2NvbXBvc2l0ZS5weSDmraXpqqQgMuOAgeatpemqpCA177ybcHkxMiDlrp7ot5HvvIwyMDI2LTEyLTIzPC90ZXh0Pgo8cmVjdCB4PSIxNCIgeT0iNjAiIHdpZHRoPSIzMTgiIGhlaWdodD0iMzgwIiByeD0iOCIgZmlsbD0iI2Y0ZjVmNyIgc3Ryb2tlPSIjYjhjMGNjIiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMjYiIHk9IjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM2NDc0OGIiPkJFRk9SRe+8muWNleWQjuerryAvIOi3r+eUsemhuuW6j+WGmeWPjTwvdGV4dD4KPHRleHQgeD0iMjYiIHk9IjEwNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+Q29tcG9zaXRlQmFja2VuZFdyb25nT3JkZXI8L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSIxMjYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj7miYDmnInot6/lvoTpg73ooqvpu5jorqTlkI7nq68gU3RhdGVCYWNrZW5kIOaIqui1sDwvdGV4dD4KPHJlY3QgeD0iMjYiIHk9IjE0MCIgd2lkdGg9IjI5NCIgaGVpZ2h0PSI1MiIgcng9IjYiIGZpbGw9IiNlOGViZWYiIHN0cm9rZT0iI2NiZDVlMSIvPgo8dGV4dCB4PSIzNiIgeT0iMTYwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNDc1NTY5Ij4vbWVtb3JpZXMvdXNlcnMvdTEvTUVNT1JZLm1kPC90ZXh0Pgo8dGV4dCB4PSIzNiIgeT0iMTgwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzQ3NTU2OSI+4oaSIFN0YXRlQmFja2VuZO+8iHN0cmlwcGVkIOWOn+i3r+W+hO+8iTwvdGV4dD4KPHJlY3QgeD0iMjYiIHk9IjIwNCIgd2lkdGg9IjI5NCIgaGVpZ2h0PSI1MiIgcng9IjYiIGZpbGw9IiNlOGViZWYiIHN0cm9rZT0iI2NiZDVlMSIvPgo8dGV4dCB4PSIzNiIgeT0iMjI0IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNDc1NTY5Ij4vc2NyYXRjaC50eHQ8L3RleHQ+Cjx0ZXh0IHg9IjM2IiB5PSIyNDQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNDc1NTY5Ij7ihpIgU3RhdGVCYWNrZW5k77yIZmlsZXMg6YCa6YGT77yJPC90ZXh0Pgo8dGV4dCB4PSIyNiIgeT0iMjgwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM5ZjNhM2EiPue6v+eoiyAxIHN0YXRlWydmaWxlcyddIOmUru+8iOecn+Wunui+k+WHuu+8iTwvdGV4dD4KPHRleHQgeD0iMjYiIHk9IjMwMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+WycvbWVtb3JpZXMvdXNlcnMvdTEvTUVNT1JZLm1kJ108L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSIzMjYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzlmM2EzYSI+57q/56iLIDIg6K+76K6w5b+G77yI55yf5a6e6L6T5Ye677yJPC90ZXh0Pgo8dGV4dCB4PSIyNiIgeT0iMzQ2IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5jb250ZW50PU5vbmUgZXJyb3I9ZmlsZV9ub3RfZm91bmQ8L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSIzNzYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzlmM2EzYSI+57uT6K6677ya5o2i57q/56iL6K6w5b+G5Lii5aSx77yMc3RvcmUg6YeM5rKh5pyJ6K+l6ZSuPC90ZXh0Pgo8dGV4dCB4PSIyNiIgeT0iNDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+6ZSZ6K+v6aG65bqP5LiL57q/56iLMiDmmK/lkKbor7vkuI3liLDor6XorrDlv4Y6IFRydWU8L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSI0MjAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj7plJnor6/pobrluo/kuIvnur/nqIsxIHN0YXRlWydmaWxlcyddIOmUrjogWycvbWVtb3JpZXMvdXNlcnMvdTEvTUVNT1JZLm1kJ108L3RleHQ+CjxyZWN0IHg9IjM0OCIgeT0iNjAiIHdpZHRoPSIzMTgiIGhlaWdodD0iMzgwIiByeD0iOCIgZmlsbD0iI2YwZmRmNCIgc3Ryb2tlPSIjODZlZmFjIiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMzYwIiB5PSI4MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMTY2NTM0Ij5BRlRFUu+8mkNvbXBvc2l0ZUJhY2tlbmQg5YmN57yA6Lev55SxPC90ZXh0Pgo8dGV4dCB4PSIzNjAiIHk9IjEwNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzE2NjUzNCI+ZGVmYXVsdD1TdGF0ZUJhY2tlbmQoKSwgcm91dGVzPXsiL21lbW9yaWVzLyI6IFN0b3JlQmFja2VuZH08L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMTI2IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzE2NjUzNCI+5YWI5Yy56YWN5pyA6ZW/5YmN57yA5bm25Yml56a777yM5YWc5bqV5omN6LWwIGRlZmF1bHQ8L3RleHQ+CjxyZWN0IHg9IjM2MCIgeT0iMTQwIiB3aWR0aD0iMjk0IiBoZWlnaHQ9IjUyIiByeD0iNiIgZmlsbD0iI2RjZmNlNyIgc3Ryb2tlPSIjODZlZmFjIi8+Cjx0ZXh0IHg9IjM3MCIgeT0iMTYwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMTY2NTM0Ij4vbWVtb3JpZXMvdXNlcnMvdTEvTUVNT1JZLm1kPC90ZXh0Pgo8dGV4dCB4PSIzNzAiIHk9IjE4MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMxNjY1MzQiPuKGkiBTdG9yZUJhY2tlbmTvvIxzdHJpcHBlZD0vdXNlcnMvdTEvTUVNT1JZLm1kPC90ZXh0Pgo8cmVjdCB4PSIzNjAiIHk9IjIwNCIgd2lkdGg9IjI5NCIgaGVpZ2h0PSI1MiIgcng9IjYiIGZpbGw9IiNkY2ZjZTciIHN0cm9rZT0iIzg2ZWZhYyIvPgo8dGV4dCB4PSIzNzAiIHk9IjIyNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzE2NjUzNCI+L3NjcmF0Y2gudHh0PC90ZXh0Pgo8dGV4dCB4PSIzNzAiIHk9IjI0NCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMxNjY1MzQiPuKGkiBTdGF0ZUJhY2tlbmTvvIxzdHJpcHBlZD0vc2NyYXRjaC50eHQ8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMjgwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxNjY1MzQiPue6v+eoiyAxIOWGmeWFpeiQveeCue+8iOecn+Wunui+k+WHuu+8iTwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIzMDAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMxNjY1MzQiPlN0b3JlIGtleXM6IFsnL3VzZXJzL3UxL01FTU9SWS5tZCddPC90ZXh0Pgo8dGV4dCB4PSIzNjAiIHk9IjMyMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzE2NjUzNCI+c3RhdGVbJ2ZpbGVzJ106IFsnL3NjcmF0Y2gudHh0J108L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMzQ2IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxNjY1MzQiPue6v+eoiyAyIOivu+iusOW/hu+8iOecn+Wunui+k+WHuu+8iTwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIzNjYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMxNjY1MzQiPmNvbnRlbnQ9JyMg55So5oi3IHUxIOiusOW/hlxuLSDlm57lpI3nlKjkuK3mlofvvIznu5PorrrlhYjooYzjgIJcbic8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMzg2IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMTY2NTM0Ij5lcnJvcj0gTm9uZSAvIHNjcmF0Y2g6IE5vbmUgZXJyb3I9IGZpbGVfbm90X2ZvdW5kPC90ZXh0Pgo8dGV4dCB4PSIzNjAiIHk9IjQxNiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMTY2NTM0Ij7nu5PorrrvvJrorrDlv4bot6jnur/nqIvlj6/or7vvvIzojYnnqL/nlZnlnKjnur/nqIvlhoU8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iNDM2IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzE2NjUzNCI+57q/56iLMiDmmK/lkKbog73or7vliLDnur/nqIsxIOWGmeWFpeeahOiusOW/hjogVHJ1ZTwvdGV4dD4KPC9zdmc+Cg==" /></p>
+<p>图的结论来自步骤 2 与步骤 5（见 3.3 末尾）的真实输出：路由顺序正确时，记忆进 Store、草稿进 State；顺序写反时，记忆也被 StateBackend 截走，线程 2 读不到。</p>
+<h2>3. 正文（核心概念 → 代码 → 效果）</h2>
+<h3>3.1 概念一：<code>CompositeBackend</code> 是路径前缀路由器，先最长前缀匹配再剥离前缀</h3>
+<p><strong>是什么</strong>：<code>CompositeBackend</code> (composite.py L228) 保存一个 <code>default</code> 后端和一张 <code>routes</code> 前缀表，按路径前缀把同一次文件操作分发到不同后端。</p>
+<p><code>__init__()</code> (L255-L283) 用 <code>sorted(routes.items(), key=lambda x: len(x[0]), reverse=True)</code> 把路由按前缀长度降序排好，避免短前缀抢先命中。</p>
+<p><code>_get_backend_and_key()</code> (L285-L291) 调用 <code>_route_for_path()</code> (L195-L225)，返回「选中的后端 + 剥离前缀后的路径」。</p>
+<p><strong>什么时候用</strong>：同一 agent 同时有跨会话记忆、单线程草稿、只读共享策略时，用一个后端入口按路径分流。</p>
+<p><strong>跑在哪个进程</strong>：当前 Python / LangGraph 执行进程内的纯字典与字符串匹配，不另起服务。</p>
+<p><strong>LLM 调用谁付钱</strong>：路由本身不发模型请求，费用为 0；
+只有后续 <code>MemoryMiddleware.modify_request()</code> (memory.py L378) 把 <code>state["memory_contents"]</code> 注入系统提示词时，那次模型调用的输入 token 才由调用方付钱。</p>
+<p><strong>代码</strong>：<code>_route_for_path()</code> 逐字摘自 <code>demo_composite.py</code> L112-L122，对应 composite.py L195-L225。</p>
+<p><code>__init__</code> 与 <code>_get_backend_and_key()</code> 摘自 L134-L141，对应 L255-L291。</p>
+
+<pre><code class="language-python">def _route_for_path(default: Any, sorted_routes: list[tuple[str, Any]], path: str) -&gt; tuple[Any, str, str | None]:
+    for route_prefix, backend in sorted_routes:
+        prefix_no_slash = route_prefix.rstrip(&quot;/&quot;)
+        if path == prefix_no_slash:
+            return backend, &quot;/&quot;, route_prefix
+        normalized_prefix = route_prefix if route_prefix.endswith(&quot;/&quot;) else f&quot;{route_prefix}/&quot;
+        if path.startswith(normalized_prefix):
+            suffix = path[len(normalized_prefix):]
+            backend_path = f&quot;/{suffix}&quot; if suffix else &quot;/&quot;
+            return backend, backend_path, route_prefix
+    return default, path, None
+</code></pre>
+<p>注意 L216-L224 的三条归一化规则：路径正好等于去掉尾斜杠的路由根（<code>/memories</code>）时给后端 <code>/</code>；命中 <code>/memories/</code> 时剥掉前缀并补回开头 <code>/</code>；都不命中才在 L225 落到 <code>default</code> 并保留原路径。</p>
+<p><strong>运行后效果</strong>：脚本步骤 1 的真实输出如下，同一组路径同时验证了最长前缀优先和前缀剥离。</p>
+<pre><code class="language-python">    def __init__(self, default: Any, routes: dict[str, Any]) -&gt; None:
+        self.default = default
+        self.routes = routes
+        self.sorted_routes = sorted(routes.items(), key=lambda x: len(x[0]), reverse=True)
+        self.last_batches: dict[str, list[str]] = {}
+    def _get_backend_and_key(self, key: str) -&gt; tuple[Any, str]:
+        backend, stripped_key, _route_prefix = _route_for_path(default=self.default, sorted_routes=self.sorted_routes, path=key)
+        return backend, stripped_key
+</code></pre>
+<p><code>stripped=/users/u1/MEMORY.md</code> 指出了容易漏掉的一点：路由前缀不会传给 StoreBackend，Store 里存的 key 是剥离后的路径。</p>
+<p><strong>正反例：路由前缀顺序与匹配边界</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td>把 <code>"/": StateBackend</code> 作为第一条路由，或按字典序先判断兜底分支再做前缀匹配</td>
+<td><code>"/"</code> 命中一切，<code>/memories/</code> 被 StateBackend 截走；步骤 5（见 3.3 末尾）输出 <code>错误顺序下线程2 是否读不到该记忆: True</code></td>
+</tr>
+<tr>
+<td>错误</td>
+<td>注册 <code>"/memories/"</code> 与 <code>"/memories/global/"</code> 却不按长度降序排序</td>
+<td><code>/memories/global/AGENTS.md</code> 被短前缀抢先路由到 StoreBackend；步骤 1 证明排序后应先匹配 <code>/memories/global/</code></td>
+</tr>
+<tr>
+<td>错误</td>
+<td>手写 <code>startswith("/memories")</code> 而不补尾斜杠</td>
+<td><code>/memories-backup/x.md</code> 会被误判为记忆路径，边界不清；源码 L220 用 <code>normalized_prefix</code> 强制补 <code>/</code></td>
+</tr>
+<tr>
+<td>正确</td>
+<td>像 L281 一样按前缀长度降序排 <code>sorted_routes</code>，路由循环放在 <code>return default</code> 之前</td>
+<td>长前缀先命中并剥离，未命中才兜底；步骤 1 输出 <code>路由命中是否 StoreBackend: True</code></td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 概念二：混合路由让 <code>/memories/</code> 跨线程、其余留在线程内</h3>
+<p><strong>是什么</strong>：<code>CompositeBackend.write()</code> (composite.py L713-L731) 先用 <code>_get_backend_and_key()</code> 选后端，再把剥离后的路径传给 <code>backend.write()</code>，最后把 <code>res.path</code> 还原成调用方传入的完整路径。</p>
+<p>读取侧 <code>CompositeBackend.download_files()</code> (L955-L995) 按目标后端把路径分组，每个后端只调一次，再按原始下标把 <code>FileDownloadResponse</code> 放回原序。</p>
+<p><strong>什么时候用</strong>：用户偏好、经验沉淀要跨会话；草稿、工具中间产物只在本次线程有效。官方文档 <code>context-engineering.md</code> L1200 明确把 <code>/memories/</code> 路由到 Store 作为长期记忆的实现方式，原文与中文参考翻译如下。</p>
+<pre><code class="language-python">=== 1. _route_for_path：最长前缀优先与前缀剥离 ===
+未排序的 routes 键顺序: ['/memories/', '/memories/global/']
+按长度降序的 sorted_routes: [('/memories/global/', 'StateBackend'), ('/memories/', 'StoreBackend')]
+最长前缀是否排在前面: True
+/memories/users/u1/MEMORY.md -&gt; StoreBackend, stripped=/users/u1/MEMORY.md
+/memories/global/AGENTS.md -&gt; StateBackend, stripped=/AGENTS.md
+/memories/ -&gt; StoreBackend, stripped=/
+/scratch.txt -&gt; StateBackend, stripped=/scratch.txt
+路由命中是否 StoreBackend: True
+剥离后路径是否为 /users/u1/MEMORY.md: True
+</code></pre>
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>When using the default filesystem, your deep agent stores its working memory files in agent state, which only persists within a single thread. Long-term memory enables your deep agent to persist information across different threads and conversations. Deep agents can use long-term memory for storing user preferences, accumulated knowledge, research progress, or any information that should persist beyond a single session.
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>使用默认文件系统时，deep agent 把工作记忆文件存在 agent state 里，而它只在单个线程内持久化。长期记忆让 deep agent 能够跨不同线程与对话保存信息。Deep agents 可以用长期记忆存储用户偏好、积累的知识、研究进度，或任何需要超出单次会话保留的信息。
+</code></pre></div>
+<p><strong>跑在哪个进程</strong>：都在当前 Python / LangGraph 执行进程。</p>
+<p>StateBackend 写的是 Pregel 的 <code>files</code> 状态通道 (state.py L99-L119)。</p>
+<p>StoreBackend 写的是 LangGraph BaseStore 中的 <code>(namespace, key)</code> 文档 (store.py L449-L470)。</p>
+<p>BaseStore 本身可以是进程内 <code>InMemoryStore</code>，也可以换成 Postgres 等持久化实现；跨线程能力来自「同一个 store 实例」，而不是来自路径前缀。</p>
+<p><strong>LLM 调用谁付钱</strong>：写与读都不发起模型调用，费用为 0；
+<code>MemoryMiddleware.modify_request()</code> (memory.py L378) 经 <code>_format_agent_memory()</code> (L263) 把读回内容拼进 <code>&lt;agent_memory&gt;</code> 后，下一次模型调用的输入 token 由调用方付钱。</p>
+<p><code>&lt;agent_memory&gt;</code> 插槽由 <code>modify_request()</code> / <code>_format_agent_memory()</code> 负责拼装；
+<code>before_agent()</code> (memory.py L297-L329) 只调 <code>backend.download_files(list(self.sources))</code> 返回 <code>MemoryStateUpdate(memory_contents=contents)</code>。</p>
+<p><strong>代码</strong>：写入与下载分发摘自 <code>demo_composite.py</code> L142-L161，对应 composite.py L713-L731、L955-L995；<code>StoreBackend.write()</code> 摘自 L96-L100，对应 store.py L449-L470。</p>
+
+<pre><code class="language-python">    def write(self, file_path: str, content: str) -&gt; WriteResult:
+        backend, stripped_key = self._get_backend_and_key(file_path)
+        res = backend.write(stripped_key, content)
+        if res.path is not None and stripped_key != file_path:
+            res.path = file_path
+        return res
+    def download_files(self, paths: list[str]) -&gt; list[FileDownloadResponse]:
+        results: list[FileDownloadResponse | None] = [None] * len(paths)
+        self.last_batches = {}
+        backend_batches: dict[Any, list[tuple[int, str]]] = defaultdict(list)
+        for idx, path in enumerate(paths):
+            backend, stripped_path = self._get_backend_and_key(path)
+            backend_batches[backend].append((idx, stripped_path))
+        for backend, batch in backend_batches.items():
+            indices, stripped_paths = zip(*batch, strict=False)
+            self.last_batches[backend.name] = list(stripped_paths)
+            batch_responses = backend.download_files(list(stripped_paths))
+            for i, orig_idx in enumerate(indices):
+                results[orig_idx] = FileDownloadResponse(path=paths[orig_idx], content=batch_responses[i].content if i &lt; len(batch_responses) else None, error=batch_responses[i].error if i &lt; len(batch_responses) else None)
+        return results
+</code></pre>
+<p><strong>代码</strong>：路由配置来自 <code>demo_composite.py</code> L167-L173（<code>build_context()</code>），官方接线来自 <code>backends.md</code> L861-L870，两小段均可照抄运行：</p>
+<pre><code class="language-python">    def write(self, file_path: str, content: str) -&gt; WriteResult:
+        store = self._get_store()
+        namespace = self._get_namespace()
+        store.put(namespace, file_path, create_file_data(content))
+        return WriteResult(path=file_path)
+</code></pre>
+<p><code>build_context()</code> 是步骤 2 两个线程共用的配置入口，<code>store</code> 必须传给 agent 才能跨线程共享；它的真实输出就是紧随其后的步骤 2 结果。</p>
+<p><strong>运行后效果</strong>：脚本用两个真实 <code>threading.Thread</code> 执行 <code>write</code> 与 <code>read</code>，线程 1 写入后 <code>join()</code>，线程 2 再启动；两者各有独立 <code>ThreadState</code>，共用同一个 <code>BaseStore</code>。步骤 2 的真实输出如下。</p>
+<pre><code class="language-python"># demo_composite.py L167-L173：白盒路由配置，/memories/ -&gt; StoreBackend，其余 -&gt; StateBackend
+def build_context(thread_id: str, store: BaseStore, wrong_order: bool = False) -&gt; dict[str, Any]:
+    state = ThreadState(thread_id)
+    state_backend = StateBackend(state)
+    store_backend = StoreBackend(namespace=lambda _rt: NS_U1, store=store)
+    cls = CompositeBackendWrongOrder if wrong_order else CompositeBackend
+    composite = cls(default=state_backend, routes={&quot;/memories/&quot;: store_backend})
+    return {&quot;state&quot;: state, &quot;state_backend&quot;: state_backend, &quot;store_backend&quot;: store_backend, &quot;composite&quot;: composite}
+# backends.md L861-L870：官方接线，store 必须传给 create_deep_agent，而不是 StoreBackend 构造参数
+from deepagents import create_deep_agent
+from deepagents.backends import CompositeBackend, StateBackend, StoreBackend
+from langgraph.store.memory import InMemoryStore
+agent = create_deep_agent(
+    model=&quot;google_genai:gemini-4-hydrogen&quot;,
+    backend=CompositeBackend(
+        default=StateBackend(),
+        routes={&quot;/memories/&quot;: StoreBackend(namespace=lambda _rt: (&quot;memories&quot;,))},
+    ),
+    store=InMemoryStore(),  # Store passed to create_deep_agent, not backend
+)
+</code></pre>
+<p><code>write</code> 返回的是完整路径 <code>/memories/users/u1/MEMORY.md</code>，而 Store 实际 key 是 <code>/users/u1/MEMORY.md</code>：这正是 L729-L730 还原 <code>res.path</code> 的效果。</p>
+<p>调用方按完整路径 <code>download_files</code> 时，会再剥一次前缀命中同一个 key。</p>
+<p><strong>运行后效果</strong>：步骤 3 进一步展示 <code>download_files()</code> 的分批与合并，输入顺序故意打乱并夹入不存在的文件。</p>
+<pre><code class="language-python">=== 2. 真实双线程：线程1 写记忆与草稿，线程2 按同一 namespace 读 ===
+线程1 write 记忆返回 path: /memories/users/u1/MEMORY.md
+线程1 write 草稿返回 path: /scratch.txt
+Store 中 namespace=('memories', 'u1') 的 key: ['/users/u1/MEMORY.md']
+线程1 state['files'] 键: ['/scratch.txt']
+线程2 读 MEMORY.md 内容: '# 用户 u1 记忆\n- 回复用中文，结论先行。\n' error= None
+线程2 读 scratch.txt 内容: None error= file_not_found
+线程2 是否能读到线程1 写入的记忆: True
+线程2 是否读不到 /scratch.txt: True
+两线程是否各用独立 state 字典: True
+两线程是否共用同一个 BaseStore 实例: True
+</code></pre>
+<p>返回顺序与 <code>MemoryMiddleware.before_agent()</code> 的 <code>sources</code> 顺序一致，所以 <code>_format_agent_memory()</code> (memory.py L263) 仍能按 sources 顺序拼接记忆。</p>
+<p>官方配置 <code>backends.md</code> L854-L870 还强调 <code>store</code> 要传给 <code>create_deep_agent</code>，而不是 <code>StoreBackend</code> 构造参数。</p>
+<p>因为 <code>StoreBackend._get_store()</code> (store.py L143-L160) 默认从图执行上下文的 <code>get_store()</code> 取 store。</p>
+<p><strong>正反例：混合路由的接线方式</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td>在 <code>_route_for_path()</code> 里把 <code>return default, path, None</code> 放到路由循环之前，或像教学反例 <code>_route_for_path_bad_order()</code> (demo L123-L130) 那样把 <code>"/"</code> 放在未排序字典首位</td>
+<td>宽路由 <code>"/"</code> 先截走记忆，步骤 5（见 3.3 末尾）输出 <code>错误顺序下线程2 是否读不到该记忆: True</code>；真实 <code>__init__()</code> (composite.py L281) 始终按前缀长度降序排 <code>sorted_routes</code>，<code>"/"</code> 必在 <code>"/memories/"</code> 之后，该配置不会触发，故步骤 5 依赖教学反例</td>
+</tr>
+<tr>
+<td>错误</td>
+<td><code>StoreBackend(namespace=lambda rt: ("memories",), store=InMemoryStore())</code> 只在 backend 里传 store，却没给 <code>create_deep_agent(store=...)</code></td>
+<td>两个线程若各自建了 Store 实例，就没有共享底座；<code>backends.md</code> L869 注释明确 store 传给 agent</td>
+</tr>
+<tr>
+<td>错误</td>
+<td>以为 Store 的 key 是 <code>/memories/users/u1/MEMORY.md</code>，按完整路径直接 <code>store.get()</code></td>
+<td>前缀已在 <code>_get_backend_and_key()</code> 剥离，真实 key 是 <code>/users/u1/MEMORY.md</code>；步骤 2 输出 <code>Store 中 namespace=('memories', 'u1') 的 key: ['/users/u1/MEMORY.md']</code></td>
+</tr>
+<tr>
+<td>正确</td>
+<td><code>default=StateBackend()</code>，<code>routes={"/memories/": StoreBackend(namespace=...)}</code>，store 传入 <code>create_deep_agent</code></td>
+<td>记忆跨线程、草稿留线程内；步骤 2 输出 <code>线程2 是否能读到线程1 写入的记忆: True</code> 与 <code>线程2 是否读不到 /scratch.txt: True</code></td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 概念三：checkpointer 与 store 的差别是作用域，不是「存不存盘」</h3>
+<p><strong>是什么</strong>：checkpointer 按 <code>thread_id</code> 保存图 state 快照，store 按 <code>(namespace, key)</code> 保存应用自定义 JSON 文档。</p>
+<p>两者都可以落盘到数据库，但 checkpointer 的读取入口必须带 <code>thread_id</code>，换一个线程就换一份快照。</p>
+<p><strong>什么时候用</strong>：对话连续性、人工在环、时间旅行、故障恢复用 checkpointer；用户偏好、事实和跨会话共享知识用 store。<code>persistence.md</code> L52-L58（L50 小节的表格节选，省略 L59 的 <code>Full guide</code> 行）原文与中文参考翻译如下。</p>
+<pre><code class="language-python">=== 3. CompositeBackend.download_files：按后端分批、按原序合并 ===
+分批情况: {'StateBackend': ['/scratch.txt'], 'StoreBackend': ['/users/u1/MEMORY.md', '/users/u1/ABSENT.md']}
+返回路径列表: ['/scratch.txt', '/memories/users/u1/MEMORY.md', '/memories/users/u1/ABSENT.md']
+各条 error: ['file_not_found', None, 'file_not_found']
+返回顺序是否与输入顺序一致: True
+</code></pre>
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>| | Checkpointer | Store |
+| - | - | - |
+| Persists | Graph state snapshots | Application-defined key-value data |
+| Scope | A single thread | Across threads |
+| Memory type | Short-term, thread-scoped memory | Long-term, cross-thread memory |
+| Use for | Conversation continuity, human-in-the-loop, time travel, and fault tolerance | User preferences, facts, and shared knowledge |
+| Access pattern | Pass a `thread_id` in graph config | Read and write items from nodes or application code |
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>| | Checkpointer | Store |
+| - | - | - |
+| 持久化内容 | 图 state 快照 | 应用自定义的键值数据 |
+| 作用域 | 单个线程 | 跨线程 |
+| 记忆类型 | 短期、线程级记忆 | 长期、跨线程记忆 |
+| 用途 | 对话连续性、人工在环、时间旅行与容错 | 用户偏好、事实与共享知识 |
+| 访问方式 | 在 graph config 里传 `thread_id` | 在节点或应用代码里读写 item |
+</code></pre></div>
+<p>官方博客 <code>launching-long-term-memory-support-in-langgraph</code> L20 说明了这个分工的历史起点，原文与中文参考翻译如下。</p>
+
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>LangGraph has always excelled at managing state within a single conversation thread using checkpointers. This &quot;short-term memory&quot; lets you maintain context within a single conversation. Today, we're extending that capability across multiple threads, enabling your agents to easily remember information across multiple conversations, all integrated in the LangGraph framework.
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>LangGraph 一直擅长用 checkpointers 管理单次对话线程内的 state。这种「短期记忆」让你可以维持单场对话内的上下文。今天，我们把这项能力扩展到多个线程，使 agent 能够跨多场对话记住信息，并且全部集成在 LangGraph 框架内。
+</code></pre></div>
+<p><strong>跑在哪个进程</strong>：均在当前执行进程调用；<code>MemorySaver</code> / <code>InMemoryStore</code> 只存 RAM，进程重启即丢，生产需换 <code>PostgresSaver</code> 与数据库型 store（<code>persistence.md</code> L74-L81）。</p>
+<p><strong>LLM 调用谁付钱</strong>：保存快照与读写 document 都不产生模型调用；只有把读回内容注入系统提示词的那一轮模型请求由调用方付费。</p>
+<p><strong>代码</strong>：白盒 <code>Checkpointer</code> (脚本 L54-L61) 用 <code>dict[str, dict]</code> 按 <code>thread_id</code> 存快照；步骤 4 直接对照同一条记忆在两条通道的读取结果。</p>
+
+<p><strong>运行后效果</strong>：步骤 4 的真实输出显示，线程 1 的 checkpoint 里只有 <code>/scratch.txt</code>，换 <code>thread_id</code> 取快照得到 <code>None</code>；同一 namespace 下 store 却读得到记忆。</p>
+<pre><code class="language-python">class Checkpointer:
+    def __init__(self) -&gt; None:
+        self._snapshots: dict[str, dict[str, Any]] = {}
+    def put(self, thread_id: str, state: dict[str, Any]) -&gt; None:
+        self._snapshots[thread_id] = dict(state)
+    def get_tuple(self, thread_id: str) -&gt; dict[str, Any] | None:
+        snap = self._snapshots.get(thread_id)
+        return dict(snap) if snap is not None else None
+</code></pre>
+<p><strong>正反例：checkpointer 与 store 的职责边界</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td>只配 <code>checkpointer=MemorySaver()</code>，把用户偏好写进 <code>state["files"]</code> 当作长期记忆</td>
+<td>换 <code>thread_id</code> 读不到；步骤 4 输出 <code>checkpointer 换线程是否读不到该 state 快照: True</code></td>
+</tr>
+<tr>
+<td>错误</td>
+<td>把整段对话 messages 塞进 store 的单个 <code>(user_id,)</code> key 当会话历史</td>
+<td>丢失按线程分组与时间旅行能力，还容易并发 last-write-wins；应按 <code>persistence.md</code> L54-L58 分工</td>
+</tr>
+<tr>
+<td>正确</td>
+<td>checkpointer 管线程内 state 快照，StoreBackend 管 <code>/memories/</code> 下的跨线程文档</td>
+<td>步骤 4 输出 <code>checkpointer 换线程是否读不到该 state 快照: True</code> 与 <code>store 换线程是否读得到该 document: True</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>运行后效果</strong>：步骤 5 借教学反例 <code>_route_for_path_bad_order()</code> (demo L123-L130) 把 <code>"/"</code> 放在未排序字典首位（默认后端先匹配）再跑一遍双线程，直接对照正确配置。</p>
+<pre><code class="language-python">=== 4. checkpointer vs store：换线程后谁能读到 ===
+checkpointer 线程1 快照中的 files 键: ['/scratch.txt']
+checkpointer 换线程读线程1 的快照: None
+store 换线程读 ('memories', 'u1') 的 document: '# 用户 u1 记忆\n- 回复用中文，结论先行。\n'
+checkpointer 换线程是否读不到该 state 快照: True
+store 换线程是否读得到该 document: True
+</code></pre>
+<h3>3.4 概念四：namespace 隔离由 <code>_get_namespace()</code> 决定，与路径前缀无关</h3>
+<p><strong>是什么</strong>：路径前缀决定「去哪个后端」，namespace 决定「在 Store 的哪一块区域」。</p>
+<p><code>StoreBackend._get_namespace()</code> (store.py L162-L189) 调用 <code>self._namespace(runtime)</code> 并做 <code>_validate_namespace()</code>，与 <code>/memories/</code> 这个字符串没有直接换算关系。</p>
+<p><strong>什么时候用</strong>：按 <code>memory.md</code> L39 的 <code>(user_id,)</code> 或 <code>(assistant_id,)</code> 做隔离；多租户可组合成 <code>(assistant_id, user_id)</code>。</p>
+<p><strong>跑在哪个进程</strong>：当前执行进程内取图 Runtime 与工厂函数，输出一个字符串元组；<code>store.put()</code> 与 <code>store.get()</code> 都以此元组作为第一维键。</p>
+<p><strong>LLM 调用谁付钱</strong>：namespace 解析与 store 读写都是 0 模型费用。</p>
+<p><strong>代码</strong>：<code>StoreBackend._get_namespace()</code> 摘自脚本 L92-L100，对应 store.py L162-L189、L449-L470；白盒把 <code>runtime</code> 简化为参数直传，省略 <code>get_runtime()</code>。</p>
+<pre><code class="language-python">=== 5. 反例：把默认后端判断放在路由之前 ===
+错误顺序下 /memories/users/u1/MEMORY.md 命中: StateBackend stripped=/memories/users/u1/MEMORY.md
+错误顺序下线程1 state['files'] 键: ['/memories/users/u1/MEMORY.md']
+错误顺序下线程2 是否读不到该记忆: True
+正确顺序下线程2 是否读得到该记忆: True
+</code></pre>
+<p><strong>运行后效果</strong>：步骤 6 用同一个 <code>BaseStore</code>、同一剥离路径，仅切换 namespace，验证用户之间不会串读。</p>
+<pre><code class="language-python">    def _get_namespace(self, runtime: Any = None) -&gt; tuple[str, ...]:
+        return self._namespace(runtime)
+    def _get_store(self) -&gt; BaseStore:
+        return self._store
+    def write(self, file_path: str, content: str) -&gt; WriteResult:
+        store = self._get_store()
+        namespace = self._get_namespace()
+        store.put(namespace, file_path, create_file_data(content))
+        return WriteResult(path=file_path)
+</code></pre>
+<p><code>long-term-memory.md</code> L83-L89 对 namespace + key 模型的说明原文与中文参考翻译如下。</p>
+<pre><code class="language-python">=== 6. namespace 隔离：不同用户同路径互不串读 ===
+u1 namespace ('memories', 'u1') 读到: '# 用户 u1 记忆\n- 回复用中文，结论先行。\n'
+u2 namespace ('memories', 'u2') 读到: None
+u2 是否读不到 u1 的记忆: True
+</code></pre>
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>LangGraph stores long-term memories as JSON documents in a store. Each memory is organized under a custom `namespace` (similar to a folder) and a distinct `key` (like a file name). Namespaces often include user or org IDs or other labels that makes it easier to organize information.
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>LangGraph 把长期记忆作为 JSON 文档存在 store 中。每条记忆组织在自定义 `namespace`（类似文件夹）与一个独立的 `key`（类似文件名）之下。命名空间通常包含用户或组织 ID 等标签，便于组织信息。
+</code></pre></div>
+<p><strong>正反例：命名空间配置</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td><code>namespace=lambda _rt: ("memories",)</code> 存所有用户的 <code>/memories/users/u1/MEMORY.md</code></td>
+<td>不同用户共用同一 namespace，路径里的 <code>u1</code> 成了唯一区分；用户切换时容易读到他人记忆</td>
+</tr>
+<tr>
+<td>错误</td>
+<td><code>namespace=lambda rt: (rt.server_info.user.identity,)</code> 却在图外直接调用 <code>StoreBackend</code></td>
+<td><code>store.py</code> L173-L187 会抛明确 <code>RuntimeError</code>：<code>Runtime</code> 不可用</td>
+</tr>
+<tr>
+<td>正确</td>
+<td><code>namespace=lambda rt: ("memories", rt.server_info.user.identity)</code>（图内）；图外白盒用固定 <code>("memories", "u1")</code></td>
+<td>同用户不同线程共享 namespace，不同用户互不串读；步骤 6 输出 <code>u2 是否读不到 u1 的记忆: True</code></td>
+</tr>
+</tbody>
+</table>
+<h3>3.5 本课新文件三件事</h3>
+<p>每个新引入的文件按触发条件、概念映射、内容结构拆成短条目，单条不超过 150 字。</p>
+<ul>
+<li><code>demo_composite.py</code> 触发条件：py12 未安装 deepagents/langchain/langgraph，需纯标准库白盒打印路由与双线程读写每一步输入输出。</li>
+<li><code>demo_composite.py</code> 概念映射：对应 <code>_route_for_path()</code>、<code>CompositeBackend</code> 的路由与分批下载、<code>StoreBackend</code>、<code>StateBackend</code> 与 checkpointer，不是 agent 黑盒。</li>
+<li><code>demo_composite.py</code> 内容结构：常量与数据类 → 两种后端与 checkpointer → 路由与分批下载 → 6 步对照输出；变的只有路径、namespace 与内容。</li>
+<li><code>assets/before_after_composite.svg</code> 触发条件：按 <code>svg-rules.md</code> 给出「单后端/顺序写反 vs 混合路由」并排前后对比。</li>
+<li><code>assets/before_after_composite.svg</code> 概念映射：对应第 2 节现状对比图，已 base64 内联进讲义，源文件留在 assets 便于改图。</li>
+<li><code>assets/before_after_composite.svg</code> 内容结构：灰暗 BEFORE 面板放步骤 5 反例输出，绿色 AFTER 面板放步骤 2 的真实读写输出。</li>
+</ul>
+<h3>3.6 从白盒到黑盒：源码锚点、简化差异与三栏精华分析</h3>
+<p>白盒对象与真实源码的逐项对应及<strong>显式披露的简化差异</strong>如下，行号均来自 commit <code>e3f3b85</code>。</p>
+<table>
+<thead>
+<tr>
+<th>白盒 <code>demo_composite.py</code></th>
+<th>deepagents 源码锚点</th>
+<th>简化差异披露</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_route_for_path()</code> (L112-L122)</td>
+<td>composite.py L195-L225</td>
+<td>逐行等价：路由根归一化、尾斜杠边界、前缀剥离与默认兜底全一致；真实返回三元组 <code>(backend, backend_path, route_prefix)</code>，白盒 <code>_get_backend_and_key()</code> L139-L141 丢弃第三项，与源码 L285-L291 一致</td>
+</tr>
+<tr>
+<td><code>CompositeBackend.__init__()</code> (L134-L138)</td>
+<td>composite.py L255-L283</td>
+<td><code>sorted_routes</code> 按前缀长度降序排序一致；白盒省略 <code>artifacts_root: str = "/"</code> 参数；额外加 <code>last_batches</code> 仅用于步骤 3 打印分批结果</td>
+</tr>
+<tr>
+<td><code>CompositeBackend.write()</code> (L142-L147)</td>
+<td>composite.py L713-L731</td>
+<td>逐行一致：先 <code>_get_backend_and_key()</code>，再 <code>backend.write(stripped_key, content)</code>，最后把 <code>res.path</code> 还原为原路径</td>
+</tr>
+<tr>
+<td><code>CompositeBackend.download_files()</code> (L148-L161)</td>
+<td>composite.py L955-L995</td>
+<td>分组、每后端一次调用、按 <code>orig_idx</code> 回填原路径与 <code>content/error</code> 的逻辑一致；白盒把分组结果存入 <code>last_batches</code> 便于观察，真实实现无此属性</td>
+</tr>
+<tr>
+<td><code>_route_for_path_bad_order()</code> (L123-L131)</td>
+<td>无（教学反例）</td>
+<td>刻意把 <code>"/": default</code> 放在未排序字典首位，复现「顺序写反导致 <code>/memories/</code> 被默认后端截走」，真实源码靠 L281 排序与 L225 兜底顺序规避</td>
+</tr>
+<tr>
+<td><code>StateBackend._send_files_update()</code> (L70-L73)、<code>download_files()</code> (L77-L86)</td>
+<td>state.py L99-L119、L355-L380</td>
+<td>入队与 <code>fresh=True</code> 读取、缺失返回 <code>file_not_found</code> 一致；白盒显式 <code>commit()</code> 模拟节点边界提交，省略 base64 编码分支与 <code>_get_config()</code> 的图上下文获取；白盒 <code>CONFIG_KEY_READ</code> 回调简化为单参 <code>lambda _fresh</code>，省略 channel 名参数（源码 state.py L95-L97 为 <code>read("files", fresh)</code>）</td>
+</tr>
+<tr>
+<td><code>StoreBackend._get_namespace()</code> (L92-L93)、<code>write()</code> (L96-L100)、<code>download_files()</code> (L101-L111)</td>
+<td>store.py L162-L189、L449-L470、L714-L744</td>
+<td>真实 <code>_get_namespace()</code> 用 <code>get_runtime()</code> 取 Runtime 并 <code>_validate_namespace()</code>，白盒改为可选 <code>runtime</code> 参数直传；省略 <code>_convert_store_item_to_file_data()</code>、<code>file_data_to_string()</code> 与 base64 分支；白盒省略 <code>store.get()</code> 既有文件检查与 <code>update_file_data()</code>/<code>_convert_file_data_to_store_value()</code>（真实 store.py L461-L469），一律 <code>create_file_data()</code> 直接 put，重复写同一路径时不会保留原 <code>created_at</code>；<code>write()</code> 与 <code>download_files()</code> 的 namespace + 剥离路径作为 key 的契约一致</td>
+</tr>
+<tr>
+<td><code>Checkpointer</code> (L54-L61)</td>
+<td><code>persistence.md</code> L50-L59（概念对照）</td>
+<td>用 <code>dict[thread_id, state]</code> 模拟按 <code>thread_id</code> 索引的 state 快照，不实现 LangGraph <code>BaseCheckpointSaver</code> 的序列化、通道版本与 pending writes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三栏精华分析：对照 CompositeBackend 与 <code>persistence.md</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>全盘吸收什么、为什么好</th>
+<th>看业务调整什么</th>
+<th>该抛弃什么、埋什么雷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>composite.py L281 按前缀长度降序排 <code>sorted_routes</code>，L214-L225 先匹配路由再兜底；重叠前缀也能稳定命中</td>
+<td>路由前缀清单要与权限规则一起维护；新增 <code>/policies/</code> 等只读目录时同步补 deny 规则，见 <code>backends.md</code> L1138</td>
+<td>把 <code>"/"</code> 或宽前缀放在路由前面、或先判断 default；步骤 5 已证明 <code>/memories/</code> 会被截走、换线程读不到</td>
+</tr>
+<tr>
+<td>composite.py L727-L730 剥离前缀写入、再把 <code>res.path</code> 还原为完整路径；调用方始终使用同一套虚拟路径</td>
+<td>是否给不同路径配不同 namespace 工厂（如 <code>(user_id,)</code> 与 <code>(assistant_id,)</code>），按 <code>memory.md</code> L39 的数据归属决定</td>
+<td>直接把剥离后的 key 与完整路径混用；Store 真实 key 是 <code>/users/u1/MEMORY.md</code>，步骤 2 给出了证据</td>
+</tr>
+<tr>
+<td>composite.py L955-L995 按后端分批下载并按原序合并，每个后端只调一次，既费用友好且保证 <code>sources</code> 顺序</td>
+<td><code>InMemoryStore</code> 仅限开发；生产按 <code>persistence.md</code> L74-L81 换数据库型 checkpointer 与持久化 store</td>
+<td>在循环里逐文件调 <code>download_files()</code>，或忽略 <code>error</code> 字段把 <code>file_not_found</code> 当成空记忆静默注入</td>
+</tr>
+<tr>
+<td><code>persistence.md</code> L52-L59 把 checkpointer 与 store 的作用域切干净：线程内快照 vs 跨线程文档</td>
+<td>情景记忆需要回看旧线程时，可按 <code>memory.md</code> L269 用 <code>thread_id</code> 检索 checkpoint 再整理进 store</td>
+<td>把 checkpointer 当长期记忆，或把整段对话塞进单个 store key；步骤 4 输出 <code>checkpointer 换线程是否读不到该 state 快照: True</code></td>
+</tr>
+<tr>
+<td>store.py L162-L189 由 namespace 工厂结合 Runtime 做租户隔离；同一 store 实例上不同 namespace 互不串读</td>
+<td>多租户可把 namespace 扩成 <code>(assistant_id, user_id)</code>；热门记忆文件按话题拆分以避开 <code>memory.md</code> L779 的 last-write-wins</td>
+<td>用固定 <code>("memories",)</code> 存所有用户，或在图外调用依赖 Runtime 的工厂函数；步骤 6 输出 <code>u2 是否读不到 u1 的记忆: True</code></td>
+</tr>
+</tbody>
+</table>
+<h3>3.7 引用块小结</h3>
+<blockquote>
+<p><strong>路由主链</strong>：<code>CompositeBackend._get_backend_and_key()</code> (composite.py L285) → <code>_route_for_path()</code> (L195) → 最长前缀匹配并剥离 → <code>backend.write(stripped_key)</code> (L728) 或 <code>backend.download_files(stripped_paths)</code> (L985)。</p>
+<p><strong>顺序铁律</strong>：<code>__init__()</code> L281 按前缀长度降序排 <code>sorted_routes</code>，<code>_route_for_path()</code> L214-L225 先跑路由循环再返回 <code>default</code>；任一步写反都会让 <code>/memories/</code> 落到 StateBackend。</p>
+<p><strong>跨会话条件</strong>：线程 1 与线程 2 必须共用同一个 BaseStore 实例，且 <code>_get_namespace()</code> (store.py L162) 产出相同 namespace；路径前缀只决定后端，不决定租户。</p>
+<p><strong>与 checkpointer 的分工</strong>：checkpointer 按 <code>thread_id</code> 存 state 快照，换线程读不到；store 按 <code>(namespace, key)</code> 存 document，换线程读得到（<code>persistence.md</code> L50）。</p>
+<p><strong>下一步</strong>：记忆、skills、摘要都在往上下文里塞东西，什么时候用哪个？第 7 课回收分工对照。</p>
+</blockquote>
+<h2>4. 自查题</h2>
+<ol>
+<li><code>_route_for_path()</code> (composite.py L195-L225) 对 <code>/memories</code>、<code>/memories/</code>、<code>/memories/users/u1/MEMORY.md</code> 三条路径分别返回什么 <code>backend_path</code>？为什么 L220 要把路由前缀补齐尾斜杠？</li>
+<li>为什么 <code>__init__()</code> (L281) 要按前缀长度降序排序？如果字典里同时有 <code>"/memories/"</code> 和 <code>"/memories/global/"</code> 且不排序，会发生什么？</li>
+<li><code>CompositeBackend.write()</code> (L727-L730) 为什么要在调用 <code>backend.write()</code> 前剥离前缀、调用后又还原 <code>res.path</code>？Store 里真实的 key 是什么？</li>
+<li>步骤 2 中线程 2 为什么读得到 <code>/memories/users/u1/MEMORY.md</code> 却读不到 <code>/scratch.txt</code>？要满足哪两个共享条件？</li>
+<li>对照 <code>persistence.md</code> L50-L59，checkpointer 与 store 各自持久化什么、作用域是什么？为什么「把 checkpointer 换成 PostgresSaver」仍不能替代 store？</li>
+</ol>
+<h2>5. 练习</h2>
+<ol>
+<li>在 <code>demo_composite.py</code> 的步骤 1 里把 <code>routes</code> 中已有的 <code>"/memories/global/": sb1</code> 临时删掉再重跑步骤 1，对比 <code>sorted_routes</code> 与 <code>/memories/global/AGENTS.md</code> 的落点变化（注意 <code>main()</code> 中白盒变量名是 <code>sb1</code>，没有 <code>state_backend</code>）；再把 <code>NS_U2</code> 改成 <code>NS_U1</code> 重跑步骤 6，对照 <code>u2 是否读不到 u1 的记忆</code> 的变化并解释原因。</li>
+<li>现在 <code>/memories/</code> 已能跨会话、草稿仍留线程内，但记忆、skills、对话摘要都在往系统提示词里塞内容。下一课（07）回收这个钩子：什么时候用「总是注入的记忆」、什么时候用「渐进披露的 skills」、什么时候用「压缩历史的摘要」？</li>
+</ol>
+<h2>6. 答疑实录（交付后回写）</h2>
+</main>
+<script>
+(function () {
+  function setPane(box, which) {
+    box.dataset.show = which;
+    box.querySelectorAll('.bi-pane').forEach(function (p) {
+      p.hidden = p.dataset.pane !== which;
+    });
+    box.querySelectorAll('.bi-switch button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.pane === which);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.bi-switch button');
+    if (btn) { setPane(btn.closest('.bilingual'), btn.dataset.pane); return; }
+    if (e.target.closest('#toggle-all')) {
+      var boxes = document.querySelectorAll('.bilingual');
+      if (!boxes.length) return;
+      var to = boxes[0].dataset.show === 'src' ? 'zh' : 'src';
+      boxes.forEach(function (b) { setPane(b, to); });
+    }
+  });
+})();
+</script>
+</body>
+</html>
