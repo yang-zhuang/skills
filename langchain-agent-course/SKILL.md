@@ -15,6 +15,7 @@ langchain-agent-course/
 ├── SKILL.md                ← 本文件（总控流程）
 ├── scripts/                ← 可执行脚本（skill 标准骨架）
 │   ├── check_code_fences.py 等 5 个   ← 讲义审计（来自 interactive-course-builder）
+│   ├── render_html.py                ← 终稿 md → 自包含交互 HTML（双语切换组件，来自 content-abridge B8）
 │   ├── 博客抓取/crawl_langchain_blog.py ← 输出落 资料/博客/
 │   └── 文档同步/            ← sync_all.py + crawlers/llms_txt_docs.py（来自 agent-docs-mirror）
 │                              输出落 资料/文档镜像/docs/，增量状态落 资料/文档镜像/state/
@@ -88,12 +89,15 @@ langchain-agent-course/
     ├── r1-评估报告.md
     ├── r2-修改稿.md        ← 第 2 轮（如触发）
     ├── r2-评估报告.md
-    └── 终稿.md             ← 循环结束后复制一份终版（交付物就指它）
+    ├── 终稿.md             ← 循环结束后复制一份终版（唯一内容正典，交付物就指它）
+    └── 终稿.html           ← 由 scripts/render_html.py 从终稿.md 自动渲染（读者视图，带双语切换）
 ```
 
-每个课时的终稿落盘后，主 agent **git commit 一次**（不 push），保证迭代历史同时进 git。
+**格式裁决（md 正典 + HTML 视图）**：课时内容只写一份 `终稿.md`——三 agent 循环、6 个审计脚本、版本 diff 全部在 md 上做；读者看自动渲染的 `终稿.html`（英文提示词原文/中文翻译切换 + 页首「全部切换」，默认显示原文）。禁止手写 HTML 或同时维护两份内容。
 
-全部课时完成后一次性交付：所有课时**终稿** + 各轮评估报告 + 汇总（哪些课时满 3 轮、遗留什么问题）。
+每个课时的终稿落盘并渲染后，主 agent **git commit 一次**（不 push），保证迭代历史同时进 git。
+
+全部课时完成后一次性交付：所有课时**终稿.html**（打开预览）+ 终稿.md + 各轮评估报告 + 汇总（哪些课时满 3 轮、遗留什么问题）。
 
 ### 交付前审计（每课时收尾必跑，跑在终稿上）
 
@@ -106,6 +110,14 @@ langchain-agent-course/
 ```
 
 退出码非 0 即整改重跑，不许"目测检查"替代。
+
+### 渲染交付 HTML（6 个审计全部 PASS 后执行）
+
+```
+"D:/Ananconda3/envs/py12/python.exe" scripts/render_html.py 课程/第N课-<标题>/终稿.md 课程/第N课-<标题>/终稿.html --source-lang en
+```
+
+脚本不改写 md，仅把 `references/双语提示词.md` 约定的「原文围栏 + ```zh 翻译围栏」配对渲染为切换组件（单文件离线可开，无 CDN；依赖 Python `markdown` 包，`D:/Ananconda3/envs/py12` 已装 3.11.4）。渲染完用 present_files 打开 `终稿.html` 预览。
 
 ## 子 agent 分工速查
 
