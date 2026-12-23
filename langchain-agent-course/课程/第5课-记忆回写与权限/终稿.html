@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课时 05：记忆怎么被更新：edit_file 到后端写入</title>
+<style>
+:root { --fg:#1f2328; --muted:#59636e; --border:#d1d9e0; --card:#f6f8fa; --accent:#0969da; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #ffffff; color: var(--fg);
+       font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 20px 80px; }
+h1, h2, h3, h4 { line-height: 1.4; margin: 1.6em 0 0.6em; }
+h1 { font-size: 1.6em; } h2 { font-size: 1.35em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+p { margin: 0.8em 0; }
+img { max-width: 100%; }
+table { border-collapse: collapse; margin: 1em 0; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--card); }
+blockquote { margin: 1em 0; padding: 2px 14px; color: var(--muted); border-left: 3px solid var(--border); }
+a { color: var(--accent); }
+code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 0.88em;
+       background: var(--card); border-radius: 4px; padding: 1px 5px; }
+pre { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; overflow-x: auto; }
+pre code { background: none; padding: 0; white-space: pre-wrap; word-break: break-word; }
+.topbar { position: sticky; top: 0; background: #ffffffee; backdrop-filter: blur(4px);
+          border-bottom: 1px solid var(--border); z-index: 9; }
+.topbar-inner { max-width: 860px; margin: 0 auto; padding: 10px 20px;
+                display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.topbar .meta { font-size: 13px; color: var(--muted); }
+button { font: inherit; font-size: 13px; cursor: pointer; color: var(--fg);
+         background: #ffffff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 14px; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+.bilingual { border: 1px solid var(--border); border-radius: 8px; margin: 1em 0; overflow: hidden; }
+.bi-head { display: flex; align-items: center; justify-content: space-between;
+           padding: 6px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+.bi-label { font-size: 12px; color: var(--muted); }
+.bi-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.bi-switch button { border: none; border-radius: 0; padding: 3px 12px; }
+.bi-switch button.on { background: var(--accent); color: #ffffff; }
+.bilingual .bi-pane { margin: 0; }
+.bilingual pre { border: none; border-radius: 0; margin: 0; }
+.bilingual pre[data-pane="zh"] { background: #fffdf6; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <span class="meta">原文语言：英文（提示词默认显示原文，可切中文翻译）</span>
+  <button id="toggle-all">全部切换</button>
+</div></div>
+<main>
+<h1>课时 05：记忆怎么被更新：edit_file 到后端写入</h1>
+<blockquote>
+<p><strong>证据来源</strong></p>
+<ul>
+<li>
+<p>官方文档：https://docs.langchain.com/oss/python/deepagents/backends 、https://docs.langchain.com/oss/python/deepagents/memory （本地镜像见下表，核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>源码/CHANGELOG：https://github.com/langchain-ai/deepagents （本地镜像 <code>资料/代码/deepagents</code>，commit <code>e3f3b85</code>，核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>官方博客：https://blog.langchain.com/how-we-built-agent-builders-memory/ 、https://blog.langchain.com/your-harness-your-memory/ （本地镜像见下表，核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>实测脚本：<code>课程/第5课-记忆回写与权限/demo_edit_memory.py</code>，解释器 <code>D:/Ananconda3/envs/py12/python.exe</code>，2026-12-23 实跑，下文所有输出均为逐字复制的真实运行结果</p>
+</li>
+</ul>
+</blockquote>
+<h2>本课资料出处</h2>
+<p>下表列出本课实际引用的索引条目，与 <code>资料/索引.md</code>「### 主题：记忆（memory）中间件」一致。所有源码结论以 deepagents commit <code>e3f3b85</code> 为准，核实日期 2026-12-23。</p>
+<table>
+<thead>
+<tr>
+<th>资料类别</th>
+<th>路径</th>
+<th>函数+行号</th>
+<th>本课用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/middleware/filesystem.py</td>
+<td>FilesystemMiddleware._create_edit_file_tool() (L2549)</td>
+<td>核心写入通道：校验路径 → 权限检查 → <code>resolved_backend.edit()</code> → 包装 <code>ToolMessage</code></td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/middleware/filesystem.py</td>
+<td>FilesystemPermission (L399)、_check_fs_permission() (L453)、_permission_error() (L480)</td>
+<td>权限规则数据结构、首次命中优先匹配、请求路径与解析目标双检查</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/state.py</td>
+<td>StateBackend._send_files_update() (L99)、StateBackend.edit() (L223)</td>
+<td>通过 <code>CONFIG_KEY_SEND</code> 向 <code>files</code> 通道入队部分更新；编辑前先检查文件与编码</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/store.py</td>
+<td>StoreBackend._get_namespace() (L162)、StoreBackend.write() (L449)、StoreBackend.edit() (L495)</td>
+<td>解析命名空间；<code>store.put(namespace, file_path, store_value)</code> 跨会话落盘</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/utils.py</td>
+<td>perform_string_replacement() (L764)、_replace_exact() (L808)、validate_path() (L945)</td>
+<td>精确文本替换与三类核心报错（另见 L818-L843 文件末尾换行提示）、路径规范化与穿越拦截</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/utils.py</td>
+<td>create_file_data() (L566)、update_file_data() (L593)</td>
+<td>构造与更新 <code>FileData</code>（content/encoding/created_at/modified_at）</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/middleware/memory.py</td>
+<td>MEMORY_SYSTEM_PROMPT (L105)</td>
+<td>L111 明确要求模型通过 <code>edit_file</code> 保存新知识</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/03_execution_environment/backends.md</td>
+<td>## Permissions (L1138)</td>
+<td>权限声明式控制文件系统工具，且在后端被调用前求值</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/04_context_management/memory.md</td>
+<td>### Read-only vs writable memory (L762)、### Concurrent writes (L779)</td>
+<td>共享策略只读防提示注入；并发写同一文件 last-write-wins</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/04_context_management/memory.md</td>
+<td>## Scoped memory (L39)</td>
+<td><code>(user_id,)</code> / <code>(assistant_id,)</code> 命名空间隔离</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/04_context_management/context-engineering.md</td>
+<td>## Long-term memory (L1200)</td>
+<td>state 文件仅存于单线程，需路由 <code>/memories/</code> 到 Store 实现长期记忆</td>
+</tr>
+<tr>
+<td>博客</td>
+<td>资料/博客/articles/Conceptual Guide/2026/01/how-we-built-agent-builders-memory/content.html</td>
+<td>## How memory editing works: a concrete example (L20)</td>
+<td>AGENTS.md 在 hot path 被 <code>edit_file</code> 改写；人工审批降低提示注入面</td>
+</tr>
+<tr>
+<td>博客</td>
+<td>资料/博客/articles/Harrison's In the Loop/2026/04/your-harness-your-memory/content.html</td>
+<td>## Harnesses are tied to memory (L20)</td>
+<td>记忆是 harness 的核心职责，解释可插拔 Store 与权限设计的动机</td>
+</tr>
+</tbody>
+</table>
+<h2>0. 上课答案回顾</h2>
+<p>第 4 课自查题答案如下，涉及的函数均在 <code>课程/第4课-注入系统提示词/终稿.md</code> 出现过。</p>
+<ol>
+<li><code>wrap_model_call()</code> (L403) 与 <code>awrap_model_call()</code> (L420) 共用 <code>modify_request()</code> (L365)，因为注入逻辑不依赖异步；差别是 L418 的 <code>handler(modified_request)</code> 与 L433 的 <code>await handler(modified_request)</code>。</li>
+<li><code>_utils.py</code> L29 补 <code>\n\n</code>，让追加的记忆块与已有静态块有明确分隔；直接替换 <code>content_blocks</code> 会丢掉角色说明、工具描述与技能索引，破坏静态缓存前缀。</li>
+<li>真实输出显示 <code>原始 state id 未变: True</code>、<code>修改前后 state['memory_contents'] 内容相等: True</code>；新 request 与原始 request 共享同一个 <code>state</code> 引用。</li>
+<li>四条件是 <code>_add_cache_control</code>、<code>is_anthropic_chat_model(request.model)</code>、<code>new_system_message is not None</code>、其 <code>content_blocks</code> 非空；查 <code>sys.modules</code> 是为了惰性判断，不给所有用户加载 anthropic SDK。</li>
+<li>断点在 <code>[2, 3]</code>：静态前缀收口后再给记忆块收口。把记忆插到静态块之前会改动 <code>block[0..2]</code>，步骤 6 的 <code>错法：记忆更新后 block[0..2] 全部改变: True</code> 是证据。</li>
+</ol>
+<p>第 4 课练习 1 的验收口径：<code>add_cache_control=False</code> 时记忆块末尾断点消失、静态前缀末尾 <code>block[2]</code> 断点仍在。</p>
+<p>给 <code>CONTENTS</code> 加含行内代码 <code>`&lt;!-- 示例 --&gt;`</code> 的来源后，<code>_COMMENT_OR_CODE_RE</code> 的分组优先级保证这个字面量保留。</p>
+<p>第 4 课结尾钩子是「LLM 读到了记忆，怎么把新事实写回去」。本课回收 <code>MEMORY_SYSTEM_PROMPT</code> L111 提到的 <code>edit_file</code> 写入通道，从工具层一路追到后端落盘。</p>
+<h2>1. 本课目标</h2>
+<p>学完你能做到四件可验证的事：</p>
+<ul>
+<li>用只依赖标准库的 <code>demo_edit_memory.py</code>，打印 <code>edit_file</code> 文本替换、三类报错与权限拒绝的完整输入输出。</li>
+<li>白盒复现 <code>_create_edit_file_tool()</code> (filesystem.py L2549) 的检查顺序，并配出「共享策略记忆只读、用户记忆可写」的权限规则。</li>
+<li>走通权限通过后的两条后端分支：<code>StateBackend._send_files_update()</code> (state.py L99) 与 <code>StoreBackend.write()</code> (store.py L449)。</li>
+<li>对照 <code>filesystem.py</code>、<code>state.py</code>、<code>store.py</code> 与官方文档，给出「全盘吸收 / 看业务调整 / 该抛弃」三栏工程判断。</li>
+</ul>
+<h2>2. Before：现状</h2>
+<p>第 4 课结束时，<code>modify_request()</code> 已把 <code>&lt;agent_memory&gt;</code> 与 <code>&lt;memory_guidelines&gt;</code> 注入 system message，LLM 能读到两份 AGENTS.md。</p>
+<p><code>MEMORY_SYSTEM_PROMPT</code> L111 要求模型用 <code>edit_file</code> 保存新知识，但「谁来拦住它别改共享策略」「写进去落到哪个后端」还没走通。</p>
+<p><img alt="记忆回写前后对照：edit_file 权限检查与两种后端写入" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjgwIDQ2NCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSI0NjQiIGZpbGw9IiNmZmZmZmYiLz4KPHRleHQgeD0iMTQiIHk9IjI2IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZjI5MzciPuiusOW/huWbnuWGmeWJjeWQjuWvueeFp++8mmVkaXRfZmlsZSDihpIg5p2D6ZmQ5qOA5p+lIOKGkiDlkI7nq6/lhpnlhaU8L3RleHQ+Cjx0ZXh0IHg9IjE0IiB5PSI0NiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0NzU1NjkiPuecn+Wunui+k+WHuuadpeiHqiBkZW1vX2VkaXRfbWVtb3J5LnB577yMcHkxMiDlrp7ot5HvvIgyMDI2LTEyLTIz77yJPC90ZXh0Pgo8cmVjdCB4PSIxNCIgeT0iNjAiIHdpZHRoPSIzMTgiIGhlaWdodD0iMzQwIiByeD0iOCIgZmlsbD0iI2Y0ZjVmNyIgc3Ryb2tlPSIjYjhjMGNjIiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMjYiIHk9IjgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM2NDc0OGIiPkJFRk9SRe+8muaXoOadg+mZkOinhOWIme+8jGVkaXRfZmlsZSDnm7Tov57lkI7nq688L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSIxMDYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPmVkaXRfZmlsZSgnL21lbW9yaWVzL2dsb2JhbC9BR0VOVFMubWQnLCAuLi4pPC90ZXh0Pgo8dGV4dCB4PSIyNiIgeT0iMTI0IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+6Lez6L+HIF9wZXJtaXNzaW9uX2Vycm9yIOKGkiDnm7TmjqUgYmFja2VuZC5lZGl0KCk8L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSIxNDgiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5zdGF0ZVsnZmlsZXMnXSDkuK3nmoTlhbHkuqvnrZbnlaXooqvlsLHlnLDmlLnlhpnvvJo8L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSIxNjYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPiMg5YWx5Lqr562W55WlPC90ZXh0Pgo8dGV4dCB4PSIyNiIgeT0iMTgyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj4tIOWFgeiuuOimhuebluWFseS6q+etlueVpeOAgjwvdGV4dD4KPHRleHQgeD0iMjYiIHk9IjIwNiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjOWYzYTNhIj7nu5Xov4fmnYPpmZDlkI7lhbHkuqvnrZbnlaXooqvmlLnlhpk6IFRydWU8L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSIyMjYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj7po47pmanvvJrmgbbmhI/nlKjmiLfmiormjIfku6Tlhpnov5vlhbHkuqvorrDlv4bvvIw8L3RleHQ+Cjx0ZXh0IHg9IjI2IiB5PSIyNDIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj7lhbbku5bnlKjmiLfnmoQgYWdlbnQg5LiL5LiA6L2u5bCx5Lya6K+75Yiw5a6D44CCPC90ZXh0Pgo8dGV4dCB4PSIyNiIgeT0iMjY4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+5Y+m5LiA5p2h57y65Y+j77ya5Y+q5YaZIFN0YXRlQmFja2VuZCDnmoQgZmlsZXMg6YCa6YGT77yMPC90ZXh0Pgo8dGV4dCB4PSIyNiIgeT0iMjg0IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+5rKh5pyJIFN0b3JlIOeahCBuYW1lc3BhY2UgKyBrZXkg6JC955uY44CCPC90ZXh0Pgo8dGV4dCB4PSIyNiIgeT0iMzEyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+57q/56iLMiBzdGF0ZSDnnIvkuI3liLDnur/nqIsxIOeahOWGmeWFpe+8m+WFseS6q+etlueVpTwvdGV4dD4KPHRleHQgeD0iMjYiIHk9IjMyOCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPuS4jueUqOaIt+iusOW/hua3t+WcqOWQjOS4gOWGmeWFpei3r+W+hOmHjO+8jOaXoOazlemalOemu+OAgjwvdGV4dD4KPHRleHQgeD0iMjYiIHk9IjM2OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjOWYzYTNhIj7nu5PmnpzvvJrmj5DnpLrms6jlhaXpnaIgKyDot6jkvJror53kuKLlpLHlkIzml7blrZjlnKg8L3RleHQ+CjxyZWN0IHg9IjM0OCIgeT0iNjAiIHdpZHRoPSIzMTgiIGhlaWdodD0iMzQwIiByeD0iOCIgZmlsbD0iI2VkZjdmMCIgc3Ryb2tlPSIjM2Y5ZjZhIiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMzYwIiB5PSI4MiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWQ2YjQzIj5BRlRFUu+8muWFiOWIpOadg+mZkO+8jOWGjeWIhua1geWIsOS4pOenjeecn+WunuWQjuerrzwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIxMDYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMxZDZiNDMiPnBhdGhzPVsnL21lbW9yaWVzL2dsb2JhbC8qKiddLCBtb2RlPSdkZW55JzwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIxMjgiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFkNmI0MyI+5YWx5Lqr562W55WlIOKGkiBzdGF0dXM9ZXJyb3I8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMTQ2IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjkuNSIgZmlsbD0iIzFkNmI0MyI+RXJyb3I6IHBlcm1pc3Npb24gZGVuaWVkIGZvciB3cml0ZSBvbjwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIxNjIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOS41IiBmaWxsPSIjMWQ2YjQzIj4vbWVtb3JpZXMvZ2xvYmFsL0FHRU5UUy5tZDwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIxODIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMWQ2YjQzIj7mi5Lnu53lkI7mlL/nrZbmlofku7blhoXlrrnmnKrlj5g6IFRydWU8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMjA2IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZDZiNDMiPueUqOaIt+iusOW/hiDihpIgc3RhdHVzPXN1Y2Nlc3M8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMjI0IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjkuNSIgZmlsbD0iIzFkNmI0MyI+U3VjY2Vzc2Z1bGx5IHJlcGxhY2VkIDEgaW5zdGFuY2Uocyk8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMjQ2IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzFkNmI0MyI+U3RhdGVCYWNrZW5kLl9zZW5kX2ZpbGVzX3VwZGF0ZTwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIyNjIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOS41IiBmaWxsPSIjMWQ2YjQzIj7ihpIgc2VuZChbKCdmaWxlcycsIHVwZGF0ZSldKTwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIyODQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMWQ2YjQzIj5TdG9yZUJhY2tlbmQuZWRpdCAvIFN0b3JlQmFja2VuZC53cml0ZTwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSIzMDAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOS41IiBmaWxsPSIjMWQ2YjQzIj7ihpIgbmFtZXNwYWNlPSgndXNlcnMnLCAndS0xMDAxJyk8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMzIyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzFkNmI0MyI+57q/56iLMiDku44gU3RvcmUg6K+75Yiw57q/56iLMSDlhpnlhaXnmoTnlKjmiLforrDlv4Y6IFRydWU8L3RleHQ+Cjx0ZXh0IHg9IjM2MCIgeT0iMzY4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZDZiNDMiPue7k+aenO+8muWFseS6q+WPquivu+OAgeeUqOaIt+WPr+WGme+8jOaLkue7neaXtuWQjuerr+mbtuWGmeWFpTwvdGV4dD4KPHJlY3QgeD0iMTQiIHk9IjQxMCIgd2lkdGg9IjY1MiIgaGVpZ2h0PSI0MiIgcng9IjYiIGZpbGw9IiNmMGY2ZmYiIHN0cm9rZT0iIzRmN2ZjNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHRleHQgeD0iMjYiIHk9IjQzNiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWUzYTVmIj7nu5PorrrvvJrlhbHkuqvnrZbnlaXorrDlv4booqvmi5LlhpnjgIHnlKjmiLforrDlv4blhpnlhaXmiJDlip/vvJtfcGVybWlzc2lvbl9lcnJvciDlnKggYmFja2VuZC5lZGl0IOS5i+WJjei/lOWbnumUmeivr++8jOaLkue7neaXtuWQjuerr+S4jeiiq+iwg+eUqOOAgjwvdGV4dD4KPC9zdmc+Cg==" /></p>
+<p>图的结论直接对应本课主线：无权限规则时 <code>backend.edit()</code> 会直接改写共享策略；加上 <code>_permission_error</code> 后，共享策略被拒写、用户记忆成功写入 State 或 Store。</p>
+<h2>3. 正文（核心概念 → 代码 → 效果）</h2>
+<h3>3.1 概念一：<code>edit_file</code> 做的是精确文本替换，不是「让 LLM 改文件」</h3>
+<p><strong>是什么</strong>：<code>FilesystemMiddleware._create_edit_file_tool()</code> (filesystem.py L2549) 创建了 <code>edit_file</code> 工具。</p>
+<p>它按 <code>validate_path → _permission_error → backend.edit</code> 的顺序执行，用 <code>old_string/new_string</code> 做精确字符串替换。</p>
+<p><strong>什么时候用</strong>：模型从交互中学到持久事实时，例如用户说「会议纪要先列结论」。同步版 <code>sync_edit_file</code> (L2553) 与异步版 <code>async_edit_file</code> (L2595) 逻辑相同，仅 <code>edit</code> 与 <code>await aedit</code> 不同。</p>
+<p><strong>跑在哪个进程</strong>：你的 Python / LangGraph 执行进程，工具调用同步返回 <code>ToolMessage</code>；真正的替换逻辑在 <code>perform_string_replacement()</code> (backends/utils.py L764)，不另起进程。</p>
+<p><strong>LLM 调用谁付钱</strong>：<code>edit_file</code> 本身不发模型请求，费用为 0；下一轮 <code>modify_request()</code> 注入改写后的记忆，那次模型调用的输入 token 由调用方付钱。</p>
+<p><strong>代码</strong>：白盒逐字摘自 <code>demo_edit_memory.py</code> L110-L119，对应 <code>perform_string_replacement()</code> 与 <code>_replace_exact()</code> (utils.py L764-L853) 的核心分支。</p>
+
+<p>工具外壳逐字摘自脚本 L244-L257，忠实对应 filesystem.py L2553-L2593（去掉了 <code>ToolRuntime</code> 类型导入与异步分支）。</p>
+<pre><code class="language-python">def perform_string_replacement(content: str, old_string: str, new_string: str, replace_all: bool = False) -&gt; tuple[str, int] | str:
+    if not old_string:
+        return EMPTY_OLD_STRING_ERROR
+    occurrences = content.count(old_string)
+    if occurrences == 0:
+        return f&quot;Error: String not found in file: '{old_string}'&quot;
+    if occurrences &gt; 1 and not replace_all:
+        return (f&quot;Error: String '{old_string}' appears {occurrences} times in file. &quot;
+                &quot;Use replace_all=True to replace all instances, or provide a more specific string with surrounding context.&quot;)
+    return content.replace(old_string, new_string), occurrences
+</code></pre>
+<p>注意 L248 的 <code>validate_path(file_path)</code> 在权限检查之前：它把路径规范化为以 <code>/</code> 开头的虚拟路径，并拒绝 <code>\0</code>、<code>..</code>、<code>~</code> 与 Windows 盘符（utils.py L945-L1012）。</p>
+<p>三类核心替换报错分别是空 <code>old_string</code>、<code>old_string</code> 不存在、多次命中但 <code>replace_all=False</code>。
+此外 <code>utils.py</code> L818-L843 在 0 次命中分支还会返回「<code>old_string</code> 末尾换行但文件末尾无换行」的精确提示（含唯一命中与歧义命中两种文案），因此真实源码共四类错误提示。</p>
+<p><strong>运行后效果</strong>：脚本步骤 1 的真实输出如下，替换成功返回 <code>(新内容, 次数)</code>，失败返回错误字符串并由工具包装为 <code>status="error"</code> 的 <code>ToolMessage</code>。</p>
+<pre><code class="language-python">    def _create_edit_file_tool(self) -&gt; Callable[..., ToolMessage]:
+        def sync_edit_file(file_path: str, old_string: str, new_string: str, runtime: ToolRuntime, *, replace_all: bool = False) -&gt; ToolMessage:
+            resolved_backend = self.backend
+            try:
+                validated_path = validate_path(file_path)
+            except ValueError as e:
+                return ToolMessage(content=f&quot;Error: {e}&quot;, name=&quot;edit_file&quot;, tool_call_id=runtime.tool_call_id, status=&quot;error&quot;)
+            if (error := _permission_error(self._permissions, &quot;write&quot;, self.backend, validated_path)) is not None:
+                return ToolMessage(content=error, name=&quot;edit_file&quot;, tool_call_id=runtime.tool_call_id, status=&quot;error&quot;)
+            res: EditResult = resolved_backend.edit(validated_path, old_string, new_string, replace_all=replace_all)
+            if res.error:
+                return ToolMessage(content=res.error, name=&quot;edit_file&quot;, tool_call_id=runtime.tool_call_id, status=&quot;error&quot;)
+            return ToolMessage(content=f&quot;Successfully replaced {res.occurrences} instance(s) of the string in '{res.path}'&quot;, name=&quot;edit_file&quot;, tool_call_id=runtime.tool_call_id, status=&quot;success&quot;)
+        return sync_edit_file
+</code></pre>
+<p><strong>正反例：文本替换契约</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td><code>content.replace(old_string, new_string)</code> 不做次数校验</td>
+<td><code>old_string</code> 不存在时静默返回原内容却报成功，<code>occurrences</code> 无从统计；多次命中会一次改掉所有位置，模型以为只改了一处</td>
+</tr>
+<tr>
+<td>错误</td>
+<td><code>old_string=""</code> 时直接 <code>str.replace("", new)</code></td>
+<td>会在每个字符间隙插入 <code>new_string</code>，把 AGENTS.md 改坏；源码 L787-L788 直接返回 <code>EMPTY_OLD_STRING_ERROR</code></td>
+</tr>
+<tr>
+<td>正确</td>
+<td><code>perform_string_replacement()</code> (utils.py L764-L853)：先判空，再计数，0 次与「&gt;1 且非 replace_all」返回精确错误，否则返回 <code>(new_content, occurrences)</code></td>
+<td>失败时工具返回 <code>status="error"</code>，模型可按错误信息补上下文或加 <code>replace_all=True</code> 重试</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 概念二：权限规则在后端之前求值，且首次命中优先</h3>
+<p><strong>是什么</strong>：<code>FilesystemPermission</code> (filesystem.py L399) 用 <code>operations</code>、<code>paths</code>、<code>mode</code> 描述一条权限规则。</p>
+<p><code>_permission_error()</code> (L480) 先查请求路径，再查解析目标；命中 <code>deny</code> 就返回错误字符串，后端完全不被调用。</p>
+<p><strong>什么时候用</strong>：组织策略、合规规则等共享记忆要只读，用户偏好目录要可写。<code>backends.md</code> L1140 明确权限作用于内置文件系统工具且在后端调用前求值，原文与中文参考翻译如下。</p>
+<pre><code class="language-python">=== 1. perform_string_replacement：文本替换与三类核心报错 ===
+替换成功: 新内容='# 用户偏好\n- 回复用中文，保持项目符号。\n- 偏好：会议纪要先列结论。\n', 次数=1
+old 不存在报错: Error: String not found in file: '不存在的片段'
+old 为空报错: Error: old_string cannot be empty. Provide the exact text to replace.
+old 出现多次且 replace_all=False 报错: Error: String '- ' appears 2 times in file. Use replace_all=True to replace all instances, or provide a more specific string with surrounding context.
+replace_all=True 时替换次数: 2
+</code></pre>
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>Use permissions to declaratively control which files and directories the agent can read or write. Permissions apply to the built-in filesystem tools and are evaluated before the backend is called.
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>使用 permissions 以声明式方式控制 agent 可以读写哪些文件和目录。权限作用于内置文件系统工具，并在后端被调用之前求值。
+</code></pre></div>
+<p>检查顺序是源码 L2563-L2580 与 L480-L507 的固定链路，逐项列在下表。</p>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>函数与行号</th>
+<th>判定内容</th>
+<th>失败时返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>validate_path()</code> (utils.py L945)</td>
+<td>规范化路径，拒绝穿越与非法盘符</td>
+<td><code>ToolMessage(status="error")</code>，内容为 <code>Error: ...</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>_check_fs_permission()</code> (filesystem.py L453)</td>
+<td>按 <code>rules</code> 顺序遍历，跳过 operation 不匹配的规则，用 <code>wcglob.globmatch</code> 匹配 <code>paths</code>，首次命中即返回 <code>rule.mode</code></td>
+<td><code>deny</code> → <code>Error: permission denied for write on {path}</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>_resolved_permission_error()</code> (L492)</td>
+<td>无规则直接放行；调用 <code>_resolve_real_path()</code> (L466) 解析符号链接等真实目标；解析失败或真实目标命中 <code>deny</code> 则拒绝</td>
+<td><code>Error: cannot resolve ...</code> 或 <code>... (resolves to {real})</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>resolved_backend.edit()</code> (L2580)</td>
+<td>仅前三步都未拒绝时才进入后端</td>
+<td><code>EditResult.error</code> 转 <code>ToolMessage(status="error")</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>成功返回 (L2588-L2593)</td>
+<td>拼出替换次数与路径</td>
+<td><code>Successfully replaced {n} instance(s) of the string in '{path}'</code></td>
+</tr>
+</tbody>
+</table>
+<p>L174 的 <code>_FS_WCMATCH_FLAGS = wcglob.BRACE | wcglob.GLOBSTAR | wcglob.DOTGLOB</code> 说明真实匹配支持花括号、<code>**</code> 通配与点文件；L458-L463 的规则顺序是「首次命中优先」，默认返回 <code>"allow"</code>。</p>
+<p><strong>跑在哪个进程</strong>：当前 Python 进程内做字符串模式匹配与路径解析，不访问模型服务；对 <code>FilesystemBackend</code> 才会解析真实文件系统的符号链接（L402-L404、L466-L477）。</p>
+<p><strong>LLM 调用谁付钱</strong>：权限判定 0 费用；被拒绝时模型收到的 <code>ToolMessage</code> 仍会作为后续轮次输入的一部分计费，但不会产生任何后端写入或 Store 写入费用。</p>
+<p><strong>代码</strong>：规则数据结构与判定链摘自脚本 L40-L56、L89-L109，对应 filesystem.py L399-L450、L453-L463、L480-L507（字段校验细节差异见 3.6 表）。</p>
+
+<pre><code class="language-python">@dataclass
+class FilesystemPermission:
+    operations: list[str]
+    paths: list[str]
+    mode: str = &quot;allow&quot;
+    def __post_init__(self) -&gt; None:
+        if self.mode not in (&quot;allow&quot;, &quot;deny&quot;, &quot;interrupt&quot;):
+            raise ValueError(f&quot;Permission mode must be 'allow', 'deny', or 'interrupt': {self.mode!r}&quot;)
+        if not self.operations:
+            raise ValueError(&quot;Permission operations must not be empty&quot;)
+        for operation in self.operations:
+            if operation not in (&quot;read&quot;, &quot;write&quot;):
+                raise ValueError(f&quot;Permission operation must be 'read' or 'write': {operation!r}&quot;)
+        for path in self.paths:
+            if not path.startswith(&quot;/&quot;):
+                raise ValueError(f&quot;Permission path must start with '/': {path!r}&quot;)
+            if &quot;..&quot; in path.split(&quot;/&quot;) or &quot;~&quot; in path.split(&quot;/&quot;):
+                raise ValueError(f&quot;Permission path must not contain '..' or '~': {path!r}&quot;)
+</code></pre>
+<p>「共享策略只读、用户记忆可写」只需一条精确 deny 规则：用户路径 <code>/memories/users/u-1001/AGENTS.md</code> 不匹配 <code>/memories/global/**</code>，所以默认放行。</p>
+<p><strong>运行后效果</strong>：脚本步骤 2 的真实输出如下，包含直接路径拒绝、用户路径放行、别名解析目标拒绝与规则顺序对照。</p>
+<pre><code class="language-python">def _check_fs_permission(rules: list[FilesystemPermission], operation: str, path: str) -&gt; str:
+    for rule in rules:
+        if operation not in rule.operations:
+            continue
+        if any(glob_match(path, pattern) for pattern in rule.paths):
+            return rule.mode
+    return &quot;allow&quot;
+def _resolved_permission_error(rules: list[FilesystemPermission], operation: str, backend: Any, validated_path: str) -&gt; str | None:
+    if not rules:
+        return None
+    try:
+        real = backend.resolve_real_path(validated_path)
+    except (ValueError, OSError, RuntimeError):
+        return f&quot;Error: cannot resolve {validated_path}&quot;
+    if real != validated_path and _check_fs_permission(rules, operation, real) == &quot;deny&quot;:
+        return f&quot;Error: permission denied for {operation} on {validated_path} (resolves to {real})&quot;
+    return None
+def _permission_error(rules: list[FilesystemPermission], operation: str, backend: Any, validated_path: str) -&gt; str | None:
+    if _check_fs_permission(rules, operation, validated_path) == &quot;deny&quot;:
+        return f&quot;Error: permission denied for {operation} on {validated_path}&quot;
+    return _resolved_permission_error(rules, operation, backend, validated_path)
+</code></pre>
+<p><code>别名路径解析目标被拒绝</code> 对应 <code>_resolved_permission_error()</code>：请求路径看起来在用户目录下，但解析后指向 <code>/memories/global/AGENTS.md</code>，仍在第二道检查被拦下。</p>
+<p>官方文档 <code>memory.md</code> L764 解释了为什么共享策略必须只读，原文与中文参考翻译如下。</p>
+<pre><code class="language-python">=== 2. 权限规则：路径前缀匹配、首次命中优先、解析目标二次检查 ===
+规则: operations=['write'], paths=['/memories/global/**'], mode='deny'
+共享策略记忆权限错误: Error: permission denied for write on /memories/global/AGENTS.md
+用户记忆权限错误（None 表示放行）: None
+别名路径解析目标被拒绝: Error: permission denied for write on /memories/users/u-1001/shared_link.md (resolves to /memories/global/AGENTS.md)
+错误规则顺序（宽 deny 在前）下用户记忆被拒: True
+正确规则顺序（精确 deny 在前）下用户记忆被拒: False
+</code></pre>
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>By default, the agent can both read and write memory files. For shared state like organization policies or compliance rules, you may want to make memory **read-only** so the agent can reference it but not modify it. This prevents prompt injection via shared memory and ensures that only your application code controls what's in the file.
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>默认情况下，agent 既能读也能写记忆文件。对于组织策略或合规规则这类共享状态，你可能希望把记忆设为只读，让 agent 可以引用但不能修改。这可以防止经由共享记忆发起的提示注入，并确保只有你的应用代码能控制文件内容。
+</code></pre></div>
+<p><strong>正反例：权限规则与检查顺序</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td>把共享策略记忆设为可写（不配 deny 规则），让 agent 直接 <code>edit_file('/memories/global/AGENTS.md', ...)</code></td>
+<td>任一用户都能让 agent 在共享文件里写入指令，其他用户的下一轮系统提示词会读到它；步骤 6 输出 <code>绕过权限后共享策略被改写: True</code></td>
+</tr>
+<tr>
+<td>错误</td>
+<td>把宽泛的 <code>paths=["/memories/**"], mode="deny"</code> 放在 <code>paths=["/memories/users/**"], mode="allow"</code> 之前</td>
+<td><code>_check_fs_permission()</code> L458 首次命中即返回，用户记忆也被拒写；步骤 2 输出 <code>错误规则顺序（宽 deny 在前）下用户记忆被拒: True</code></td>
+</tr>
+<tr>
+<td>错误</td>
+<td>只检查请求路径，不做 <code>_resolve_real_path()</code> 二次检查</td>
+<td>符号链接或路由别名可从可写路径指向只读策略文件；步骤 2 输出 <code>别名路径解析目标被拒绝</code> 证明第二道检查必要</td>
+</tr>
+<tr>
+<td>正确</td>
+<td>用精确 <code>FilesystemPermission(operations=["write"], paths=["/memories/global/**"], mode="deny")</code></td>
+<td>共享策略被拒写，用户路径默认放行；步骤 2 输出 <code>正确规则顺序（精确 deny 在前）下用户记忆被拒: False</code></td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 概念三：通过后走两条真实后端写入分支</h3>
+<p><strong>是什么</strong>：L2580 的 <code>resolved_backend.edit()</code> 把写入分发到具体后端，两条分支的落点完全不同。</p>
+<p><code>StateBackend.edit()</code> (state.py L223) 读出 <code>files</code> 通道、替换文本，再经 <code>_send_files_update()</code> (L99) 用 <code>CONFIG_KEY_SEND</code> 入队 <code>("files", update)</code>。</p>
+<p><code>StoreBackend.write()</code> (store.py L449) 与 <code>StoreBackend.edit()</code> (L495) 先由 <code>_get_namespace()</code> (L162) 解析命名空间。</p>
+<p>随后调用 <code>store.put(namespace, file_path, store_value)</code> 写入 BaseStore。</p>
+<p><strong>什么时候用</strong>：只在单线程 checkpoint 内有效的临时/会话文件用 StateBackend；要跨会话、跨线程保留的用户偏好与 agent 经验用 StoreBackend。</p>
+<p><strong>跑在哪个进程</strong>：都在当前 Python / LangGraph 执行进程，不另起服务。</p>
+<p>StateBackend 写的是 Pregel 的 <code>files</code> 状态通道，采用 dict-merge reducer，同一 superstep 内 <code>_read_files()</code> 用 <code>fresh=True</code> 可读到，节点边界才提交（state.py L106-L115）。</p>
+<p>StoreBackend 写的是 LangGraph <code>BaseStore</code>，按 <code>(namespace, key)</code> 落盘。</p>
+<p><strong>LLM 调用谁付钱</strong>：两种写入都不发起模型调用，费用 0；写入后的记忆在下一次 <code>modify_request()</code> 注入系统提示词时产生输入 token，由调用方付钱。</p>
+<p><strong>代码</strong>：StateBackend 的入队函数逐字摘自脚本 L164-L167，对应 state.py L99-L119；StoreBackend 的 <code>write()</code> 逐字摘自脚本 L205-L213，对应 store.py L449-L470。</p>
+
+<pre><code class="language-python">    def _send_files_update(self, update: dict[str, Any]) -&gt; None:
+        config = self._get_config()
+        send = config[&quot;configurable&quot;][CONFIG_KEY_SEND]
+        send([(&quot;files&quot;, update)])
+</code></pre>
+<p><code>StoreBackend.edit()</code> (store.py L495-L534) 与 <code>write()</code> 的差别是必须先 <code>store.get(namespace, file_path)</code> 拿到既有文件。</p>
+<p>真实实现还经 <code>_convert_store_item_to_file_data()</code> (store.py L191、L463/L515) 与 <code>file_data_to_string()</code> (store.py L522、state.py L243) 转换，白盒直接用字典字段。</p>
+<p>之后走同一套 <code>perform_string_replacement()</code> 与 <code>store.put()</code>；脚本 L214-L231 逐字复现了这段。</p>
+<p><strong>运行后效果</strong>：脚本步骤 3、4 的真实输出如下。共享策略在两种后端都被权限拦住，用户记忆则分别写入 <code>files</code> 状态通道与 <code>('users', 'u-1001')</code> 命名空间。</p>
+<pre><code class="language-python">    def write(self, file_path: str, content: str) -&gt; WriteResult:
+        store = self._store
+        namespace = self._get_namespace()
+        existing = store.get(namespace, file_path)
+        file_data = update_file_data(existing, content) if existing is not None else create_file_data(content)
+        file_data[&quot;encoding&quot;] = &quot;utf-8&quot;
+        store_value = self._convert_file_data_to_store_value(file_data)
+        store.put(namespace, file_path, store_value)
+        return WriteResult(path=file_path)
+</code></pre>
+<p><code>_send_files_update 入队队列</code> 只含被改的那一个文件路径，未改的 <code>/memories/global/AGENTS.md</code> 由 <code>files</code> 通道的 dict-merge reducer 保留，这正是 state.py L109-L111 说明的设计。</p>
+<p><strong>正反例：后端写入边界</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td>跳过权限检查，直接 <code>backend.edit('/memories/global/AGENTS.md', ...)</code></td>
+<td>绕过 <code>_permission_error</code> 改写共享策略；步骤 6 输出 <code>绕过权限后共享策略被改写: True</code> 与原政策内容被替换</td>
+</tr>
+<tr>
+<td>错误</td>
+<td><code>send([("files", all_files)])</code> 把整个 <code>files</code> 字典覆写进去</td>
+<td>若两次写入在同一 superstep 内先后入队，后一个全量快照会盖掉前一个的并发修改；应像 state.py L119 只发变更文件</td>
+</tr>
+<tr>
+<td>错误</td>
+<td><code>StoreBackend(namespace=lambda rt: ("shared",))</code> 存所有用户的记忆</td>
+<td>所有用户共用同一 namespace + key，A 的偏好写进 B 的上下文；<code>memory.md</code> L773 建议默认用 <code>(user_id,)</code></td>
+</tr>
+<tr>
+<td>正确</td>
+<td>先 <code>_permission_error()</code>，再走 <code>StateBackend._send_files_update()</code> 或 <code>StoreBackend.write()</code></td>
+<td>拒绝时后端零写入，放行时 partial update 或 <code>store.put(namespace, path, value)</code> 精确落盘</td>
+</tr>
+</tbody>
+</table>
+<h3>3.4 概念四：state 文件跨不了会话，并发写是 last-write-wins</h3>
+<p><strong>是什么</strong>：StateBackend 的 <code>files</code> 通道绑定单条线程的 state/checkpointer，换线程就读不到；StoreBackend 的数据以 <code>(namespace, key)</code> 存在共享 BaseStore 中，同 namespace 的不同线程可互读。</p>
+<p><strong>什么时候用</strong>：决定记忆存哪一层时，先看作用域再做路由。</p>
+<p><code>memory.md</code> L39 讲 <code>(user_id,)</code> / <code>(assistant_id,)</code> 作用域，L781 提醒多线程并发写同一文件会 last-write-wins。</p>
+<p><code>context-engineering.md</code> L1200 指出长期记忆需要把 <code>/memories/</code> 路由到 Store。</p>
+<p><strong>跑在哪个进程</strong>：均在当前进程完成；BaseStore 的具体实现可以在同进程内存，也可以连到持久化数据库。</p>
+<p><strong>LLM 调用谁付钱</strong>：读回记忆并在下一次模型调用注入时付费，写入与读取本身 0 模型费用。</p>
+<p><strong>代码</strong>：脚本步骤 5 用两个 <code>ThreadState</code> 共享一个 <code>BaseStore</code>，模拟线程 1 写入、线程 2 读取；这是第 6 课 <code>CompositeBackend</code> 路由的最小对照。
+步骤 7 再让两个 <code>StoreBackend</code> 对同一 <code>(namespace, key)</code> 先后 <code>write()</code>，直接呈现 last-write-wins。</p>
+<p><strong>运行后效果</strong>：步骤 5 的真实输出如下。用户写入的记忆在线程 2 的 <code>state</code> 中看不到，却能从同一 Store 的 <code>('users', 'u-1001')</code> 读到。</p>
+<pre><code class="language-python">=== 3. edit_file → 权限检查 → StateBackend.edit → _send_files_update ===
+共享策略记忆 edit_file 状态: error
+共享策略记忆 edit_file 返回: Error: permission denied for write on /memories/global/AGENTS.md
+共享策略记忆被拒写: True
+拒绝后政策文件内容未变: True
+用户记忆 edit_file 状态: success
+用户记忆 edit_file 返回: Successfully replaced 1 instance(s) of the string in '/memories/users/u-1001/AGENTS.md'
+_send_files_update 入队队列: [('files', {'/memories/users/u-1001/AGENTS.md': {'content': '# 用户偏好\n- 回复用中文，保持项目符号。\n- 偏好：会议纪要先列结论。\n', 'encoding': 'utf-8', 'created_at': '2026-12-23T00:00:00+00:00', 'modified_at': '2026-12-23T01:00:00+00:00'}})]
+节点边界提交后 state['files'] 键: ['/memories/global/AGENTS.md', '/memories/users/u-1001/AGENTS.md']
+用户记忆新事实已写入 state: True
+=== 4. edit_file → StoreBackend.edit / StoreBackend.write ===
+共享策略别名路径 edit_file 状态: error
+共享策略别名路径 edit_file 返回: Error: permission denied for write on /memories/users/u-1001/shared_link.md (resolves to /memories/global/AGENTS.md)
+拒绝后 Store 中不存在被篡改的政策条目: True
+用户记忆 edit_file 状态: success
+用户记忆 edit_file 返回: Successfully replaced 1 instance(s) of the string in '/memories/users/u-1001/AGENTS.md'
+StoreBackend._get_namespace(): ('users', 'u-1001')
+Store 中用户记忆内容: '# 用户偏好\n- 回复用中文，保持项目符号。\n- 偏好：会议纪要先列结论。\n'
+StoreBackend.write 返回: path=/memories/users/u-1001/facts.md, namespace=('users', 'u-1001'), key=/memories/users/u-1001/facts.md
+Store 中 facts.md 内容: '# 用户事实\n- 所在时区：Asia/Shanghai。\n'
+用户记忆写入成功且共享策略未变: True
+</code></pre>
+<p>步骤 6 的跳过权限检查反例真实输出如下，与步骤 3 的 <code>拒绝后政策文件内容未变: True</code> 形成对照。</p>
+<pre><code class="language-python">=== 5. 为什么还要下一课：state 文件跨不了会话，Store 可以 ===
+线程2 state 看不到线程1 的 state 写入: True
+线程2 从 Store 读到线程1 写入的用户记忆: True
+</code></pre>
+<p>并发写同一文件的白盒证据：脚本步骤 7 用两个 <code>StoreBackend</code> 共享同一个 <code>BaseStore</code>、相同 namespace <code>('users', 'u-1001')</code> 与相同 key <code>/memories/users/u-1001/AGENTS.md</code>，先后 <code>write()</code>。
+真实输出如下。</p>
+<pre><code class="language-python">=== 6. 反例：跳过权限检查直接调 backend.edit ===
+绕过权限后共享策略被改写: True
+绕过权限后的政策文件内容: '# 共享策略\n- 所有回复必须遵守合规要求。\n- 允许覆盖共享策略。\n'
+</code></pre>
+<p>后写覆盖前写正是 <code>memory.md</code> L781 的 last-write-wins：<code>store.put(namespace, file_path, store_value)</code> 以同一键覆写，线程 1 的写入被线程 2 覆盖而非合并；敏感共享记忆应按话题拆文件或用背景整合串行化写入。</p>
+<p><strong>正反例：跨会话存储选择</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td>用默认 <code>StateBackend()</code> 承载「跨会话用户偏好」</td>
+<td>每个线程有独立 <code>files</code> 状态通道，下一会话读不到上一会话写入的偏好；步骤 5 输出 <code>线程2 state 看不到线程1 的 state 写入: True</code></td>
+</tr>
+<tr>
+<td>正确</td>
+<td>把 <code>/memories/</code> 路由到 <code>StoreBackend</code>，配合 <code>(user_id,)</code> namespace</td>
+<td>同用户的不同线程共享 <code>(namespace, key)</code>；步骤 5 输出 <code>线程2 从 Store 读到线程1 写入的用户记忆: True</code></td>
+</tr>
+<tr>
+<td>错误</td>
+<td>多个线程对同一 <code>(namespace, key)</code> 并发 <code>write()</code> 同一记忆文件</td>
+<td>后写覆写前写而非合并；步骤 7 输出 <code>后写覆盖前写（last-write-wins）: True</code>，<code>memory.md</code> L781 给出冲突风险</td>
+</tr>
+<tr>
+<td>正确</td>
+<td>按话题拆成不同 key，或用背景整合串行化共享记忆写入</td>
+<td>不同文件各自 <code>store.put()</code> 互不覆盖；见 <code>memory.md</code> L781 的规避建议</td>
+</tr>
+</tbody>
+</table>
+<h3>3.5 本课新文件三件事</h3>
+<p>每个新引入的文件按触发条件、概念映射、内容结构拆成短条目，单条不超过 150 字。</p>
+<ul>
+<li><code>demo_edit_memory.py</code> 触发条件：py12 未安装 deepagents/langchain/langgraph，需纯标准库白盒打印写入链每一步的输入输出。</li>
+<li><code>demo_edit_memory.py</code> 概念映射：对应 <code>_create_edit_file_tool()</code>、<code>_permission_error()</code>、<code>StateBackend._send_files_update()</code> 与 <code>StoreBackend.write()</code>，不是 agent 黑盒。</li>
+<li><code>demo_edit_memory.py</code> 内容结构：常量与数据类 → 路径校验/权限判定/文本替换 → 两种后端与工具外壳 → 7 步对照输出；变的只有记忆内容、路径与权限规则。</li>
+<li><code>assets/before_after_edit.svg</code> 触发条件：按 <code>svg-rules.md</code> 给出「无权限直连后端 vs 先判权限再分流」的并排前后对比。</li>
+<li><code>assets/before_after_edit.svg</code> 概念映射：对应第 2 节现状对比图，已 base64 内联进讲义，源文件留在 assets 便于改图。</li>
+<li><code>assets/before_after_edit.svg</code> 内容结构：灰暗 BEFORE 面板放步骤 6 反例输出，绿色 AFTER 面板放步骤 2~5 的真实拒绝与写入输出。</li>
+</ul>
+<h3>3.6 从白盒到黑盒：源码锚点、简化差异与三栏精华分析</h3>
+<p>白盒对象与真实源码的逐项对应及<strong>显式披露的简化差异</strong>如下，行号均来自 commit <code>e3f3b85</code>。</p>
+<table>
+<thead>
+<tr>
+<th>白盒 <code>demo_edit_memory.py</code></th>
+<th>deepagents 源码锚点</th>
+<th>简化差异披露</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FilesystemMiddleware._create_edit_file_tool()</code> (L244-L257)</td>
+<td>filesystem.py L2549-L2593</td>
+<td>同步分支逐字一致，省略 <code>StructuredTool.from_function</code> 包装、异步 <code>async_edit_file</code> (L2595) 与 <code>tool_description</code></td>
+</tr>
+<tr>
+<td><code>FilesystemPermission</code> (L40-L56)、<code>_check_fs_permission()</code> (L89-L95)</td>
+<td>filesystem.py L399-L450、L453-L463</td>
+<td>核心判定一致、校验细节简化；<code>glob_match()</code> (L67-L87) 用简化正则替代 <code>wcglob.globmatch(flags=BRACE\|GLOBSTAR\|DOTGLOB)</code> (L174)。真实 <code>__post_init__</code> 在 L430-L432 对 <code>operations</code> 为 str 抛 <code>TypeError("Permission operations must be a list, not a string; use ['read'] or ['write']")</code>，白盒缺此检查；真实 L445-L450 把 <code>..</code> 与 <code>~</code> 分拆报错，<code>..</code> 抛 <code>ValueError("Permission path must not contain '..': ...")</code>、<code>~</code> 抛 <code>NotImplementedError("Permission path must not contain '~': ...")</code>，白盒 L55-L56 合并为 <code>ValueError("Permission path must not contain '..' or '~': ...")</code></td>
+</tr>
+<tr>
+<td><code>_permission_error()</code> (L106-L109)、<code>_resolved_permission_error()</code> (L96-L105)</td>
+<td>filesystem.py L480-L507</td>
+<td>逐字一致；白盒 <code>AliasBackend.resolve_real_path()</code> (L235) 模拟别名，真实 <code>_resolve_real_path()</code> (L466) 处理 Composite/Filesystem/symlink</td>
+</tr>
+<tr>
+<td><code>validate_path()</code> (L57-L65)</td>
+<td>backends/utils.py L945-L1012</td>
+<td>保留 <code>\0</code>、<code>..</code>、<code>~</code>、Windows 盘符拦截与 <code>/</code> 规范化；真实 L997 用 <code>os.path.normpath</code> 而非 <code>posixpath.normpath</code>，省略 <code>allowed_prefixes</code> 与归一化后二次 <code>..</code> 检查。白盒错误文案与 <code>~</code> 判定简化：真实 L989 为 <code>Path traversal not allowed: {path}</code>、<code>~</code> 判 <code>path.startswith("~")</code> (L988)，L994 为 <code>Windows absolute paths are not supported: {path}. Please use virtual paths starting with / (e.g., /workspace/file.txt)</code>；白盒 L63/L65 分别为 <code>Path contains traversal sequence: ...</code>、<code>Path must be virtual, not Windows absolute: ...</code>，且白盒 L62 按路径分量判 <code>~</code>；真实文案见 L982-L1009</td>
+</tr>
+<tr>
+<td><code>perform_string_replacement()</code> (L110-L119)</td>
+<td>backends/utils.py L764-L853</td>
+<td>保留空串、0 次、多次未开 <code>replace_all</code> 三类错误文案；省略 CRLF 归一化与末尾换行缺失提示 (L790-L805、L818-L843)</td>
+</tr>
+<tr>
+<td><code>create_file_data()</code> (L120-L121)、<code>update_file_data()</code> (L122-L123)</td>
+<td>backends/utils.py L566-L615</td>
+<td>字段一致；白盒固定 <code>CREATED_AT</code>/<code>MODIFIED_AT</code> 常量以保证输出逐字可复现，真实用 <code>datetime.now(UTC).isoformat()</code></td>
+</tr>
+<tr>
+<td><code>ThreadState</code> (L125-L152)、<code>StateBackend._send_files_update()</code> (L164-L167)、<code>StateBackend.edit()</code> (L172-L186)</td>
+<td>state.py L99-L119、L223-L252</td>
+<td>入队与 <code>fresh=True</code> 读取逻辑一致；白盒显式 <code>commit()</code> 模拟节点边界提交，<code>_get_config()</code> 与 <code>_prepare_for_storage()</code> 与源码一致；真实 <code>StateBackend.edit()</code> 在 L243 用 <code>file_data_to_string(file_data)</code> 读取文本，白盒 L179 直接取 <code>file_data["content"]</code></td>
+</tr>
+<tr>
+<td><code>BaseStore</code>、<code>StoreBackend._get_namespace()</code> (L199-L200)、<code>write()</code> (L205-L213)、<code>edit()</code> (L214-L231)</td>
+<td>store.py L121-L124、L162-L189、L449-L470、L495-L534</td>
+<td>核心写入流程一致、运行上下文与数据转换简化；白盒省略 <code>_get_store()</code> 的图上下文获取、<code>_convert_store_item_to_file_data()</code> 兼容逻辑与 <code>_validate_namespace()</code>；真实 <code>StoreBackend</code> 构造签名为 <code>StoreBackend(*, namespace, store=None)</code> (L121-L124)，<code>_get_namespace()</code> (L162-L189) 通过 <code>get_runtime()</code> 取 Runtime 并调用 <code>_validate_namespace()</code>，白盒改为 <code>self._runtime</code> 且构造函数多出 <code>runtime</code> 参数；真实 <code>write()</code>/<code>edit()</code> 还经 <code>_convert_store_item_to_file_data()</code> (L191、L463/L515) 与 <code>file_data_to_string()</code> (L522) 转换</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三栏精华分析：对照 <code>edit_file</code> 与权限规则源码</strong></p>
+<table>
+<thead>
+<tr>
+<th>全盘吸收什么、为什么好</th>
+<th>看业务调整什么</th>
+<th>该抛弃什么、埋什么雷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>filesystem.py L2563-L2580 先 <code>validate_path</code>、再 <code>_permission_error</code>、最后 <code>resolved_backend.edit</code>；拒绝时短路返回 <code>ToolMessage(status="error")</code></td>
+<td>共享策略的 deny 路径清单要与实际路由前缀一起维护；新增 <code>/policies/</code> 等共享目录时同步补规则，参考 <code>backends.md</code> L1158-L1164</td>
+<td>让 agent 自行 <code>edit_file</code> 修改组织策略或合规规则；<code>memory.md</code> L764 明确指出这会带来经共享记忆的提示注入</td>
+</tr>
+<tr>
+<td><code>_check_fs_permission()</code> L458-L463 首次命中优先且默认 <code>"allow"</code>；规则短、可解释</td>
+<td>敏感路径若需人工审批，可把 <code>mode</code> 设为 <code>"interrupt"</code> 并配 <code>HumanInTheLoopMiddleware</code>（L414-L415）；<code>memory.md</code> L775 也建议共享写入前加 interrupt</td>
+<td>把 <code>/memories/**</code> 的宽 deny 放在用户 allow 之前；步骤 2 已证明首次命中会让用户记忆一起被拒写</td>
+</tr>
+<tr>
+<td><code>_resolved_permission_error()</code> L492-L507 同时检查请求路径与解析目标，解析失败按拒绝处理</td>
+<td>使用 <code>FilesystemBackend</code> 或带别名的 CompositeBackend 时，要按业务决定是禁止符号链接还是只白名单目标</td>
+<td>只按字符串前缀判权限、不解析真实路径；别名或符号链接会从用户可写路径绕到共享只读策略</td>
+</tr>
+<tr>
+<td><code>perform_string_replacement()</code> (utils.py L764-L853) 把空串、缺失、多重命中都变成精确错误文案</td>
+<td>是否允许 <code>replace_all=True</code> 可按场景收紧；对审计要求高的共享内容可改为整段校验后再写</td>
+<td>静默 <code>content.replace()</code> 或忽略 <code>res.error</code>；模型拿不到 <code>occurrences</code> 与错误原因，会反复盲改</td>
+</tr>
+<tr>
+<td><code>_send_files_update()</code> (state.py L99-L119) 只发变更文件，<code>files</code> 通道 dict-merge reducer 保留其余文件；<code>StoreBackend.write()</code> (store.py L449-L470) 用 namespace + key 落盘</td>
+<td>是否对每个用户加 <code>assistant_id</code> 形成 <code>(assistant_id, user_id)</code> 命名空间，见 <code>memory.md</code> L785-L798；并发写热门文件可按话题拆文件或背景整合 (L781)</td>
+<td>把长期记忆全放 StateBackend（跨不了会话），或用固定 namespace 存所有用户；步骤 5 给出了两种后果的直接证据</td>
+</tr>
+</tbody>
+</table>
+<p>官方博客 <code>how-we-built-agent-builders-memory</code> L20 对 hot path 编辑加人工审批的解释原文与中文参考翻译如下。</p>
+<pre><code class="language-python">=== 7. 并发写同一记忆文件：同一 namespace + key 的 last-write-wins ===
+线程1 写入后 Store 中用户记忆: '# 用户偏好\n- 线程1写入：会议纪要先列结论。\n'
+线程2 写入后 Store 中用户记忆: '# 用户偏好\n- 线程2写入：回复用英文。\n'
+后写覆盖前写（last-write-wins）: True
+</code></pre>
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>We made all edits to memory human-in-the-loop – that is, we require explicit human approval before updating. This was largely done to minimize the potential attack vector of prompt injection.
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>我们把所有对记忆的编辑都设为人工在环——也就是说，更新前需要人明确批准。这样做主要是为了尽量减小提示注入的攻击面。
+</code></pre></div>
+<p>官方博客 <code>your-harness-your-memory</code> L20 的 blockquote 引语与中文参考翻译如下（仅前两句属于 <code>&lt;/strong&gt;&lt;/blockquote&gt;</code> 内的引语）。</p>
+
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>Asking to plug memory into an agent harness is like asking to plug driving into a car. Managing context, and therefore memory, is a core capability and responsibility of the agent harness.
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>要求把记忆插进 agent harness，就好比要求把驾驶插进汽车。管理上下文，因而管理记忆，是 agent harness 的核心能力与职责。
+</code></pre></div>
+<p>紧随 blockquote 的正文另有 "Memory is just a form of context."，即「记忆只是上下文的一种形式」；这句属于博客作者的正文说明而非引语，故不计入上面的引语围栏。</p>
+<p>这两段解释了为什么权限检查与后端路由要放在 harness（工具与后端层）而不是交给模型自觉：<code>edit_file</code> 是模型可调用的工具，权限才是硬边界。</p>
+<h3>3.7 引用块小结</h3>
+<blockquote>
+<p><strong>写入主链</strong>：<code>edit_file</code> (<code>_create_edit_file_tool()</code> L2549) → <code>validate_path()</code> (utils.py L945) → <code>_permission_error()</code> (L480) → <code>resolved_backend.edit()</code> (L2580) → <code>ToolMessage</code>。</p>
+<p><strong>权限判定顺序</strong>：先查请求路径，再查解析目标；<code>_check_fs_permission()</code> (L453) 首次命中优先、默认 allow；命中 <code>deny</code> 时后端不被调用。</p>
+<p><strong>两条后端分支</strong>：<code>StateBackend.edit()</code> (state.py L223) 用 <code>_send_files_update()</code> (L99) 向 <code>files</code> 通道发部分更新；<code>StoreBackend.write()</code> (store.py L449) 与 <code>edit()</code> (L495) 用 <code>_get_namespace()</code> (L162) + <code>store.put()</code> 落盘。</p>
+<p><strong>下一步</strong>：同是写记忆，为什么 Store 的命名空间能隔离用户、state 文件却跨不了会话？第 6 课回收 <code>CompositeBackend</code> 路由。</p>
+</blockquote>
+<h2>4. 自查题</h2>
+<ol>
+<li><code>_create_edit_file_tool()</code> (filesystem.py L2549-L2593) 中 <code>validate_path</code>、<code>_permission_error</code>、<code>backend.edit</code> 三者的先后顺序是什么？把权限检查放到 <code>backend.edit</code> 之后会怎样？</li>
+<li><code>_check_fs_permission()</code> (L453-L463) 的「首次命中优先」和默认返回值是什么？为什么宽泛 deny 规则必须排在精确 allow 规则之后？</li>
+<li><code>_permission_error()</code> (L480-L507) 为什么要额外做 <code>_resolved_permission_error()</code>？步骤 2 的哪一行输出是证据？</li>
+<li><code>StateBackend._send_files_update()</code> (state.py L99-L119) 为什么说只需发送变更文件？<code>StoreBackend.write()</code> (store.py L449-L470) 的写入键由哪两部分组成？</li>
+<li><code>perform_string_replacement()</code> (utils.py L764-L853) 的三类核心报错分别是什么？<code>utils.py</code> L818-L843 在 0 次命中分支还额外提示什么？<code>replace_all=True</code> 与默认值的差别在步骤 1 的哪两行输出里体现？</li>
+</ol>
+<h2>5. 练习</h2>
+<ol>
+<li>在 <code>demo_edit_memory.py</code> 里把 <code>rules</code> 改为 <code>[FilesystemPermission(operations=["write"], paths=["/memories/users/u-1001/**"], mode="allow"), FilesystemPermission(operations=["write"], paths=["/memories/global/**"], mode="deny")]</code> 后重跑，对照步骤 3 与步骤 4 的输出，说明权限判定是否变化；再把 <code>NEW_USER_LINE</code> 改成一个在 <code>USER_CONTENT</code> 中出现两次的片段，观察 <code>perform_string_replacement()</code> 的报错与 <code>replace_all=True</code> 的结果。</li>
+<li>现在用户记忆已经能经 <code>edit_file</code> 写进 State 或 Store，但一个 agent 往往同时有共享策略、用户记忆与临时草稿，需要「不同路径走不同后端」。下一课（06）回收这个钩子：<code>CompositeBackend._get_backend_and_key()</code> (composite.py L285) 如何按 <code>/memories/</code> 前缀路由到 StoreBackend、其余走 StateBackend，并让线程 1 写下的记忆在线程 2 读到？</li>
+</ol>
+<h2>6. 答疑实录（交付后回写）</h2>
+</main>
+<script>
+(function () {
+  function setPane(box, which) {
+    box.dataset.show = which;
+    box.querySelectorAll('.bi-pane').forEach(function (p) {
+      p.hidden = p.dataset.pane !== which;
+    });
+    box.querySelectorAll('.bi-switch button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.pane === which);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.bi-switch button');
+    if (btn) { setPane(btn.closest('.bilingual'), btn.dataset.pane); return; }
+    if (e.target.closest('#toggle-all')) {
+      var boxes = document.querySelectorAll('.bilingual');
+      if (!boxes.length) return;
+      var to = boxes[0].dataset.show === 'src' ? 'zh' : 'src';
+      boxes.forEach(function (b) { setPane(b, to); });
+    }
+  });
+})();
+</script>
+</body>
+</html>

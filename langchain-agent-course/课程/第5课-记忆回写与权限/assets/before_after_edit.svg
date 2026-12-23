@@ -1,0 +1,37 @@
+<svg viewBox="0 0 680 464" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="680" height="464" fill="#ffffff"/>
+<text x="14" y="26" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2937">记忆回写前后对照：edit_file → 权限检查 → 后端写入</text>
+<text x="14" y="46" font-family="sans-serif" font-size="11" fill="#475569">真实输出来自 demo_edit_memory.py，py12 实跑（2026-12-23）</text>
+<rect x="14" y="60" width="318" height="340" rx="8" fill="#f4f5f7" stroke="#b8c0cc" stroke-width="2"/>
+<text x="26" y="82" font-family="sans-serif" font-size="12" font-weight="bold" fill="#64748b">BEFORE：无权限规则，edit_file 直连后端</text>
+<text x="26" y="106" font-family="monospace" font-size="10" fill="#64748b">edit_file('/memories/global/AGENTS.md', ...)</text>
+<text x="26" y="124" font-family="sans-serif" font-size="10" fill="#64748b">跳过 _permission_error → 直接 backend.edit()</text>
+<text x="26" y="148" font-family="sans-serif" font-size="10" fill="#64748b">state['files'] 中的共享策略被就地改写：</text>
+<text x="26" y="166" font-family="monospace" font-size="10" fill="#64748b"># 共享策略</text>
+<text x="26" y="182" font-family="monospace" font-size="10" fill="#64748b">- 允许覆盖共享策略。</text>
+<text x="26" y="206" font-family="sans-serif" font-size="10" font-weight="bold" fill="#9f3a3a">绕过权限后共享策略被改写: True</text>
+<text x="26" y="226" font-family="sans-serif" font-size="10" fill="#64748b">风险：恶意用户把指令写进共享记忆，</text>
+<text x="26" y="242" font-family="sans-serif" font-size="10" fill="#64748b">其他用户的 agent 下一轮就会读到它。</text>
+<text x="26" y="268" font-family="sans-serif" font-size="10" fill="#64748b">另一条缺口：只写 StateBackend 的 files 通道，</text>
+<text x="26" y="284" font-family="sans-serif" font-size="10" fill="#64748b">没有 Store 的 namespace + key 落盘。</text>
+<text x="26" y="312" font-family="sans-serif" font-size="10" fill="#64748b">线程2 state 看不到线程1 的写入；共享策略</text>
+<text x="26" y="328" font-family="sans-serif" font-size="10" fill="#64748b">与用户记忆混在同一写入路径里，无法隔离。</text>
+<text x="26" y="368" font-family="sans-serif" font-size="10" font-weight="bold" fill="#9f3a3a">结果：提示注入面 + 跨会话丢失同时存在</text>
+<rect x="348" y="60" width="318" height="340" rx="8" fill="#edf7f0" stroke="#3f9f6a" stroke-width="2"/>
+<text x="360" y="82" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1d6b43">AFTER：先判权限，再分流到两种真实后端</text>
+<text x="360" y="106" font-family="monospace" font-size="10" fill="#1d6b43">paths=['/memories/global/**'], mode='deny'</text>
+<text x="360" y="128" font-family="sans-serif" font-size="10" font-weight="bold" fill="#1d6b43">共享策略 → status=error</text>
+<text x="360" y="146" font-family="monospace" font-size="9.5" fill="#1d6b43">Error: permission denied for write on</text>
+<text x="360" y="162" font-family="monospace" font-size="9.5" fill="#1d6b43">/memories/global/AGENTS.md</text>
+<text x="360" y="182" font-family="sans-serif" font-size="10" fill="#1d6b43">拒绝后政策文件内容未变: True</text>
+<text x="360" y="206" font-family="sans-serif" font-size="10" font-weight="bold" fill="#1d6b43">用户记忆 → status=success</text>
+<text x="360" y="224" font-family="monospace" font-size="9.5" fill="#1d6b43">Successfully replaced 1 instance(s)</text>
+<text x="360" y="246" font-family="sans-serif" font-size="10" fill="#1d6b43">StateBackend._send_files_update</text>
+<text x="360" y="262" font-family="monospace" font-size="9.5" fill="#1d6b43">→ send([('files', update)])</text>
+<text x="360" y="284" font-family="sans-serif" font-size="10" fill="#1d6b43">StoreBackend.edit / StoreBackend.write</text>
+<text x="360" y="300" font-family="monospace" font-size="9.5" fill="#1d6b43">→ namespace=('users', 'u-1001')</text>
+<text x="360" y="322" font-family="sans-serif" font-size="10" fill="#1d6b43">线程2 从 Store 读到线程1 写入的用户记忆: True</text>
+<text x="360" y="368" font-family="sans-serif" font-size="10" font-weight="bold" fill="#1d6b43">结果：共享只读、用户可写，拒绝时后端零写入</text>
+<rect x="14" y="410" width="652" height="42" rx="6" fill="#f0f6ff" stroke="#4f7fc4" stroke-width="1.5"/>
+<text x="26" y="436" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e3a5f">结论：共享策略记忆被拒写、用户记忆写入成功；_permission_error 在 backend.edit 之前返回错误，拒绝时后端不被调用。</text>
+</svg>
