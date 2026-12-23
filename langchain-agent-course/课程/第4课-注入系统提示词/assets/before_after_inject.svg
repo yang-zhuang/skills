@@ -1,0 +1,48 @@
+<svg viewBox="0 0 680 500" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="680" height="500" fill="#ffffff"/>
+<text x="14" y="26" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2937">注入前 vs 注入后：system message content block 与 cache_control 断点位置</text>
+<text x="14" y="46" font-family="sans-serif" font-size="11" fill="#475569">真实数据来源：demo_modify_request.py 步骤 1、4（同一 request，只调用 modify_request 一次）</text>
+<rect x="14" y="58" width="318" height="356" rx="8" fill="#f4f5f7" stroke="#94a3b8" stroke-width="2"/>
+<text x="26" y="80" font-family="sans-serif" font-size="12" font-weight="bold" fill="#64748b">BEFORE：modify_request 之前（3 块）</text>
+<text x="26" y="98" font-family="monospace" font-size="10" fill="#64748b">state['memory_contents'] 有 2 份记忆，但不在消息里</text>
+<rect x="26" y="108" width="294" height="58" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="34" y="126" font-family="monospace" font-size="10" font-weight="bold" fill="#64748b">block[0] type=text  无 cache_control</text>
+<text x="34" y="144" font-family="monospace" font-size="10" fill="#64748b">'You are a helpful assistant.'</text>
+<text x="34" y="158" font-family="monospace" font-size="10" fill="#64748b">静态系统提示词</text>
+<rect x="26" y="174" width="294" height="58" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="34" y="192" font-family="monospace" font-size="10" font-weight="bold" fill="#64748b">block[1] type=text  无 cache_control</text>
+<text x="34" y="210" font-family="monospace" font-size="10" fill="#64748b">'Tool descriptions: read_file,</text>
+<text x="34" y="224" font-family="monospace" font-size="10" fill="#64748b">edit_file, search_files.'  静态工具描述</text>
+<rect x="26" y="240" width="294" height="72" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="34" y="258" font-family="monospace" font-size="10" font-weight="bold" fill="#64748b">block[2] type=text  静态前缀断点</text>
+<text x="34" y="276" font-family="monospace" font-size="10" fill="#64748b">'Skills index: code-review,</text>
+<text x="34" y="290" font-family="monospace" font-size="10" fill="#64748b">memory-hygiene.'</text>
+<text x="34" y="304" font-family="monospace" font-size="10" fill="#0f766e">cache_control={'type': 'ephemeral'}</text>
+<text x="26" y="338" font-family="sans-serif" font-size="11" fill="#64748b">断点位置：[2]</text>
+<text x="26" y="358" font-family="sans-serif" font-size="11" fill="#94a3b8">LLM 收到的 system message 不含</text>
+<text x="26" y="376" font-family="sans-serif" font-size="11" fill="#94a3b8">&lt;agent_memory&gt; 块，规则没有进上下文</text>
+<text x="26" y="400" font-family="sans-serif" font-size="11" fill="#b91c1c">记忆只在 state 字典里，模型看不见</text>
+<rect x="348" y="58" width="318" height="356" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="360" y="80" font-family="sans-serif" font-size="12" font-weight="bold" fill="#166534">AFTER：modify_request 之后（4 块）</text>
+<text x="360" y="98" font-family="monospace" font-size="10" fill="#166534">append_to_system_message 追加新 text block</text>
+<rect x="360" y="108" width="294" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+<text x="368" y="126" font-family="monospace" font-size="10" fill="#334155">block[0] 'You are a helpful assistant.'</text>
+<text x="368" y="142" font-family="sans-serif" font-size="10" fill="#475569">静态，无断点</text>
+<rect x="360" y="160" width="294" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+<text x="368" y="178" font-family="monospace" font-size="10" fill="#334155">block[1] 'Tool descriptions: ...'</text>
+<text x="368" y="194" font-family="sans-serif" font-size="10" fill="#475569">静态，无断点</text>
+<rect x="360" y="212" width="294" height="58" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+<text x="368" y="230" font-family="monospace" font-size="10" font-weight="bold" fill="#166534">block[2] 'Skills index: ...'  静态末尾</text>
+<text x="368" y="248" font-family="monospace" font-size="10" fill="#0f766e">cache_control={'type': 'ephemeral'}</text>
+<text x="368" y="262" font-family="sans-serif" font-size="10" fill="#166534">静态前缀缓存在这里收口</text>
+<rect x="360" y="278" width="294" height="94" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="368" y="296" font-family="monospace" font-size="10" font-weight="bold" fill="#166534">block[3] '\n\n&lt;agent_memory&gt;\n...'</text>
+<text x="368" y="314" font-family="monospace" font-size="10" fill="#334155">global/AGENTS.md + project/AGENTS.md</text>
+<text x="368" y="332" font-family="monospace" font-size="10" fill="#0f766e">cache_control={'type': 'ephemeral'}</text>
+<text x="368" y="350" font-family="sans-serif" font-size="10" fill="#166534">记忆块末尾第二个断点（记忆在后）</text>
+<text x="368" y="366" font-family="sans-serif" font-size="10" fill="#475569">正文注释已剥离，前缀自动补 '\n\n'</text>
+<text x="360" y="398" font-family="sans-serif" font-size="11" font-weight="bold" fill="#166534">断点位置：[2, 3]；记忆更新只影响 block[3] 之后</text>
+<rect x="14" y="426" width="652" height="60" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+<text x="26" y="446" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">结论：静态块在前、动态记忆块在后，两个断点把「不变的静态前缀」与「会变的记忆」切开</text>
+<text x="26" y="466" font-family="monospace" font-size="10" fill="#1e3a8a">记忆更新后静态前缀 block[0..2] 未变: True ｜ 记忆块 block[3] 未变: False</text>
+</svg>
