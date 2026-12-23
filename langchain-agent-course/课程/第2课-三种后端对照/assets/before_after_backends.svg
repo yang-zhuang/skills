@@ -1,0 +1,28 @@
+<svg viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg">
+<text x="10" y="24" font-size="15" font-weight="bold" fill="#1f2937">第1课 → 第2课：记忆从「进程内变量」到「三种真实后端」</text>
+<rect x="10" y="40" width="320" height="340" rx="10" fill="#f1f3f5" stroke="#94a3b8" stroke-width="2"/>
+<text x="24" y="66" font-size="13" font-weight="bold" fill="#64748b">BEFORE：第1课 memory_contents</text>
+<text x="24" y="90" font-size="11" fill="#64748b">Python 进程内变量 dict；磁盘 AGENTS.md 仍在</text>
+<rect x="24" y="104" width="292" height="62" rx="6" fill="#e7ebf0" stroke="#94a3b8"/>
+<text x="36" y="128" font-size="11" fill="#475569">memory_contents = {path: cleaned}</text>
+<text x="36" y="150" font-size="11" fill="#475569">进程退出 → 变量随进程消失</text>
+<text x="24" y="196" font-size="12" font-weight="bold" fill="#64748b">新进程读同一路径的真实结果</text>
+<text x="24" y="220" font-size="11" fill="#64748b">内存态 read: None</text>
+<text x="24" y="244" font-size="11" fill="#64748b">没有写入持久层，重启只能重新读源文件</text>
+<text x="24" y="292" font-size="11" font-weight="bold" fill="#64748b">三问答案：进程结束不在 / 重启读不到</text>
+<text x="24" y="314" font-size="11" fill="#64748b">跨线程仅同进程 dict 可见</text>
+<text x="24" y="346" font-size="11" fill="#64748b">缺口：谁管读写、存哪、跨不跨会话？</text>
+<rect x="350" y="40" width="320" height="340" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="364" y="66" font-size="13" font-weight="bold" fill="#1e3a8a">AFTER：同一套读写逻辑 × 三种后端</text>
+<text x="364" y="90" font-size="11" fill="#1e3a8a">demo_backends.py --child 新进程真实输出</text>
+<rect x="364" y="104" width="292" height="40" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="376" y="129" font-size="11" fill="#7f1d1d">内存态 read: None（进程结束即失）</text>
+<rect x="364" y="152" width="292" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+<text x="376" y="177" font-size="11" fill="#14532d">真实磁盘 read: '# 会议纪要偏好...'（仍在）</text>
+<rect x="364" y="200" width="292" height="40" rx="6" fill="#dbeafe" stroke="#2563eb"/>
+<text x="376" y="225" font-size="11" fill="#1e3a8a">Store read: '# 会议纪要偏好...'（仍在）</text>
+<text x="364" y="270" font-size="12" font-weight="bold" fill="#1e3a8a">真实两个线程（线程1写，线程2读）</text>
+<text x="364" y="292" font-size="11" fill="#1e3a8a">线程2 读线程1写的Store: True</text>
+<text x="364" y="314" font-size="11" fill="#1e3a8a">线程2 默认命名空间看不到用户2: True</text>
+<text x="364" y="346" font-size="11" font-weight="bold" fill="#1e3a8a">结论：持久化与共享范围由后端决定</text>
+</svg>

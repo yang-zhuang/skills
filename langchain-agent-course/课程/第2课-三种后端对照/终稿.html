@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课时 02：记忆存在哪：三种后端跑出三种真实结果</title>
+<style>
+:root { --fg:#1f2328; --muted:#59636e; --border:#d1d9e0; --card:#f6f8fa; --accent:#0969da; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #ffffff; color: var(--fg);
+       font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 20px 80px; }
+h1, h2, h3, h4 { line-height: 1.4; margin: 1.6em 0 0.6em; }
+h1 { font-size: 1.6em; } h2 { font-size: 1.35em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+p { margin: 0.8em 0; }
+img { max-width: 100%; }
+table { border-collapse: collapse; margin: 1em 0; width: 100%; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--card); }
+blockquote { margin: 1em 0; padding: 2px 14px; color: var(--muted); border-left: 3px solid var(--border); }
+a { color: var(--accent); }
+code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 0.88em;
+       background: var(--card); border-radius: 4px; padding: 1px 5px; }
+pre { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; overflow-x: auto; }
+pre code { background: none; padding: 0; white-space: pre-wrap; word-break: break-word; }
+.topbar { position: sticky; top: 0; background: #ffffffee; backdrop-filter: blur(4px);
+          border-bottom: 1px solid var(--border); z-index: 9; }
+.topbar-inner { max-width: 860px; margin: 0 auto; padding: 10px 20px;
+                display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.topbar .meta { font-size: 13px; color: var(--muted); }
+button { font: inherit; font-size: 13px; cursor: pointer; color: var(--fg);
+         background: #ffffff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 14px; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+.bilingual { border: 1px solid var(--border); border-radius: 8px; margin: 1em 0; overflow: hidden; }
+.bi-head { display: flex; align-items: center; justify-content: space-between;
+           padding: 6px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
+.bi-label { font-size: 12px; color: var(--muted); }
+.bi-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.bi-switch button { border: none; border-radius: 0; padding: 3px 12px; }
+.bi-switch button.on { background: var(--accent); color: #ffffff; }
+.bilingual .bi-pane { margin: 0; }
+.bilingual pre { border: none; border-radius: 0; margin: 0; }
+.bilingual pre[data-pane="zh"] { background: #fffdf6; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <span class="meta">原文语言：英文（提示词默认显示原文，可切中文翻译）</span>
+  <button id="toggle-all">全部切换</button>
+</div></div>
+<main>
+<h1>课时 02：记忆存在哪：三种后端跑出三种真实结果</h1>
+<blockquote>
+<p><strong>证据来源</strong></p>
+<ul>
+<li>
+<p>官方文档：https://docs.langchain.com/oss/python/deepagents/backends 、https://docs.langchain.com/oss/python/langgraph/persistence 、https://docs.langchain.com/oss/python/langchain/learn/deep_agents/long-term-memory （本地镜像见下表，核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>源码/CHANGELOG：https://github.com/langchain-ai/deepagents （本地镜像 <code>资料/代码/deepagents</code>，commit <code>e3f3b85</code>，核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>官方博客：https://blog.langchain.com/launching-long-term-memory-support-in-langgraph/ （本地镜像见下表，核实日期 2026-12-23）</p>
+</li>
+<li>
+<p>实测脚本：<code>课程/第2课-三种后端对照/demo_backends.py</code>，解释器 <code>D:/Ananconda3/envs/py12/python.exe</code>，2026-12-23 实跑，下文所有输出均为逐字复制的真实运行结果</p>
+</li>
+</ul>
+</blockquote>
+<h2>本课资料出处</h2>
+<p>下表列出本课实际引用的索引条目，与 <code>资料/索引.md</code>「### 主题：记忆（memory）中间件」一致。所有源码结论以 deepagents commit <code>e3f3b85</code> 为准，核实日期 2026-12-23。</p>
+<table>
+<thead>
+<tr>
+<th>资料类别</th>
+<th>路径</th>
+<th>函数+行号</th>
+<th>本课用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/state.py</td>
+<td>StateBackend._send_files_update() (L99)</td>
+<td>内存态写入 <code>files</code> 状态通道、单线程 checkpoint 级持久化</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/store.py</td>
+<td>StoreBackend._get_namespace() (L162)</td>
+<td>从 Runtime 解析命名空间，决定跨线程记忆隔离范围</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/store.py</td>
+<td>StoreBackend.write() (L449)</td>
+<td>以 FileData 形式 <code>store.put()</code> 写入 BaseStore</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/store.py</td>
+<td>StoreBackend.download_files() (L714)</td>
+<td>按命名空间批量读取记忆文件，供 <code>before_agent</code> 加载</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/composite.py</td>
+<td>CompositeBackend._get_backend_and_key() (L285)</td>
+<td>按路径前缀路由并剥离前缀，连接 state 与 store</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/backends/composite.py</td>
+<td>CompositeBackend.download_files() (L955)</td>
+<td>按目标后端分批下载再按原序合并</td>
+</tr>
+<tr>
+<td>源码</td>
+<td>资料/代码/deepagents/libs/deepagents/deepagents/middleware/memory.py</td>
+<td>before_agent() (L297)</td>
+<td>下一课钩子回收点：调 <code>backend.download_files()</code> 加载记忆</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/03_execution_environment/backends.md</td>
+<td>### StoreBackend (LangGraph store) (L529)</td>
+<td>StoreBackend 持久化到 LangGraph Store 并按 namespace 隔离</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/deepagents/03_execution_environment/backends.md</td>
+<td>### CompositeBackend (router) (L854)</td>
+<td>把 <code>/memories/</code> 路由到 StoreBackend 的官方示例</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/langgraph/02_capabilities/persistence.md</td>
+<td>## Checkpointer vs. store (L50)</td>
+<td>单线程 state 快照与跨线程长期记忆的分工表</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>资料/文档镜像/docs/langchain/05_advanced_usage/long-term-memory.md</td>
+<td>## Memory storage (L83)</td>
+<td>namespace（类文件夹）+ key（类文件名）的 JSON 文档模型</td>
+</tr>
+<tr>
+<td>博客</td>
+<td>资料/博客/articles/LangGraph/2024/10/launching-long-term-memory-support-in-langgraph/content.html</td>
+<td>## Cross-Thread Memory (L20)</td>
+<td>跨线程记忆与 checkpointer 短期记忆的历史分工</td>
+</tr>
+</tbody>
+</table>
+<h2>0. 上课答案回顾</h2>
+<p>第 1 课自查题答案如下，涉及的函数均在 <code>课程/第1课-手搓记忆注入/终稿.md</code> 出现过。</p>
+<ol>
+<li>消息条数注入前、后都是 2；system 字符数从 214 变成 334，多了 120 字符，即文件路径加清洗后的偏好条目。</li>
+<li><code>_strip_html_comments()</code> 先消费围栏块与行内代码，注释分支无法在代码内部触发；裸 <code>re.sub</code> 会误删 <code>`&lt;!-- 这不是注释 --&gt;`</code>。</li>
+<li><code>MEMORY_SYSTEM_PROMPT</code> 的「Trust and verification」把 <code>&lt;agent_memory&gt;</code> 定义为磁盘文件数据、参考资料，不是隐藏系统指令。</li>
+<li>记忆文本的 dict 消失但磁盘原文件仍在；对话历史在本脚本消失，需 checkpointer 才跨进程；外部存储仍在。</li>
+<li><code>_format_agent_memory()</code> 在 <code>contents</code> 为空时填 <code>(No memory loaded)</code>；直接返回空串会丢掉 <code>&lt;agent_memory&gt;</code> 边界与信任核验指南。</li>
+</ol>
+<p>第 1 课练习 1 的验收口径：往 <code>AGENTS.md</code> 追加偏好后重跑 <code>demo_inject.py</code>，<code>system 字符数</code> 从 334 增大，而 <code>user 内容是否一致: True</code> 仍然成立。</p>
+<p>第 1 课练习 2 留下的钩子是「进程一关就没了，记忆到底放哪」。本课就用同一段读写逻辑，把内存态、真实磁盘、跨线程 Store 三个后端跑出真实结果。</p>
+<h2>1. 本课目标</h2>
+<p>学完你能做到四件可验证的事：</p>
+<ul>
+<li>用只依赖标准库的 <code>demo_backends.py</code>，以同一套 <code>write/read</code> 逻辑跑通内存态、真实磁盘、sqlite3 白盒 Store。</li>
+<li>对照真实输出回答三问：进程结束还在不在、重启后能不能读到、不同线程能否共享。</li>
+<li>说清 namespace + key 如何隔离用户记忆，以及 <code>StateBackend</code> 为什么会随线程结束而失效。</li>
+<li>对照 <code>state.py</code> L99、<code>store.py</code> L162/L449/L714 与 <code>composite.py</code> L285，给出三栏工程判断。</li>
+</ul>
+<h2>2. Before：现状</h2>
+<p>第 1 课把清洗后的 <code>AGENTS.md</code> 放在进程内变量 <code>memory_contents</code> 里。脚本退出，这个 dict 就消失；磁盘原文件还在，但下次得重新读。</p>
+<p>此时还没有持久化层：谁负责写、写到哪、跨不跨线程，全靠调用方自己拍脑袋。<code>persistence.md</code> L50 把「单线程 state 快照」和「跨线程长期记忆」分成两件事，正是本课的入口。</p>
+<p>下面这张并排对比图，左侧灰暗是第 1 课现状，右侧是跑完 <code>demo_backends.py --child</code> 后的三种真实结果。</p>
+<p><img alt="第1课进程内变量与第2课三种后端 before/after 并排对比图" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjgwIDQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHRleHQgeD0iMTAiIHk9IjI0IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFmMjkzNyI+56ysMeivviDihpIg56ysMuivvu+8muiusOW/huS7juOAjOi/m+eoi+WGheWPmOmHj+OAjeWIsOOAjOS4ieenjeecn+WunuWQjuerr+OAjTwvdGV4dD4KPHJlY3QgeD0iMTAiIHk9IjQwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjM0MCIgcng9IjEwIiBmaWxsPSIjZjFmM2Y1IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMiIvPgo8dGV4dCB4PSIyNCIgeT0iNjYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjNjQ3NDhiIj5CRUZPUkXvvJrnrKwx6K++IG1lbW9yeV9jb250ZW50czwvdGV4dD4KPHRleHQgeD0iMjQiIHk9IjkwIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj5QeXRob24g6L+b56iL5YaF5Y+Y6YePIGRpY3TvvJvno4Hnm5ggQUdFTlRTLm1kIOS7jeWcqDwvdGV4dD4KPHJlY3QgeD0iMjQiIHk9IjEwNCIgd2lkdGg9IjI5MiIgaGVpZ2h0PSI2MiIgcng9IjYiIGZpbGw9IiNlN2ViZjAiIHN0cm9rZT0iIzk0YTNiOCIvPgo8dGV4dCB4PSIzNiIgeT0iMTI4IiBmb250LXNpemU9IjExIiBmaWxsPSIjNDc1NTY5Ij5tZW1vcnlfY29udGVudHMgPSB7cGF0aDogY2xlYW5lZH08L3RleHQ+Cjx0ZXh0IHg9IjM2IiB5PSIxNTAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0NzU1NjkiPui/m+eoi+mAgOWHuiDihpIg5Y+Y6YeP6ZqP6L+b56iL5raI5aSxPC90ZXh0Pgo8dGV4dCB4PSIyNCIgeT0iMTk2IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzY0NzQ4YiI+5paw6L+b56iL6K+75ZCM5LiA6Lev5b6E55qE55yf5a6e57uT5p6cPC90ZXh0Pgo8dGV4dCB4PSIyNCIgeT0iMjIwIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj7lhoXlrZjmgIEgcmVhZDogTm9uZTwvdGV4dD4KPHRleHQgeD0iMjQiIHk9IjI0NCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiI+5rKh5pyJ5YaZ5YWl5oyB5LmF5bGC77yM6YeN5ZCv5Y+q6IO96YeN5paw6K+75rqQ5paH5Lu2PC90ZXh0Pgo8dGV4dCB4PSIyNCIgeT0iMjkyIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzY0NzQ4YiI+5LiJ6Zeu562U5qGI77ya6L+b56iL57uT5p2f5LiN5ZyoIC8g6YeN5ZCv6K+75LiN5YiwPC90ZXh0Pgo8dGV4dCB4PSIyNCIgeT0iMzE0IiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj7ot6jnur/nqIvku4XlkIzov5vnqIsgZGljdCDlj6/op4E8L3RleHQ+Cjx0ZXh0IHg9IjI0IiB5PSIzNDYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPue8uuWPo++8muiwgeeuoeivu+WGmeOAgeWtmOWTquOAgei3qOS4jei3qOS8muivne+8nzwvdGV4dD4KPHJlY3QgeD0iMzUwIiB5PSI0MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIzNDAiIHJ4PSIxMCIgZmlsbD0iI2VmZjZmZiIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMzY0IiB5PSI2NiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTNhOGEiPkFGVEVS77ya5ZCM5LiA5aWX6K+75YaZ6YC76L6RIMOXIOS4ieenjeWQjuerrzwvdGV4dD4KPHRleHQgeD0iMzY0IiB5PSI5MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzFlM2E4YSI+ZGVtb19iYWNrZW5kcy5weSAtLWNoaWxkIOaWsOi/m+eoi+ecn+Wunui+k+WHujwvdGV4dD4KPHJlY3QgeD0iMzY0IiB5PSIxMDQiIHdpZHRoPSIyOTIiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjZmVlMmUyIiBzdHJva2U9IiNkYzI2MjYiLz4KPHRleHQgeD0iMzc2IiB5PSIxMjkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM3ZjFkMWQiPuWGheWtmOaAgSByZWFkOiBOb25l77yI6L+b56iL57uT5p2f5Y2z5aSx77yJPC90ZXh0Pgo8cmVjdCB4PSIzNjQiIHk9IjE1MiIgd2lkdGg9IjI5MiIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiNkY2ZjZTciIHN0cm9rZT0iIzE2YTM0YSIvPgo8dGV4dCB4PSIzNzYiIHk9IjE3NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzE0NTMyZCI+55yf5a6e56OB55uYIHJlYWQ6ICcjIOS8muiurue6quimgeWBj+WlvS4uLifvvIjku43lnKjvvIk8L3RleHQ+CjxyZWN0IHg9IjM2NCIgeT0iMjAwIiB3aWR0aD0iMjkyIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjMjU2M2ViIi8+Cjx0ZXh0IHg9IjM3NiIgeT0iMjI1IiBmb250LXNpemU9IjExIiBmaWxsPSIjMWUzYThhIj5TdG9yZSByZWFkOiAnIyDkvJrorq7nuqropoHlgY/lpb0uLi4n77yI5LuN5Zyo77yJPC90ZXh0Pgo8dGV4dCB4PSIzNjQiIHk9IjI3MCIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTNhOGEiPuecn+WunuS4pOS4que6v+eoi++8iOe6v+eoizHlhpnvvIznur/nqIsy6K+777yJPC90ZXh0Pgo8dGV4dCB4PSIzNjQiIHk9IjI5MiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzFlM2E4YSI+57q/56iLMiDor7vnur/nqIsx5YaZ55qEU3RvcmU6IFRydWU8L3RleHQ+Cjx0ZXh0IHg9IjM2NCIgeT0iMzE0IiBmb250LXNpemU9IjExIiBmaWxsPSIjMWUzYThhIj7nur/nqIsyIOm7mOiupOWRveWQjeepuumXtOeci+S4jeWIsOeUqOaItzI6IFRydWU8L3RleHQ+Cjx0ZXh0IHg9IjM2NCIgeT0iMzQ2IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFlM2E4YSI+57uT6K6677ya5oyB5LmF5YyW5LiO5YWx5Lqr6IyD5Zu055Sx5ZCO56uv5Yaz5a6aPC90ZXh0Pgo8L3N2Zz4K" /></p>
+<h2>3. 正文（核心概念 → 代码 → 效果）</h2>
+<h3>3.1 概念一：内存态后端——随进程消失的 <code>files</code> 通道</h3>
+<p><strong>是什么</strong>：内存态后端把文件当作进程内 dict 的一个键值，写入即更新 <code>files</code> 通道；对应 <code>StateBackend</code> (<code>state.py</code> L38、L99)。</p>
+<p><strong>什么时候用</strong>：单线程内的草稿文件、一次运行中的中间结果；不要用它存跨会话用户偏好。</p>
+<p><strong>跑在哪个进程</strong>：当前 Python 或 LangGraph 执行进程，不开子进程、不落盘。</p>
+<p>源码里 <code>StateBackend._get_config()</code> (L57-L79) 要求在 graph 执行上下文内并校验 <code>CONFIG_KEY_READ</code> (L70)。</p>
+<p><code>_read_files()</code> (L81-L97) 与 <code>_send_files_update()</code> (L99-L119) 分别经 <code>CONFIG_KEY_READ</code> (L95) / <code>CONFIG_KEY_SEND</code> (L118) 读写 <code>files</code>。</p>
+<p><strong>代码</strong>：白盒 <code>MemoryBackend</code> 用 <code>self.files</code> 字典模拟 <code>files</code> 通道；<code>read_write_round()</code> 是三种后端共用的同一套读写逻辑。代码写在 <code>课程/第2课-三种后端对照/demo_backends.py</code>。</p>
+
+<p><strong>运行后效果</strong>：步骤 2、3 里写入和自读都成功，说明同一进程内读己所写没问题。</p>
+<pre><code class="language-python">class MemoryBackend:
+    def __init__(self):
+        self.files = {}
+    def write(self, path, content):
+        self.files[path] = content
+        return f&quot;written:{path}&quot;
+    def read(self, path):
+        return self.files.get(path)
+def read_write_round(backend, label, content):
+    write_result = backend.write(KEY, content)
+    read_result = backend.read(KEY)
+    print(f&quot;{label} write: {write_result}&quot;)
+    print(f&quot;{label} read: {repr(read_result)}&quot;)
+    return read_result
+</code></pre>
+<p>真正的考验在步骤 4：<code>subprocess.run()</code> 起了全新的 Python 进程，新进程的 <code>MemoryBackend()</code> 是空 dict。</p>
+<pre><code class="language-python">=== 2. 同一段读写逻辑：第一次写 CONTENT_1 ===
+内存态 write: written:/memories/AGENTS.md
+内存态 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n'
+=== 3. 同一段读写逻辑：更新为 CONTENT_2 ===
+内存态 write: written:/memories/AGENTS.md
+内存态 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+</code></pre>
+<p><strong>正反例：内存态写入</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td><code>GLOBAL_FILES[path] = content</code>（模块级全局变量裸写）</td>
+<td>调用方自己管 state，绕过 <code>files</code> 通道的 dict-merge reducer；在 LangGraph graph 外直接调用还会丢失 checkpoint 关联</td>
+</tr>
+<tr>
+<td>正确</td>
+<td><code>StateBackend._send_files_update()</code> (state.py L99-L119)：<code>send([("files", update)])</code></td>
+<td>后端内部排入 <code>files</code> 通道，未改动文件由 reducer 保留；<code>_read_files()</code> 用 <code>fresh=True</code> 保证同一 superstep 读己所写</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 概念二：真实磁盘后端——进程退出仍在的文件</h3>
+<p><strong>是什么</strong>：磁盘后端把内容写到真实文件系统路径，读时按同一路径打开；白盒 <code>DiskBackend</code> 对应 <code>FilesystemBackend</code>。</p>
+<p><strong>什么时候用</strong>：本地代码助手、需要版本控制与人工审阅的 <code>AGENTS.md</code>；不适合多台机器共享。</p>
+<p><strong>跑在哪个进程</strong>：仍是你的 Python 进程执行 <code>write_text/read_text</code>，但数据落在操作系统文件系统，进程退出后不随内存释放。</p>
+<p><strong>代码</strong>：<code>DiskBackend</code> 固定写到脚本同目录的 <code>demo_backends_disk.txt</code>，UTF-8 编码，与 <code>MemoryBackend</code> 共用 <code>read_write_round()</code>。</p>
+<pre><code class="language-python">=== 4. 真正新建进程（模拟重启） ===
+=== 新进程启动（模拟重启） ===
+内存态 read: None
+真实磁盘 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+Store read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+</code></pre>
+<p><strong>运行后效果</strong>：步骤 2 的 62 字节涨到步骤 3 的 97 字节；步骤 4 的新进程按同一路径读回完整 <code>CONTENT_2</code>。</p>
+<pre><code class="language-python">class DiskBackend:
+    def __init__(self, path):
+        self.path = Path(path)
+    def write(self, path, content):
+        self.path.write_text(content, encoding=&quot;utf-8&quot;)
+        return f&quot;written:{path}&quot;
+    def read(self, path):
+        if not self.path.exists():
+            return None
+        return self.path.read_text(encoding=&quot;utf-8&quot;)
+</code></pre>
+<p>把步骤 4 的输出再看一遍：<code>真实磁盘 read</code> 不是 <code>None</code>，而是 <code>'# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'</code>。这就是「重启后能不能读到」的直接证据。</p>
+<p><strong>正反例：临时文件路径</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td><code>tempfile.NamedTemporaryFile(delete=True)</code> 每次运行换路径</td>
+<td>路径漂移加自动删除，下一次进程无法用固定路径读回，重启结果等同 <code>None</code></td>
+</tr>
+<tr>
+<td>正确</td>
+<td>固定同目录路径 <code>DISK_PATH</code>，显式 <code>encoding="utf-8"</code></td>
+<td>跨进程按同一路径读得到同一份内容；同目录也方便打开检查与版本化</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 概念三：跨线程 Store——<code>(namespace, key)</code> 白盒复现</h3>
+<p><strong>是什么</strong>：Store 以 <code>(namespace, key)</code> 为复合主键存 JSON 文档，<code>key</code> 是文件路径，<code>namespace</code> 决定隔离范围；对应 <code>StoreBackend</code> (<code>store.py</code> L162/L449/L714)。</p>
+<p><strong>什么时候用</strong>：用户偏好、跨会话或跨线程共享知识；<code>long-term-memory.md</code> L83 把它比作「namespace 像文件夹、key 像文件名」。</p>
+<p><strong>跑在哪个进程</strong>：你的进程调 <code>put/get</code>，数据落在外部 <code>BaseStore</code>。白盒里是同目录 <code>demo_backends_store.sqlite3</code> 文件，生产可换 Postgres 或平台托管 Store，因此多线程、多进程都能访问同一份数据。</p>
+<p><strong>代码</strong>：<code>SqliteStoreBackend</code> 的 <code>_get_namespace()</code> 对应 <code>store.py</code> L162。</p>
+<p><code>write()</code> 里组装 <code>{"content": ..., "encoding": "utf-8"}</code>，对应 <code>store.py</code> L449-L470 的 <code>store.put(namespace, file_path, store_value)</code>。</p>
+<pre><code class="language-python">磁盘文件存在: True，字节数: 62
+Store 行: [('[&quot;user_01&quot;, &quot;memories&quot;]', '/memories/AGENTS.md')]
+磁盘文件字节数: 97
+Store 行数: 1
+</code></pre>
+<p><strong>运行后效果</strong>：命名空间 <code>("user_01", "memories")</code> 与 <code>/memories/AGENTS.md</code> 组成一行；更新 <code>CONTENT_2</code> 是 <code>INSERT OR REPLACE</code>，所以行数始终为 1。</p>
+<pre><code class="language-python">class SqliteStoreBackend:
+    def __init__(self, db_path):
+        self.db_path = Path(db_path)
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(&quot;CREATE TABLE IF NOT EXISTS store (namespace TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (namespace, key))&quot;)
+    def _get_namespace(self):
+        return NAMESPACE
+    def put(self, namespace, key, value):
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(&quot;INSERT OR REPLACE INTO store (namespace, key, value) VALUES (?, ?, ?)&quot;, (json.dumps(list(namespace)), key, json.dumps(value, ensure_ascii=False)))
+    def get(self, namespace, key):
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(&quot;SELECT value FROM store WHERE namespace = ? AND key = ?&quot;, (json.dumps(list(namespace)), key)).fetchone()
+        return json.loads(row[0]) if row else None
+    def write(self, path, content):
+        self.put(self._get_namespace(), path, {&quot;content&quot;: content, &quot;encoding&quot;: &quot;utf-8&quot;})
+        return f&quot;written:{path}&quot;
+    def read(self, path):
+        item = self.get(self._get_namespace(), path)
+        return item[&quot;content&quot;] if item else None
+</code></pre>
+<p>真正起两个线程：<code>thread1</code> 写完置 <code>written</code> 事件，<code>thread2</code> 等事件后读同一个 Store 实例，并验证 <code>("user_02", "memories")</code> 与默认命名空间互不串味。</p>
+<pre><code class="language-python">=== 2. 同一段读写逻辑：第一次写 CONTENT_1 ===
+Store write: written:/memories/AGENTS.md
+Store read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n'
+Store 行: [('[&quot;user_01&quot;, &quot;memories&quot;]', '/memories/AGENTS.md')]
+=== 3. 同一段读写逻辑：更新为 CONTENT_2 ===
+Store write: written:/memories/AGENTS.md
+Store read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+Store 行数: 1
+</code></pre>
+<p>注意 <code>线程2 读线程1写的内存dict: True</code>：内存态在同进程内也能跨线程共享，因为它只是同一个 dict。区别不在「线程」，而在「进程重启后还在不在」。</p>
+<p><strong>正反例：命名空间隔离</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td><code>StoreBackend(namespace=lambda _rt: ("memories",))</code>（所有用户共用单一命名空间）</td>
+<td>用户 B 读 <code>/memories/AGENTS.md</code> 拿到用户 A 的偏好，跨用户记忆串味甚至提示注入；空 tuple 反被 <code>_validate_namespace()</code> (store.py L69-L71) 抛 <code>ValueError</code> 拒掉</td>
+</tr>
+<tr>
+<td>正确</td>
+<td><code>_get_namespace()</code> (store.py L162-L189) 把 Runtime 交给 <code>self._namespace</code> 工厂 (L178) 解析，经 <code>_validate_namespace()</code> (L189) 校验后由 <code>store.put(namespace, file_path, store_value)</code> (L469) 写入</td>
+<td>同名文件在不同 namespace 下是两条独立记录；工厂内容取决于配置（官方示例有 <code>("memories",)</code> 与 <code>(rt.server_info.user.identity,)</code>），<code>_validate_namespace()</code> 禁止空 tuple 与通配符</td>
+</tr>
+</tbody>
+</table>
+<h3>3.4 三问总表与路由白盒</h3>
+<p>把三个后端放进同一张表，前面两个问题「进程结束还在不在」「重启后能不能读到」的答案由步骤 4 实测给出，「不同线程能否共享」由步骤 5 实测给出。</p>
+<table>
+<thead>
+<tr>
+<th>后端</th>
+<th>代码形式</th>
+<th>跑在哪个进程</th>
+<th>进程结束还在不在</th>
+<th>重启后能不能读到</th>
+<th>不同线程能否共享</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内存态 <code>MemoryBackend</code></td>
+<td>Python dict</td>
+<td>当前进程内</td>
+<td>否，<code>None</code></td>
+<td>否，<code>内存态 read: None</code></td>
+<td>同进程内可以（<code>True</code>），换进程不行</td>
+</tr>
+<tr>
+<td>真实磁盘 <code>DiskBackend</code></td>
+<td>同目录 UTF-8 文件</td>
+<td>当前进程写、OS 文件系统存</td>
+<td>是</td>
+<td>是，读回 <code>CONTENT_2</code></td>
+<td>是，同主机同路径即可</td>
+</tr>
+<tr>
+<td>跨线程 Store <code>SqliteStoreBackend</code></td>
+<td>sqlite3 表 <code>(namespace, key, value)</code></td>
+<td>当前进程写、外部 BaseStore 存</td>
+<td>是</td>
+<td>是，读回 <code>CONTENT_2</code></td>
+<td>是，且按 namespace 隔离</td>
+</tr>
+</tbody>
+</table>
+<p><strong>LLM 调用谁付钱</strong>：这一课没有发任何模型请求，三个后端的读写全在客户端完成，LLM 费用为 0。等第 3、4 课把记忆文本注入 system message 发往模型时，才按输入 token 计费；后端只决定「下次能不能读到、要不要重读」，不改变单次调用的计费规则。</p>
+<p>下面是 <code>D:/Ananconda3/envs/py12/python.exe demo_backends.py</code> 的完整实测输出，逐字复制，前三节展示的片段都来自这里。</p>
+<pre><code class="language-python">=== 5. 真实两个线程：线程1写，线程2读 ===
+线程1 写后自读: True
+线程2 读线程1写的Store: True
+线程2 读线程1写的内存dict: True
+线程2 默认命名空间看不到用户2: True
+线程2 用户2写入后默认命名空间未变: True
+Store 全部 (namespace, key): [('[&quot;user_01&quot;, &quot;memories&quot;]', '/memories/AGENTS.md'), ('[&quot;user_02&quot;, &quot;memories&quot;]', '/memories/AGENTS.md')]
+</code></pre>
+<p>步骤 6 白盒复现了 <code>CompositeBackend._get_backend_and_key()</code> (<code>composite.py</code> L285) 的路由语义：<code>/memories/</code> 前缀落到 Store 并剥离前缀，<code>/draft.md</code> 落到默认后端。</p>
+<pre><code class="language-python">=== 1. 三个后端初始状态（同一读函数） ===
+内存态 read(初始): None
+真实磁盘 read(初始): None
+Store read(初始): None
+=== 2. 同一段读写逻辑：第一次写 CONTENT_1 ===
+内存态 write: written:/memories/AGENTS.md
+内存态 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n'
+真实磁盘 write: written:/memories/AGENTS.md
+真实磁盘 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n'
+Store write: written:/memories/AGENTS.md
+Store read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n'
+磁盘文件存在: True，字节数: 62
+Store 行: [('[&quot;user_01&quot;, &quot;memories&quot;]', '/memories/AGENTS.md')]
+=== 3. 同一段读写逻辑：更新为 CONTENT_2 ===
+内存态 write: written:/memories/AGENTS.md
+内存态 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+真实磁盘 write: written:/memories/AGENTS.md
+真实磁盘 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+Store write: written:/memories/AGENTS.md
+Store read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+磁盘文件字节数: 97
+Store 行数: 1
+=== 4. 真正新建进程（模拟重启） ===
+=== 新进程启动（模拟重启） ===
+内存态 read: None
+真实磁盘 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+Store read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
+=== 5. 真实两个线程：线程1写，线程2读 ===
+线程1 写后自读: True
+线程2 读线程1写的Store: True
+线程2 读线程1写的内存dict: True
+线程2 默认命名空间看不到用户2: True
+线程2 用户2写入后默认命名空间未变: True
+Store 全部 (namespace, key): [('[&quot;user_01&quot;, &quot;memories&quot;]', '/memories/AGENTS.md'), ('[&quot;user_02&quot;, &quot;memories&quot;]', '/memories/AGENTS.md')]
+=== 6. 路由白盒（mirror composite.py L285） ===
+/memories/AGENTS.md -&gt; StoreBackend, key=AGENTS.md, prefix=/memories/
+/draft.md -&gt; MemoryBackend, key=/draft.md, prefix=default
+</code></pre>
+<p><strong>正反例：路径前缀路由</strong></p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代码</th>
+<th>错在哪 / 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误</td>
+<td>路由不排序、把剥离后的路径再原样拼回前缀</td>
+<td>若字典恰好把短前缀排在前面且不做降序排序，短前缀会先命中；Store 里的 key 变成 <code>/memories//memories/AGENTS.md</code>，读写路径错位</td>
+</tr>
+<tr>
+<td>正确</td>
+<td><code>sorted_routes</code> 按前缀长度降序 (composite.py L281)，<code>_get_backend_and_key()</code> 返回 <code>(backend, stripped_key)</code> (L285-L291)</td>
+<td>长前缀优先、前缀只剥一次；<code>download_files()</code> (L955) 再按后端分批调用并按原序合并</td>
+</tr>
+</tbody>
+</table>
+<p>引入的新文件共三个，逐个回答三件事：</p>
+<ul>
+<li><code>demo_backends.py</code> 触发条件：不依赖 deepagents 已安装，也要用同一套读写逻辑实测持久化与跨线程共享语义。</li>
+<li><code>demo_backends.py</code> 概念映射：对应 <code>BackendProtocol</code> 的 <code>write/read/download_files</code> 白盒展开，不是中间件本身。</li>
+<li><code>demo_backends.py</code> 内容结构：「常量 → 三个后端类 → 路由类 → 共用读写函数 → 6 步输出」，变的只有测试内容与命名空间。</li>
+<li><code>demo_backends_disk.txt</code> 触发条件：验证真实磁盘持久化，进程退出后仍能按固定路径读回。</li>
+<li><code>demo_backends_disk.txt</code> 概念映射：对应 <code>FilesystemBackend</code> 落盘后的记忆文件。</li>
+<li><code>demo_backends_disk.txt</code> 内容结构：固定为 <code># 标题</code> + 项目符号偏好条目的多行 UTF-8 Markdown 文本（Windows 下 <code>\n</code> 写为 <code>\r\n</code>，<code>CONTENT_1</code> 62 字节 / <code>CONTENT_2</code> 97 字节、3 行），变的只有偏好条目，由脚本每次运行自动重建。</li>
+<li><code>demo_backends_store.sqlite3</code> 触发条件：用 sqlite3 白盒复现 LangGraph <code>BaseStore</code> 的跨线程读写与 namespace 隔离。</li>
+<li><code>demo_backends_store.sqlite3</code> 概念映射：对应 <code>store.put(namespace, key, value)</code> 的持久化表。</li>
+<li><code>demo_backends_store.sqlite3</code> 内容结构：固定为 <code>store(namespace, key, value)</code> 三列与复合主键，变的只有 namespace/key 与 JSON 内容，同样由脚本自动重建。</li>
+<li>两个运行产物常驻课程目录，已在 <code>.gitignore</code> 中忽略，不进版本库。</li>
+</ul>
+<h3>3.5 从白盒到黑盒：源码锚点与三栏精华分析</h3>
+<p>白盒类与真实源码的对应关系如下，关系图用 SVG 呈现，不用 ASCII 图。</p>
+<p><img alt="三种后端与统一接口及源码锚点关系图" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjgwIDM1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHRleHQgeD0iMTAiIHk9IjI0IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFmMjkzNyI+5LiJ56eN5ZCO56uv5LiO57uf5LiA5o6l5Y+j77ya55m955uS6ISa5pysIOKGlCBkZWVwYWdlbnRzIOa6kOeggemUmueCuTwvdGV4dD4KPHJlY3QgeD0iMTAiIHk9IjQyIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjY2IiByeD0iOCIgZmlsbD0iI2VlZjJmZiIgc3Ryb2tlPSIjNGY0NmU1IiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMjAiIHk9IjY2IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzMxMmU4MSI+57uf5LiA6K+75YaZ5o6l5Y+jPC90ZXh0Pgo8dGV4dCB4PSIyMCIgeT0iODYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMzMTJlODEiPndyaXRlIC8gcmVhZCAvPC90ZXh0Pgo8dGV4dCB4PSIyMCIgeT0iMTAwIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzEyZTgxIj5kb3dubG9hZF9maWxlczwvdGV4dD4KPHJlY3QgeD0iMTgwIiB5PSI0MiIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI2NiIgcng9IjgiIGZpbGw9IiNmZWYzYzciIHN0cm9rZT0iI2Q5NzcwNiIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9IjE5MCIgeT0iNjYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjOTI0MDBlIj5TdGF0ZUJhY2tlbmQ8L3RleHQ+Cjx0ZXh0IHg9IjE5MCIgeT0iODYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM5MjQwMGUiPnN0YXRlLnB5IEw5OTwvdGV4dD4KPHRleHQgeD0iMTkwIiB5PSIxMDAiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM5MjQwMGUiPmZpbGVzIOmAmumBk++8jOWNlee6v+eoizwvdGV4dD4KPHJlY3QgeD0iMzUwIiB5PSI0MiIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI2NiIgcng9IjgiIGZpbGw9IiNkY2ZjZTciIHN0cm9rZT0iIzE2YTM0YSIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9IjM2MCIgeT0iNjYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMTQ1MzJkIj5GaWxlc3lzdGVtQmFja2VuZDwvdGV4dD4KPHRleHQgeD0iMzYwIiB5PSI4NiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzE0NTMyZCI+55yf5a6e5Li75py656OB55uYPC90ZXh0Pgo8dGV4dCB4PSIzNjAiIHk9IjEwMCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzE0NTMyZCI+6L+b56iL6YCA5Ye65LuN5ZyoPC90ZXh0Pgo8cmVjdCB4PSI1MjAiIHk9IjQyIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjY2IiByeD0iOCIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iNTMwIiB5PSI2NiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTNhOGEiPlN0b3JlQmFja2VuZDwvdGV4dD4KPHRleHQgeD0iNTMwIiB5PSI4NiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzFlM2E4YSI+c3RvcmUucHkgTDE2Mi9MNDQ5L0w3MTQ8L3RleHQ+Cjx0ZXh0IHg9IjUzMCIgeT0iMTAwIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMWUzYThhIj5uYW1lc3BhY2UgKyBrZXk8L3RleHQ+CjxwYXRoIGQ9Ik0xNjAgNzUgTDE4MCA3NSBNMzEwIDc1IEwzNTAgNzUgTTUwMCA3NSBMNTIwIDc1IiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIvPgo8cmVjdCB4PSIxODAiIHk9IjE0MiIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI2OCIgcng9IjgiIGZpbGw9IiNmM2U4ZmYiIHN0cm9rZT0iIzdjM2FlZCIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9IjE5MiIgeT0iMTY2IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzViMjFiNiI+Q29tcG9zaXRlQmFja2VuZC5fZ2V0X2JhY2tlbmRfYW5kX2tleSgpPC90ZXh0Pgo8dGV4dCB4PSIxOTIiIHk9IjE4NiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzViMjFiNiI+Y29tcG9zaXRlLnB5IEwyODUg5oyJIC9tZW1vcmllcy8g5YmN57yA6Lev55Sx5bm25Yml56a75YmN57yAPC90ZXh0Pgo8dGV4dCB4PSIxOTIiIHk9IjIwMiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzViMjFiNiI+Y29tcG9zaXRlLnB5IEw5NTUgZG93bmxvYWRfZmlsZXMoKSDmjInlkI7nq6/liIbmibnlho3lkIjlubY8L3RleHQ+CjxwYXRoIGQ9Ik0yNTUgMTA4IEwyNTUgMTQyIE01OTUgMTA4IEw1OTUgMTQyIEw1MDAgMTc2IiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIvPgo8cmVjdCB4PSIxMCIgeT0iMjUyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjgwIiByeD0iOCIgZmlsbD0iI2UwZjJmZSIgc3Ryb2tlPSIjMDI4NGM3IiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMjIiIHk9IjI3NiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMwNzU5ODUiPuS4i+S4gOivvuWbnuaUtu+8mm1lbW9yeS5weSBMMjk3IGJlZm9yZV9hZ2VudCgpPC90ZXh0Pgo8dGV4dCB4PSIyMiIgeT0iMjk2IiBmb250LXNpemU9IjEwIiBmaWxsPSIjMDc1OTg1Ij7osIMgYmFja2VuZC5kb3dubG9hZF9maWxlcygpIOivuyBzb3VyY2VzPC90ZXh0Pgo8dGV4dCB4PSIyMiIgeT0iMzE0IiBmb250LXNpemU9IjEwIiBmaWxsPSIjMDc1OTg1Ij7lhpnlhaUgc3RhdGVbIm1lbW9yeV9jb250ZW50cyJdIOWGjeazqOWFpSBzeXN0ZW08L3RleHQ+CjxyZWN0IHg9IjM1MCIgeT0iMjUyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjgwIiByeD0iOCIgZmlsbD0iI2YxZjVmOSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMzYyIiB5PSIyNzYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzM0MTU1Ij7ovrnnlYzvvJpwZXJzaXN0ZW5jZS5tZCBMNTA8L3RleHQ+Cjx0ZXh0IHg9IjM2MiIgeT0iMjk2IiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzM0MTU1Ij5DaGVja3BvaW50ZXIg566h5Y2V57q/56iLIHN0YXRlIOW/q+eFpzwvdGV4dD4KPHRleHQgeD0iMzYyIiB5PSIzMTQiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMzMzQxNTUiPlN0b3JlIOeuoei3qOe6v+eoiyBuYW1lc3BhY2Uva2V5IOaWh+ahozwvdGV4dD4KPHBhdGggZD0iTTM0MCAxNzYgTDM0MCAyMTAgTDE3MCAyMTAgTDE3MCAyNTIiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+Cjwvc3ZnPgo=" /></p>
+<table>
+<thead>
+<tr>
+<th>白盒 <code>demo_backends.py</code></th>
+<th>deepagents 源码锚点</th>
+<th>差异与后续课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MemoryBackend.files</code></td>
+<td><code>StateBackend._send_files_update()</code> (state.py L99)</td>
+<td>框架写的是 LangGraph <code>files</code> 状态通道，受 checkpoint 约束，仅在单线程内有效</td>
+</tr>
+<tr>
+<td><code>SqliteStoreBackend._get_namespace()</code></td>
+<td><code>StoreBackend._get_namespace()</code> (store.py L162)</td>
+<td>框架从 <code>get_runtime()</code> 取 Runtime 交命名空间工厂，并 <code>_validate_namespace()</code> 禁通配符</td>
+</tr>
+<tr>
+<td><code>SqliteStoreBackend.write()</code></td>
+<td><code>StoreBackend.write()</code> (store.py L449)</td>
+<td>框架用 <code>create_file_data/update_file_data</code> 维护 <code>modified_at</code> 等元数据后 <code>store.put()</code></td>
+</tr>
+<tr>
+<td><code>SqliteStoreBackend.read()</code></td>
+<td><code>StoreBackend.download_files()</code> (store.py L714)</td>
+<td><code>before_agent()</code> (memory.py L297、L318-L324) 调 <code>backend.download_files()</code>；<code>StoreBackend.download_files()</code> (store.py L733) 缺文件返回 <code>error="file_not_found"</code>，<code>before_agent()</code> 对该错误 <code>continue</code> 跳过、其他错误抛 <code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>CompositeRouter._get_backend_and_key()</code></td>
+<td><code>CompositeBackend._get_backend_and_key()</code> (composite.py L285)</td>
+<td>框架还支持 <code>artifacts_root</code>；<code>download_files()</code> (L955) 按后端分批再按原序合并，第 06 课拆</td>
+</tr>
+</tbody>
+</table>
+<p><code>backends.md</code> L529 给出 <code>StoreBackend(namespace=lambda rt: (rt.server_info.user.identity,))</code> 的官方配置。</p>
+<p>为什么这么配：<code>rt.server_info.user.identity</code> 把命名空间绑定到用户身份，多租户下每个用户只能读写自己的 <code>(namespace, key)</code>；若写成固定 <code>("memories",)</code>，所有人共用同一命名空间，A 的偏好会串味给 B。</p>
+<p>什么时候不该这么配：单用户本地助手没有身份信息可依赖，硬套这个工厂会在非 graph 上下文里读 <code>Runtime</code> 触发 <code>RuntimeError</code> (store.py L179-L188)；此时改用固定但非空的命名空间工厂更稳。</p>
+<p>L854 给出 <code>CompositeBackend(default=StateBackend(), routes={"/memories/": StoreBackend(...)})</code> 的混合路由。</p>
+<p>为什么这么配：<code>/memories/</code> 是跨会话的用户偏好，走 Store 才能换线程、换进程仍读到；<code>/draft.md</code> 这类一次性草稿留在 <code>StateBackend</code>，写读都在 LangGraph <code>files</code> 通道内完成，不必每次访问外部 Store，成本与生命周期各归其位。</p>
+<p>什么时候不该这么配：若草稿也要跨进程审阅或纳入 Git 版本控制，应改路由到 <code>FilesystemBackend</code>；若所有文件都需按用户长期保存，把默认后端也换成 Store，别让草稿在 <code>thread_id</code> 变化时悄悄消失。</p>
+<p><code>persistence.md</code> L50 一句话划清边界：Checkpointer 存单线程 state 快照，Store 存跨线程键值数据。</p>
+<p>博客 <code>launching-long-term-memory-support-in-langgraph</code> L20 的英文原文与中文参考翻译按双语契约配对如下。</p>
+<pre><code class="language-python">=== 6. 路由白盒（mirror composite.py L285） ===
+/memories/AGENTS.md -&gt; StoreBackend, key=AGENTS.md, prefix=/memories/
+/draft.md -&gt; MemoryBackend, key=/draft.md, prefix=default
+</code></pre>
+<div class="bilingual" data-show="src"><div class="bi-head"><span class="bi-label">提示词 · 原文与中文参考翻译</span><span class="bi-switch"><button data-pane="src" class="on">原文</button><button data-pane="zh">中文翻译</button></span></div><pre class="bi-pane" data-pane="src"><code>Today, we are excited to announce the first steps towards long-term memory support in LangGraph, available both in Python and JavaScript. Long-term memory lets you store and recall information between conversations so your agent can learn from feedback and adapt to user preferences.
+At its core, cross-thread memory is &quot;just&quot; a persistent document store that lets you put, get, and search for memories you've saved.
+</code></pre><pre class="bi-pane" data-pane="zh" hidden><code>今天，我们很高兴宣布 LangGraph 长期记忆支持迈出第一步，Python 与 JavaScript 均可用。长期记忆让你在多次对话之间存储和召回信息，使 agent 能够从反馈中学习并适应用户偏好。
+本质上，跨线程记忆「只是」一个持久化的文档存储，让你对保存的记忆执行 put、get 和 search。
+</code></pre></div>
+<p><strong>三栏精华分析：对照 <code>state.py</code> L99 与 <code>store.py</code> L162/L449/L714</strong></p>
+<table>
+<thead>
+<tr>
+<th>全盘吸收什么、为什么好</th>
+<th>看业务调整什么</th>
+<th>该抛弃什么、埋什么雷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_send_files_update()</code> (L99) 把 state 更新封装在后端内部，调用方只管 <code>write/edit</code>；<code>_read_files()</code> (L96) 的 <code>fresh=True</code> 保证同一 superstep 读己所写</td>
+<td>单线程草稿是否值得用 <code>files</code> 通道：若数据要跨会话，就别把 <code>StateBackend</code> 设为默认后端</td>
+<td>把 <code>StateBackend</code> 当长期记忆：换 <code>thread_id</code> 或进程重启即读不到，对应实测 <code>内存态 read: None</code></td>
+</tr>
+<tr>
+<td><code>_get_namespace()</code> (L162) 把隔离策略做成工厂函数，调用 <code>get_runtime()</code> 并校验通配符，多租户边界清晰</td>
+<td>namespace 粒度：<code>(user_id,)</code> 还是 <code>(org_id, user_id, "memories")</code>；<code>backends.md</code> L658 建议多用户部署必配工厂</td>
+<td>写成固定 <code>("memories",)</code> 或空 namespace：跨用户共享同一个 key，A 的偏好直接泄漏给 B</td>
+</tr>
+<tr>
+<td><code>write()</code> (L449) 先 <code>store.get</code> 再 <code>update_file_data</code>，保留 <code>created_at</code>，再 <code>store.put()</code>，避免覆盖元数据</td>
+<td>并发写策略：官方 <code>memory.md</code> L779 提示 last-write-wins，敏感场景需加锁或人工确认</td>
+<td>两个线程裸写同一 <code>(namespace, key)</code> 不加协调：后写静默覆盖先写，白盒里用 <code>INSERT OR REPLACE</code> 复现了这一点</td>
+</tr>
+<tr>
+<td><code>download_files()</code> (L714) 按输入 paths 原序返回，缺文件给 <code>error="file_not_found"</code> 而不是抛异常</td>
+<td>批量加载时的缺失兜底：决定是跳过缺失文件还是显式报错给上层</td>
+<td>把 <code>error</code> 当空内容注入 system：模型分不清「没写过」和「读取失败」；<code>_format_agent_memory()</code> (memory.py L263) 已有 <code>(No memory loaded)</code> 兜底</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 自查题</h2>
+<ol>
+<li>步骤 4 新进程里，三个后端的 <code>read(KEY)</code> 分别返回什么？为什么只有内存态返回 <code>None</code>？</li>
+<li>步骤 5 中 <code>线程2 读线程1写的内存dict: True</code> 与 <code>内存态 read: None</code> 冲突吗？分别说明共享范围。</li>
+<li><code>SqliteStoreBackend</code> 里 namespace 和 key 各对应什么？为什么只换 namespace 就实现了用户隔离？</li>
+<li><code>StateBackend._send_files_update()</code> (state.py L99) 为什么要走 <code>CONFIG_KEY_SEND</code>，而不是直接改一个全局字典？</li>
+<li>结合 <code>composite.py</code> L285，<code>/memories/AGENTS.md</code> 路由到 StoreBackend 后，传给后端的 key 是什么？不剥离前缀会怎样？</li>
+</ol>
+<h2>5. 练习</h2>
+<ol>
+<li>把 <code>demo_backends.py</code> 的 <code>OTHER_NAMESPACE</code> 改成 <code>("user_01", "memories")</code>，重跑脚本，观察 <code>Store 全部 (namespace, key)</code> 与「默认命名空间看不到用户2」的变化，并解释为什么行数仍是 1。</li>
+<li>现在三个后端都能读写，但每个都要调用方自己管 <code>write</code>、<code>read</code>、<code>download_files</code>。下一课（03）回收这个钩子：deepagents 怎么用统一的 <code>backend</code> 接口，在 <code>before_agent()</code> 里调 <code>backend.download_files()</code> 把记忆一次加载进 <code>state["memory_contents"]</code>？</li>
+</ol>
+<h2>6. 答疑实录（交付后回写）</h2>
+</main>
+<script>
+(function () {
+  function setPane(box, which) {
+    box.dataset.show = which;
+    box.querySelectorAll('.bi-pane').forEach(function (p) {
+      p.hidden = p.dataset.pane !== which;
+    });
+    box.querySelectorAll('.bi-switch button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.pane === which);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.bi-switch button');
+    if (btn) { setPane(btn.closest('.bilingual'), btn.dataset.pane); return; }
+    if (e.target.closest('#toggle-all')) {
+      var boxes = document.querySelectorAll('.bilingual');
+      if (!boxes.length) return;
+      var to = boxes[0].dataset.show === 'src' ? 'zh' : 'src';
+      boxes.forEach(function (b) { setPane(b, to); });
+    }
+  });
+})();
+</script>
+</body>
+</html>

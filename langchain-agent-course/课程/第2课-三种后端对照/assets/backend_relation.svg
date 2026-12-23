@@ -1,0 +1,34 @@
+<svg viewBox="0 0 680 350" xmlns="http://www.w3.org/2000/svg">
+<text x="10" y="24" font-size="15" font-weight="bold" fill="#1f2937">三种后端与统一接口：白盒脚本 ↔ deepagents 源码锚点</text>
+<rect x="10" y="42" width="150" height="66" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+<text x="20" y="66" font-size="11" font-weight="bold" fill="#312e81">统一读写接口</text>
+<text x="20" y="86" font-size="10" fill="#312e81">write / read /</text>
+<text x="20" y="100" font-size="10" fill="#312e81">download_files</text>
+<rect x="180" y="42" width="150" height="66" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="190" y="66" font-size="11" font-weight="bold" fill="#92400e">StateBackend</text>
+<text x="190" y="86" font-size="10" fill="#92400e">state.py L99</text>
+<text x="190" y="100" font-size="10" fill="#92400e">files 通道，单线程</text>
+<rect x="350" y="42" width="150" height="66" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="360" y="66" font-size="11" font-weight="bold" fill="#14532d">FilesystemBackend</text>
+<text x="360" y="86" font-size="10" fill="#14532d">真实主机磁盘</text>
+<text x="360" y="100" font-size="10" fill="#14532d">进程退出仍在</text>
+<rect x="520" y="42" width="150" height="66" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="530" y="66" font-size="11" font-weight="bold" fill="#1e3a8a">StoreBackend</text>
+<text x="530" y="86" font-size="10" fill="#1e3a8a">store.py L162/L449/L714</text>
+<text x="530" y="100" font-size="10" fill="#1e3a8a">namespace + key</text>
+<path d="M160 75 L180 75 M310 75 L350 75 M500 75 L520 75" stroke="#64748b" stroke-width="2" fill="none"/>
+<rect x="180" y="142" width="320" height="68" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="192" y="166" font-size="11" font-weight="bold" fill="#5b21b6">CompositeBackend._get_backend_and_key()</text>
+<text x="192" y="186" font-size="10" fill="#5b21b6">composite.py L285 按 /memories/ 前缀路由并剥离前缀</text>
+<text x="192" y="202" font-size="10" fill="#5b21b6">composite.py L955 download_files() 按后端分批再合并</text>
+<path d="M255 108 L255 142 M595 108 L595 142 L500 176" stroke="#64748b" stroke-width="2" fill="none"/>
+<rect x="10" y="252" width="320" height="80" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+<text x="22" y="276" font-size="11" font-weight="bold" fill="#075985">下一课回收：memory.py L297 before_agent()</text>
+<text x="22" y="296" font-size="10" fill="#075985">调 backend.download_files() 读 sources</text>
+<text x="22" y="314" font-size="10" fill="#075985">写入 state["memory_contents"] 再注入 system</text>
+<rect x="350" y="252" width="320" height="80" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="362" y="276" font-size="11" font-weight="bold" fill="#334155">边界：persistence.md L50</text>
+<text x="362" y="296" font-size="10" fill="#334155">Checkpointer 管单线程 state 快照</text>
+<text x="362" y="314" font-size="10" fill="#334155">Store 管跨线程 namespace/key 文档</text>
+<path d="M340 176 L340 210 L170 210 L170 252" stroke="#64748b" stroke-width="2" fill="none"/>
+</svg>
