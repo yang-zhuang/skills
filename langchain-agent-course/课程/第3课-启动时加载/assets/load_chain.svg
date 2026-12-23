@@ -1,0 +1,33 @@
+<svg viewBox="0 0 680 310" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="680" height="310" fill="#ffffff"/>
+<text x="14" y="26" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2937">白盒 demo_before_agent.py ↔ deepagents 源码锚点（commit e3f3b85）</text>
+<rect x="14" y="42" width="200" height="52" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+<text x="24" y="64" font-family="monospace" font-size="11" font-weight="bold" fill="#312e81">TempBackend.download_files</text>
+<text x="24" y="82" font-family="monospace" font-size="10" fill="#312e81">store.py L714-L744</text>
+<path d="M218 68 L246 68 M240 62 L246 68 L240 74" fill="none" stroke="#0f766e" stroke-width="2"/>
+<rect x="250" y="42" width="416" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="262" y="63" font-family="sans-serif" font-size="11" fill="#334155">按 sources 原序返回 FileDownloadResponse；L733 缺文件给</text>
+<text x="262" y="82" font-family="monospace" font-size="10" fill="#334155">error="file_not_found"，不抛异常</text>
+<rect x="14" y="106" width="200" height="52" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="24" y="128" font-family="monospace" font-size="11" font-weight="bold" fill="#92400e">before_agent</text>
+<text x="24" y="146" font-family="monospace" font-size="10" fill="#92400e">memory.py L297-L329</text>
+<path d="M218 132 L246 132 M240 126 L246 132 L240 138" fill="none" stroke="#0f766e" stroke-width="2"/>
+<rect x="250" y="106" width="416" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="262" y="122" font-family="monospace" font-size="10" fill="#334155">L312 键存在即 return None；L318 批量下载；</text>
+<text x="262" y="138" font-family="monospace" font-size="10" fill="#334155">L319 zip(..., strict=True) 对齐；L326 解码 utf-8；</text>
+<text x="262" y="154" font-family="monospace" font-size="10" fill="#334155">L321 跳过 file_not_found，L324 其他错误 raise ValueError</text>
+<rect x="14" y="170" width="200" height="52" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="24" y="192" font-family="monospace" font-size="11" font-weight="bold" fill="#14532d">_strip_html_comments</text>
+<text x="24" y="210" font-family="monospace" font-size="10" fill="#14532d">memory.py L193-L195</text>
+<path d="M218 196 L246 196 M240 190 L246 196 L240 202" fill="none" stroke="#0f766e" stroke-width="2"/>
+<rect x="250" y="170" width="416" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="262" y="191" font-family="sans-serif" font-size="11" fill="#334155">正则 L178-L190 按「围栏块 → 行内代码 → 注释」顺序匹配，</text>
+<text x="262" y="210" font-family="sans-serif" font-size="11" fill="#334155">只删 comment 分组，代码分组原样保留</text>
+<rect x="14" y="234" width="200" height="52" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+<text x="24" y="256" font-family="monospace" font-size="11" font-weight="bold" fill="#9d174d">_format_agent_memory</text>
+<text x="24" y="274" font-family="monospace" font-size="10" fill="#9d174d">memory.py L263-L295</text>
+<path d="M218 260 L246 260 M240 254 L246 260 L240 266" fill="none" stroke="#0f766e" stroke-width="2"/>
+<rect x="250" y="234" width="416" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="262" y="255" font-family="sans-serif" font-size="11" fill="#334155">L281 遍历 self.sources 拼「路径\n\n清洗后内容」，L294 用</text>
+<text x="262" y="274" font-family="monospace" font-size="10" fill="#334155">"\n\n".join；空内容统一填 "(No memory loaded)"</text>
+</svg>
