@@ -68,21 +68,36 @@ langchain-agent-course/
 
 **章节严格串行**（前序课时的修正会影响后续内容，禁止并行）。每个课时依次过三道工序：
 
-1. **初稿子 agent**（全新上下文）：输入 = 索引条目 + 大纲中本课条目 + `references/lesson-template.md` + 已完成的前序课时文件路径。产出 `课程/第N课-<标题>.md`。
-2. **评估子 agent**（全新上下文）：逐条过 `references/评估rubric.md`，**必须实际运行讲义中的示例代码**（用 `D:/Ananconda3/envs/py12/python.exe`），产出 `课程/评估报告-第N课.md`（表格：检查项/结果/位置/问题/建议修法）。
-3. **修改子 agent**（全新上下文）：按评估报告做**内容保留式合并**——历史铁律"需要一字不拉，不要有任何省略"；合并后与修改前 diff，无理由删减 = 违规必须回退。
+1. **初稿子 agent**（全新上下文）：输入 = 索引条目 + 大纲中本课条目 + `references/lesson-template.md` + 已完成的前序课时文件路径。产出 `课程/第N课-<标题>/r1-初稿.md`。
+2. **评估子 agent**（全新上下文）：逐条过 `references/评估rubric.md`，**必须实际运行讲义中的示例代码**（用 `D:/Ananconda3/envs/py12/python.exe`），产出 `课程/第N课-<标题>/r<R>-评估报告.md`（表格：检查项/结果/位置/问题/建议修法）。
+3. **修改子 agent**（全新上下文）：按评估报告做**内容保留式合并**——历史铁律"需要一字不拉，不要有任何省略"；合并后与修改前 diff，无理由删减 = 违规必须回退。产出 `课程/第N课-<标题>/r<R>-修改稿.md`。
 
 修改后**仅重评被改动的部分**，循环封顶 3 轮。3 轮后仍有不通过项的，原样记录在评估报告里随讲义交付，不阻塞下一课时。
 
-全部课时完成后一次性交付：所有课时文件 + 各课评估报告 + 汇总（哪些课时满 3 轮、遗留什么问题）。
-
-### 交付前审计（每课时收尾必跑）
+**中间产物全量保留（强制）**：每轮的稿子和评估报告都按版本号落盘，**禁止覆盖**——目录结构：
 
 ```
-"D:/Ananconda3/envs/py12/python.exe" scripts/check_code_fences.py 课程/第N课-<标题>.md
-"D:/Ananconda3/envs/py12/python.exe" scripts/check_svg_quality.py 课程/第N课-<标题>.md
-"D:/Ananconda3/envs/py12/python.exe" scripts/check_prose_length.py 课程/第N课-<标题>.md
-"D:/Ananconda3/envs/py12/python.exe" scripts/check_evidence_style.py 课程/第N课-<标题>.md
+课程/
+├── 00-课程大纲.md          ← 终版；大纲被修改时旧版另存 00-课程大纲-v1.md（升版本号，不覆盖）
+└── 第1课-<标题>/
+    ├── r1-初稿.md          ← 第 1 轮初稿
+    ├── r1-评估报告.md
+    ├── r2-修改稿.md        ← 第 2 轮（如触发）
+    ├── r2-评估报告.md
+    └── 终稿.md             ← 循环结束后复制一份终版（交付物就指它）
+```
+
+每个课时的终稿落盘后，主 agent **git commit 一次**（不 push），保证迭代历史同时进 git。
+
+全部课时完成后一次性交付：所有课时**终稿** + 各轮评估报告 + 汇总（哪些课时满 3 轮、遗留什么问题）。
+
+### 交付前审计（每课时收尾必跑，跑在终稿上）
+
+```
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_code_fences.py 课程/第N课-<标题>/终稿.md
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_svg_quality.py 课程/第N课-<标题>/终稿.md
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_prose_length.py 课程/第N课-<标题>/终稿.md
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_evidence_style.py 课程/第N课-<标题>/终稿.md
 ```
 
 退出码非 0 即整改重跑，不许"目测检查"替代。
@@ -93,9 +108,9 @@ langchain-agent-course/
 |---|---|---|---|
 | 资料索引 | 是 | 避免大量源码阅读污染主上下文 | 资料/索引.md |
 | 大纲起草 | 否（主 agent） | 需要全局视野，量小 | 课程/00-课程大纲.md |
-| 课时初稿 | 是 | 隔离上下文 + 注意力不被稀释 | 课程/第N课-*.md |
-| 评估 | 是 | 必须实跑代码 + 逐条过 rubric，上下文重 | 课程/评估报告-第N课.md |
-| 修改 | 是 | 内容保留式合并，机械性任务 | 课程/第N课-*.md（覆盖） |
+| 课时初稿 | 是 | 隔离上下文 + 注意力不被稀释 | 课程/第N课-*/r1-初稿.md |
+| 评估 | 是 | 必须实跑代码 + 逐条过 rubric，上下文重 | 课程/第N课-*/rR-评估报告.md |
+| 修改 | 是 | 内容保留式合并，机械性任务 | 课程/第N课-*/rR-修改稿.md（每轮新文件，不覆盖） |
 
 派发子 agent 时 prompt 必须自包含：写明 skill 目录绝对路径、输入文件路径、产出文件路径、对应 rubric/模板路径。子 agent 看不到本对话的任何内容。
 
