@@ -1,0 +1,108 @@
+---
+name: langchain-agent-course
+description: 学习 langchain / langgraph / deepagents agent 框架的自动化课程生产线。当用户说"我想学习中间件/subagent/记忆/上下文管理等某个 agent 主题"、"给我出个学习大纲"、"继续下一课"时使用。资料不预存——每次学习前用 scripts/ 里的工具拉取最新（文档增量同步、git clone/pull 源码）。流程四步——第 0 步拉取最新资料、第 1 步子 agent 产出带路径锚点的资料索引、第 2 步大纲交用户人工确认、第 3 步章节全自动（初稿 agent → 评估 agent 按 rubric 实跑核查 → 修改 agent 内容保留式合并，封顶 3 轮，无人工干预），全部章节完成后一次性交付。
+agent_created: true
+---
+
+# langchain agent 课程生产线
+
+把"学习 langchain/langgraph/deepagents 的某个主题"变成一条自动化流水线：拉取最新资料 → 索引锚点 → 大纲人工确认 → 章节全自动产出。
+
+## 目录结构
+
+```
+langchain-agent-course/
+├── SKILL.md                ← 本文件（总控流程）
+├── scripts/                ← 可执行脚本（skill 标准骨架）
+│   ├── check_code_fences.py 等 5 个   ← 讲义审计（来自 interactive-course-builder）
+│   ├── 博客抓取/crawl_langchain_blog.py ← 输出落 资料/博客/
+│   └── 文档同步/            ← sync_all.py + crawlers/llms_txt_docs.py（来自 agent-docs-mirror）
+│                              输出落 资料/文档镜像/docs/，增量状态落 资料/文档镜像/state/
+├── references/             ← 参考文档（skill 标准骨架）
+│   ├── 评估rubric.md        ← 评估 agent 的检查清单 + 正负样例（蒸馏自 chatqwen-export）
+│   ├── outline-template.md / lesson-template.md / svg-rules.md
+├── 资料/                   ← 学习资料（每次学习前刷新到最新，非预存）
+│   ├── 文档镜像/docs/       ← 官方文档镜像（sync 脚本产物）
+│   ├── 文档镜像/state/      ← 同步增量状态（每页 sha256）
+│   ├── 代码/                ← git clone 的框架源码
+│   ├── 博客/                ← 博客抓取产物 + 手动补充材料
+│   └── 索引.md              ← 第 1 步索引子 agent 的产出物
+└── 课程/                   ← 产出物（大纲、课时讲义、评估报告）
+```
+
+**资料不预存原则**：`资料/` 下的内容是缓存，不是 skill 的一部分——每次学习都必须先刷新（见第 0 步），禁止直接使用上次缓存而不刷新。skill 真正自包含的是 scripts/ 和 references/。
+
+## 总流程（四步，顺序不可跳）
+
+### 第 0 步：拉取最新资料（每次学习必做，不许跳过）
+
+代码会更新、官方文档会更新，所以**每次学习、包括隔天续学同一主题，都必须先刷新**：
+
+1. **框架源码**：`资料/代码/` 下已有则 `git -C 资料/代码/<框架名> pull --ff-only`，没有则
+   `git clone --depth 1 https://github.com/langchain-ai/deepagents.git 资料/代码/deepagents`
+   （langchain 用 langchain-ai/langchain，langgraph 用 langchain-ai/langgraph；clone 后记录 HEAD commit 到 `资料/索引.md` 的资料状态表）
+2. **官方文档镜像**：`"D:/Ananconda3/envs/py12/python.exe" scripts/文档同步/sync_all.py`
+   （增量同步：只有官方变更的页面会重新下载，state/ 里每页 sha256 做增量判断；跑完自动汇总 OK/FAILED）
+3. **第三方博客**：需要时 `"D:/Ananconda3/envs/py12/python.exe" scripts/博客抓取/crawl_langchain_blog.py`
+4. **用户手动提供的材料**：落盘 `资料/博客/手动补充-<主题>.md`，注明来源
+
+冲突裁决：源码 > 官方文档 > 博客。刷新结果（commit、同步日期）写入 `资料/索引.md` 底部"资料状态"表。
+
+### 第 1 步：索引子 agent（隔离上下文，产出锚点索引）
+
+派一个**全新子 agent**（不污染主 agent 上下文），任务自包含：
+
+- 输入：学习主题 + `资料/` 全部路径
+- 输出：把条目追加进 `资料/索引.md`，格式为「主题 → 资料类别 → 文件路径 → 函数/行号锚点 → 一句话说明」
+- 硬要求：① 锚点必须精确到函数名/行号，不许只给文件；② 每条一句话说明该锚点与主题的关系；③ 产出必须落盘成文件（后续评估 agent 要拿它对照复核）
+
+判断标准：对着"学 X"能直接回答"去哪个文件、看哪个函数、第几行"。
+
+### 第 2 步：大纲（唯一的人工确认点）
+
+主 agent 根据 `资料/索引.md` + `references/outline-template.md` 起草 `课程/00-课程大纲.md`：模块 → 课时 → 每课"你将能做什么"（可验证行为）→ 前置依赖 → 每课结尾埋钩子。
+
+**用户确认大纲之前，禁止进入第 3 步。** 大纲修改升版本号（v1→v2）。用户确认后，后续所有章节自动推进，不再打断用户。
+
+### 第 3 步：章节全自动生产线（无人工干预）
+
+**章节严格串行**（前序课时的修正会影响后续内容，禁止并行）。每个课时依次过三道工序：
+
+1. **初稿子 agent**（全新上下文）：输入 = 索引条目 + 大纲中本课条目 + `references/lesson-template.md` + 已完成的前序课时文件路径。产出 `课程/第N课-<标题>.md`。
+2. **评估子 agent**（全新上下文）：逐条过 `references/评估rubric.md`，**必须实际运行讲义中的示例代码**（用 `D:/Ananconda3/envs/py12/python.exe`），产出 `课程/评估报告-第N课.md`（表格：检查项/结果/位置/问题/建议修法）。
+3. **修改子 agent**（全新上下文）：按评估报告做**内容保留式合并**——历史铁律"需要一字不拉，不要有任何省略"；合并后与修改前 diff，无理由删减 = 违规必须回退。
+
+修改后**仅重评被改动的部分**，循环封顶 3 轮。3 轮后仍有不通过项的，原样记录在评估报告里随讲义交付，不阻塞下一课时。
+
+全部课时完成后一次性交付：所有课时文件 + 各课评估报告 + 汇总（哪些课时满 3 轮、遗留什么问题）。
+
+### 交付前审计（每课时收尾必跑）
+
+```
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_code_fences.py 课程/第N课-<标题>.md
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_svg_quality.py 课程/第N课-<标题>.md
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_prose_length.py 课程/第N课-<标题>.md
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_evidence_style.py 课程/第N课-<标题>.md
+```
+
+退出码非 0 即整改重跑，不许"目测检查"替代。
+
+## 子 agent 分工速查
+
+| 工序 | 是否子 agent | 为什么 | 产出落点 |
+|---|---|---|---|
+| 资料索引 | 是 | 避免大量源码阅读污染主上下文 | 资料/索引.md |
+| 大纲起草 | 否（主 agent） | 需要全局视野，量小 | 课程/00-课程大纲.md |
+| 课时初稿 | 是 | 隔离上下文 + 注意力不被稀释 | 课程/第N课-*.md |
+| 评估 | 是 | 必须实跑代码 + 逐条过 rubric，上下文重 | 课程/评估报告-第N课.md |
+| 修改 | 是 | 内容保留式合并，机械性任务 | 课程/第N课-*.md（覆盖） |
+
+派发子 agent 时 prompt 必须自包含：写明 skill 目录绝对路径、输入文件路径、产出文件路径、对应 rubric/模板路径。子 agent 看不到本对话的任何内容。
+
+## 与 interactive-course-builder 的关系
+
+课时内容标准（概念先于代码、三栏精华分析、学习对象原则、SVG 规则）已随 `references/` 内置进本 skill；审计脚本已随 `scripts/` 内置。本 skill 新增的是**资料刷新管道 + 多 agent 编排 + 评估 rubric**。两侧规则冲突时，以本 skill 的 `references/评估rubric.md` 为准。
+
+## 错误固化（强制，沿自 interactive-course-builder）
+
+用户指出错误、或同类问题第二次出现时，必须固化进本 skill（rubric 加条目 / 模板加规则 / 新增审计脚本）才算收尾，并注明来源。禁止只修当前课时不改 skill。
