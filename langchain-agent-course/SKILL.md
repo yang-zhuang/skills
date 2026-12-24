@@ -14,7 +14,7 @@ agent_created: true
 langchain-agent-course/
 ├── SKILL.md                ← 本文件（总控流程）
 ├── scripts/                ← 可执行脚本（skill 标准骨架）
-│   ├── check_code_fences.py 等 5 个   ← 讲义审计（来自 interactive-course-builder）
+│   ├── check_code_fences.py 等 6 个   ← 讲义审计（含 check_prompt_docs.py 长提示词外置契约 + 对应 selftest）
 │   ├── render_html.py                ← 终稿 md → 自包含交互 HTML（双语切换组件，来自 content-abridge B8）
 │   ├── 博客抓取/crawl_langchain_blog.py ← 输出落 资料/博客/
 │   └── 文档同步/            ← sync_all.py + crawlers/llms_txt_docs.py（来自 agent-docs-mirror）
@@ -65,7 +65,7 @@ langchain-agent-course/
 
 ### 第 2 步：大纲（唯一的人工确认点）
 
-主 agent 根据 `资料/索引.md` + `references/outline-template.md` 起草 `课程/00-课程大纲.md`：模块 → 课时 → 每课"你将能做什么"（可验证行为）→ 前置依赖 → 每课结尾埋钩子。
+主 agent 根据 `资料/索引.md` + `references/outline-template.md` 起草 `课程/00-课程大纲.md`：模块 → 课时 → 每课"你将能做什么"（可验证行为）→ 前置依赖 → 每课结尾埋钩子。**大纲必须列出每课将外置的长提示词清单**（提示词名 + 来源锚点），让人工关口就能看到哪些 prompt 被抽走、抽到哪个文件。
 
 **用户确认大纲之前，禁止进入第 3 步。** 大纲修改升版本号（v1→v2）。用户确认后，后续所有章节自动推进，不再打断用户。
 
@@ -73,7 +73,7 @@ langchain-agent-course/
 
 **章节严格串行**（前序课时的修正会影响后续内容，禁止并行）。每个课时依次过三道工序：
 
-1. **初稿子 agent**（全新上下文）：输入 = 索引条目 + 大纲中本课条目 + `references/lesson-template.md` + 已完成的前序课时文件路径。产出 `课程/第N课-<标题>/r1-初稿.md`。**硬规则：讲义开头必须有「本课资料出处」段**——表格列出本课实际引用的索引条目（类别/路径/函数+行号），让读者知道每个结论来自哪份材料，可自行回溯核对。
+1. **初稿子 agent**（全新上下文）：输入 = 索引条目 + 大纲中本课条目 + `references/lesson-template.md` + 已完成的前序课时文件路径。产出 `课程/第N课-<标题>/r1-初稿.md`。**硬规则：讲义开头必须有「本课资料出处」段**——表格列出本课实际引用的索引条目（类别/路径/函数+行号），让读者知道每个结论来自哪份材料，可自行回溯核对。**源码里的长提示词（>15 行或 >600 字符，契约见 `references/双语提示词.md` 第 4 节）随初稿一并外置**为课时目录内 `提示词-<对象>.md`（英文原文配 zh 翻译，原生中文不配），终稿正文链接渲染后的 .html。
 2. **评估子 agent**（全新上下文）：逐条过 `references/评估rubric.md`，**必须实际运行讲义中的示例代码**（用 `D:/Ananconda3/envs/py12/python.exe`），产出 `课程/第N课-<标题>/r<R>-评估报告.md`（表格：检查项/结果/位置/问题/建议修法）。英文 prompt 按 `references/双语提示词.md` 配 `zh` 中文参考翻译。
 3. **修改子 agent**（全新上下文）：按评估报告做**内容保留式合并**——历史铁律"需要一字不拉，不要有任何省略"；合并后与修改前 diff，无理由删减 = 违规必须回退。产出 `课程/第N课-<标题>/r<R>-修改稿.md`。
 
@@ -90,7 +90,8 @@ langchain-agent-course/
     ├── r2-修改稿.md        ← 第 2 轮（如触发）
     ├── r2-评估报告.md
     ├── 终稿.md             ← 循环结束后复制一份终版（唯一内容正典，交付物就指它）
-    └── 终稿.html           ← 由 scripts/render_html.py 从终稿.md 自动渲染（读者视图，带双语切换）
+    ├── 终稿.html           ← 由 scripts/render_html.py 从终稿.md 自动渲染（读者视图，带双语切换）
+    └── 提示词-<对象>.md/.html ← 长提示词外置文档（>15 行或 >600 字符；md 正典 + 渲染 HTML，契约见 references/双语提示词.md 第 4 节）
 ```
 
 **格式裁决（md 正典 + HTML 视图）**：课时内容只写一份 `终稿.md`——三 agent 循环、6 个审计脚本、版本 diff 全部在 md 上做；读者看自动渲染的 `终稿.html`（英文提示词原文/中文翻译切换 + 页首「全部切换」，默认显示原文）。禁止手写 HTML 或同时维护两份内容。
@@ -109,6 +110,7 @@ langchain-agent-course/
 "D:/Ananconda3/envs/py12/python.exe" scripts/check_prose_length.py 课程/第N课-<标题>/终稿.md
 "D:/Ananconda3/envs/py12/python.exe" scripts/check_evidence_style.py 课程/第N课-<标题>/终稿.md
 "D:/Ananconda3/envs/py12/python.exe" scripts/check_bilingual_prompts.py 课程/第N课-<标题>/终稿.md
+"D:/Ananconda3/envs/py12/python.exe" scripts/check_prompt_docs.py 课程/第N课-<标题>
 ```
 
 退出码非 0 即整改重跑，不许"目测检查"替代。
