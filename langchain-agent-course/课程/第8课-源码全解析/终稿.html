@@ -400,7 +400,7 @@ None 跳过注入片段 校验结果是否与预期一致: True
 <h4>L105-L170：MEMORY_SYSTEM_PROMPT</h4>
 <p><strong>对应第几课</strong>：第 1、4、5、7 课。<strong>一句话作用</strong>：定义 <code>&lt;agent_memory&gt;</code> 内容槽与 <code>&lt;memory_guidelines&gt;</code> 信任核验及 <code>edit_file</code> 回写指引。<strong>关键行号</strong>：L105、L110-L116、L111、L146-L147、L169。</p>
 <p>L114 把记忆明确降格为「磁盘文件数据、可能过时或被他人写过」，这是防提示注入的文本防线；L111 指向 <code>edit_file</code>，第 5 课据此追到 filesystem.py L2549；L146-L147 严禁把密钥写进记忆。</p>
-<p>整段是 66 行英文模板，也是 <code>graph.py</code> L1075 静态缓存前缀之后的动态载体。</p>
+<p>整段是 66 行英文模板，也是 <code>graph.py</code> L1075 静态缓存前缀之后的动态载体。完整双语对照（逐字原文 + 中文参考翻译，可切换）见 <a href="提示词-MEMORY_SYSTEM_PROMPT.html">提示词-MEMORY_SYSTEM_PROMPT</a>。</p>
 <p><strong>L105-L106</strong></p>
 <pre><code class="language-python">    memory_contents: dict[str, str]
 </code></pre>
