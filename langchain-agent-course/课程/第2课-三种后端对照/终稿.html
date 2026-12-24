@@ -175,16 +175,61 @@ button:hover { border-color: var(--accent); color: var(--accent); }
 </ul>
 <h2>2. Before：现状</h2>
 <p>第 1 课把清洗后的 <code>AGENTS.md</code> 放在进程内变量 <code>memory_contents</code> 里。脚本退出，这个 dict 就消失；磁盘原文件还在，但下次得重新读。</p>
+<h3>2.1 先分清两层世界：进程内存 vs 磁盘</h3>
+<p>先补一个第 1 课没展开的词：进程。进程就是「正在运行的一个程序实例」。你每跑一次 <code>python demo_backends.py</code>，操作系统就新开一个进程；脚本跑完，这个进程随即被关闭回收。</p>
+<p>打个比方：进程像游戏开一局。每局开局背包都是空的；退出（进程结束），背包清场。上一局捡的道具——进程里的 Python 变量、dict、state——不会带到下一局。</p>
+<p>而写到磁盘的东西像写进存档或笔记本：退出游戏它原地不动，下一局翻开还在。</p>
+<p>所以「程序停了 state 会消失，AGENTS.md 为什么还在」并不矛盾：state 默认活在进程内存里，只有接了 checkpointer 这类持久化层，快照才落到磁盘（见 3.4）。</p>
+<p>而 <code>AGENTS.md</code> 是磁盘文件，第 1 课本来就是从磁盘读它的，自然不受进程生死影响。</p>
+<p>两层世界各自放什么、进程退出后各自的下场，见下表：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>第一层：进程内存</th>
+<th>第二层：磁盘 / 外部存储</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>典型内容</td>
+<td>Python 变量、dict、LangGraph 的 state（含 <code>files</code> 通道，3.1 会讲）</td>
+<td>真实文件（如 <code>AGENTS.md</code>）、sqlite3 / Postgres、LangGraph Store</td>
+</tr>
+<tr>
+<td>什么时候能读写</td>
+<td>仅限进程运行期间</td>
+<td>随时可读，下次启动直接翻</td>
+</tr>
+<tr>
+<td>进程退出后</td>
+<td>全部清场，变量与 state 一起消失</td>
+<td>原地不动，一个字节都不丢</td>
+</tr>
+<tr>
+<td>谁负责保管</td>
+<td>操作系统临时划给你的内存，进程死了就收走</td>
+<td>文件系统 / 数据库自己保管，与任何进程无关</td>
+</tr>
+</tbody>
+</table>
+<p>顺着这个疑问再回答一个常见的：state 里的记忆不能留下来？直接 <code>file.write</code> 写下去不就行了？</p>
+<p>只写文件确实能持久，但先要问「值不值得写、写到哪、谁能读」。单线程里的一次性草稿（本次运行的中间结果）不值得落盘——写出去还要清理；用户偏好要跨会话、跨线程共享，就必须进磁盘或 Store。</p>
+<p>三种后端的取舍正是本课主题：内存态后端管临时草稿（草稿不值得落盘），磁盘与 Store 后端管要留的东西。选错层，要么白写磁盘，要么重启后读回 <code>None</code>。</p>
 <p>此时还没有持久化层：谁负责写、写到哪、跨不跨线程，全靠调用方自己拍脑袋。<code>persistence.md</code> L50 把「单线程 state 快照」和「跨线程长期记忆」分成两件事，正是本课的入口。</p>
 <p>下面这张并排对比图，左侧灰暗是第 1 课现状，右侧是跑完 <code>demo_backends.py --child</code> 后的三种真实结果。</p>
 <p><img alt="第1课进程内变量与第2课三种后端 before/after 并排对比图" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjgwIDQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHRleHQgeD0iMTAiIHk9IjI0IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFmMjkzNyI+56ysMeivviDihpIg56ysMuivvu+8muiusOW/huS7juOAjOi/m+eoi+WGheWPmOmHj+OAjeWIsOOAjOS4ieenjeecn+WunuWQjuerr+OAjTwvdGV4dD4KPHJlY3QgeD0iMTAiIHk9IjQwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjM0MCIgcng9IjEwIiBmaWxsPSIjZjFmM2Y1IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMiIvPgo8dGV4dCB4PSIyNCIgeT0iNjYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjNjQ3NDhiIj5CRUZPUkXvvJrnrKwx6K++IG1lbW9yeV9jb250ZW50czwvdGV4dD4KPHRleHQgeD0iMjQiIHk9IjkwIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj5QeXRob24g6L+b56iL5YaF5Y+Y6YePIGRpY3TvvJvno4Hnm5ggQUdFTlRTLm1kIOS7jeWcqDwvdGV4dD4KPHJlY3QgeD0iMjQiIHk9IjEwNCIgd2lkdGg9IjI5MiIgaGVpZ2h0PSI2MiIgcng9IjYiIGZpbGw9IiNlN2ViZjAiIHN0cm9rZT0iIzk0YTNiOCIvPgo8dGV4dCB4PSIzNiIgeT0iMTI4IiBmb250LXNpemU9IjExIiBmaWxsPSIjNDc1NTY5Ij5tZW1vcnlfY29udGVudHMgPSB7cGF0aDogY2xlYW5lZH08L3RleHQ+Cjx0ZXh0IHg9IjM2IiB5PSIxNTAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0NzU1NjkiPui/m+eoi+mAgOWHuiDihpIg5Y+Y6YeP6ZqP6L+b56iL5raI5aSxPC90ZXh0Pgo8dGV4dCB4PSIyNCIgeT0iMTk2IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzY0NzQ4YiI+5paw6L+b56iL6K+75ZCM5LiA6Lev5b6E55qE55yf5a6e57uT5p6cPC90ZXh0Pgo8dGV4dCB4PSIyNCIgeT0iMjIwIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj7lhoXlrZjmgIEgcmVhZDogTm9uZTwvdGV4dD4KPHRleHQgeD0iMjQiIHk9IjI0NCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiI+5rKh5pyJ5YaZ5YWl5oyB5LmF5bGC77yM6YeN5ZCv5Y+q6IO96YeN5paw6K+75rqQ5paH5Lu2PC90ZXh0Pgo8dGV4dCB4PSIyNCIgeT0iMjkyIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzY0NzQ4YiI+5LiJ6Zeu562U5qGI77ya6L+b56iL57uT5p2f5LiN5ZyoIC8g6YeN5ZCv6K+75LiN5YiwPC90ZXh0Pgo8dGV4dCB4PSIyNCIgeT0iMzE0IiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj7ot6jnur/nqIvku4XlkIzov5vnqIsgZGljdCDlj6/op4E8L3RleHQ+Cjx0ZXh0IHg9IjI0IiB5PSIzNDYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPue8uuWPo++8muiwgeeuoeivu+WGmeOAgeWtmOWTquOAgei3qOS4jei3qOS8muivne+8nzwvdGV4dD4KPHJlY3QgeD0iMzUwIiB5PSI0MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIzNDAiIHJ4PSIxMCIgZmlsbD0iI2VmZjZmZiIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMzY0IiB5PSI2NiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTNhOGEiPkFGVEVS77ya5ZCM5LiA5aWX6K+75YaZ6YC76L6RIMOXIOS4ieenjeWQjuerrzwvdGV4dD4KPHRleHQgeD0iMzY0IiB5PSI5MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzFlM2E4YSI+ZGVtb19iYWNrZW5kcy5weSAtLWNoaWxkIOaWsOi/m+eoi+ecn+Wunui+k+WHujwvdGV4dD4KPHJlY3QgeD0iMzY0IiB5PSIxMDQiIHdpZHRoPSIyOTIiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjZmVlMmUyIiBzdHJva2U9IiNkYzI2MjYiLz4KPHRleHQgeD0iMzc2IiB5PSIxMjkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM3ZjFkMWQiPuWGheWtmOaAgSByZWFkOiBOb25l77yI6L+b56iL57uT5p2f5Y2z5aSx77yJPC90ZXh0Pgo8cmVjdCB4PSIzNjQiIHk9IjE1MiIgd2lkdGg9IjI5MiIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiNkY2ZjZTciIHN0cm9rZT0iIzE2YTM0YSIvPgo8dGV4dCB4PSIzNzYiIHk9IjE3NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzE0NTMyZCI+55yf5a6e56OB55uYIHJlYWQ6ICcjIOS8muiurue6quimgeWBj+WlvS4uLifvvIjku43lnKjvvIk8L3RleHQ+CjxyZWN0IHg9IjM2NCIgeT0iMjAwIiB3aWR0aD0iMjkyIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjMjU2M2ViIi8+Cjx0ZXh0IHg9IjM3NiIgeT0iMjI1IiBmb250LXNpemU9IjExIiBmaWxsPSIjMWUzYThhIj5TdG9yZSByZWFkOiAnIyDkvJrorq7nuqropoHlgY/lpb0uLi4n77yI5LuN5Zyo77yJPC90ZXh0Pgo8dGV4dCB4PSIzNjQiIHk9IjI3MCIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTNhOGEiPuecn+WunuS4pOS4que6v+eoi++8iOe6v+eoizHlhpnvvIznur/nqIsy6K+777yJPC90ZXh0Pgo8dGV4dCB4PSIzNjQiIHk9IjI5MiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzFlM2E4YSI+57q/56iLMiDor7vnur/nqIsx5YaZ55qEU3RvcmU6IFRydWU8L3RleHQ+Cjx0ZXh0IHg9IjM2NCIgeT0iMzE0IiBmb250LXNpemU9IjExIiBmaWxsPSIjMWUzYThhIj7nur/nqIsyIOm7mOiupOWRveWQjeepuumXtOeci+S4jeWIsOeUqOaItzI6IFRydWU8L3RleHQ+Cjx0ZXh0IHg9IjM2NCIgeT0iMzQ2IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFlM2E4YSI+57uT6K6677ya5oyB5LmF5YyW5LiO5YWx5Lqr6IyD5Zu055Sx5ZCO56uv5Yaz5a6aPC90ZXh0Pgo8L3N2Zz4K" /></p>
 <h2>3. 正文（核心概念 → 代码 → 效果）</h2>
 <h3>3.1 概念一：内存态后端——随进程消失的 <code>files</code> 通道</h3>
 <p><strong>是什么</strong>：内存态后端把文件当作进程内 dict 的一个键值，写入即更新 <code>files</code> 通道；对应 <code>StateBackend</code> (<code>state.py</code> L38、L99)。</p>
+<p><code>files</code> 通道就是 LangGraph state 里专门装「虚拟文件」的一个 dict 键：写一个文件 = 往这个 dict 塞一个键值对，读一个文件 = 按路径取键。</p>
 <p><strong>什么时候用</strong>：单线程内的草稿文件、一次运行中的中间结果；不要用它存跨会话用户偏好。</p>
-<p><strong>跑在哪个进程</strong>：当前 Python 或 LangGraph 执行进程，不开子进程、不落盘。</p>
+<p><strong>跑在哪个进程</strong>：当前 Python 或 LangGraph 执行进程，不开子进程、不落盘——用 2.1 的比喻，数据只放在这一局游戏的背包里。</p>
 <p>源码里 <code>StateBackend._get_config()</code> (L57-L79) 要求在 graph 执行上下文内并校验 <code>CONFIG_KEY_READ</code> (L70)。</p>
 <p><code>_read_files()</code> (L81-L97) 与 <code>_send_files_update()</code> (L99-L119) 分别经 <code>CONFIG_KEY_READ</code> (L95) / <code>CONFIG_KEY_SEND</code> (L118) 读写 <code>files</code>。</p>
+<p><strong>先声明本课实验在测哪一层</strong>：下面 <code>read_write_round()</code> 里 <code>write</code> 紧跟 <code>read</code>，看起来像「读写同时发生」，这不是在模拟 AI 的行为，而是实验的验证手段。</p>
+<p>本课白盒测的是<strong>后端层</strong>：数据存到哪、进程死了还在不在、跨线程能不能共享。这三个问题只能靠「先写后读」验证——比如步骤 4 的新进程读回，验证的就是持久性。</p>
+<p>至于「什么时候该读、什么时候该写」，那是 agent 的<strong>决策层</strong>：由模型根据提示词和工具描述自行判断，第 3、4、5 课展开。本课你只要看清后端层的三种命运。</p>
 <p><strong>代码</strong>：白盒 <code>MemoryBackend</code> 用 <code>self.files</code> 字典模拟 <code>files</code> 通道；<code>read_write_round()</code> 是三种后端共用的同一套读写逻辑。代码写在 <code>课程/第2课-三种后端对照/demo_backends.py</code>。</p>
 
 <p><strong>运行后效果</strong>：步骤 2、3 里写入和自读都成功，说明同一进程内读己所写没问题。</p>
@@ -203,7 +248,7 @@ def read_write_round(backend, label, content):
     print(f&quot;{label} read: {repr(read_result)}&quot;)
     return read_result
 </code></pre>
-<p>真正的考验在步骤 4：<code>subprocess.run()</code> 起了全新的 Python 进程，新进程的 <code>MemoryBackend()</code> 是空 dict。</p>
+<p>真正的考验在步骤 4：<code>subprocess.run()</code>（标准库用来另起一个程序的函数）起了全新的 Python 进程——相当于再开一局游戏，背包全新——新进程的 <code>MemoryBackend()</code> 是空 dict。</p>
 <pre><code class="language-python">=== 2. 同一段读写逻辑：第一次写 CONTENT_1 ===
 内存态 write: written:/memories/AGENTS.md
 内存态 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n'
@@ -212,6 +257,13 @@ def read_write_round(backend, label, content):
 内存态 read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结尾单独列 action items。\n'
 </code></pre>
 <p><strong>正反例：内存态写入</strong></p>
+<p>反例表里的 <code>GLOBAL_FILES[path] = content</code> 先交代背景：这是指有人图省事，在脚本顶层放一个全局 dict <code>GLOBAL_FILES</code> 当公共仓库，谁要写文件就往里塞键值对，谁要读就伸手拿。它不是 demo 里的代码，是这类偷懒写法的代表。</p>
+<p>表里还出现三个 LangGraph 术语，先通俗交代：</p>
+<ul>
+<li><strong>dict-merge reducer</strong>：LangGraph 合并 state 更新的规则——改动的键替换、没动的键原样保留。</li>
+<li><strong>checkpoint</strong>：图每走一步存下的整份 state 快照。</li>
+<li><strong>superstep</strong>：图执行的一步，一轮节点跑完算一个。</li>
+</ul>
 <table>
 <thead>
 <tr>
@@ -223,7 +275,7 @@ def read_write_round(backend, label, content):
 <tbody>
 <tr>
 <td>错误</td>
-<td><code>GLOBAL_FILES[path] = content</code>（模块级全局变量裸写）</td>
+<td><code>GLOBAL_FILES[path] = content</code>（如上所述的模块级全局变量裸写）</td>
 <td>调用方自己管 state，绕过 <code>files</code> 通道的 dict-merge reducer；在 LangGraph graph 外直接调用还会丢失 checkpoint 关联</td>
 </tr>
 <tr>
@@ -236,7 +288,7 @@ def read_write_round(backend, label, content):
 <h3>3.2 概念二：真实磁盘后端——进程退出仍在的文件</h3>
 <p><strong>是什么</strong>：磁盘后端把内容写到真实文件系统路径，读时按同一路径打开；白盒 <code>DiskBackend</code> 对应 <code>FilesystemBackend</code>。</p>
 <p><strong>什么时候用</strong>：本地代码助手、需要版本控制与人工审阅的 <code>AGENTS.md</code>；不适合多台机器共享。</p>
-<p><strong>跑在哪个进程</strong>：仍是你的 Python 进程执行 <code>write_text/read_text</code>，但数据落在操作系统文件系统，进程退出后不随内存释放。</p>
+<p><strong>跑在哪个进程</strong>：仍是你的 Python 进程执行 <code>write_text/read_text</code>，但数据落在操作系统文件系统，进程退出后不随内存释放——像把道具写进了存档，下一局翻开还在。</p>
 <p><strong>代码</strong>：<code>DiskBackend</code> 固定写到脚本同目录的 <code>demo_backends_disk.txt</code>，UTF-8 编码，与 <code>MemoryBackend</code> 共用 <code>read_write_round()</code>。</p>
 <pre><code class="language-python">=== 4. 真正新建进程（模拟重启） ===
 === 新进程启动（模拟重启） ===
@@ -282,7 +334,8 @@ Store read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n- 结
 <h3>3.3 概念三：跨线程 Store——<code>(namespace, key)</code> 白盒复现</h3>
 <p><strong>是什么</strong>：Store 以 <code>(namespace, key)</code> 为复合主键存 JSON 文档，<code>key</code> 是文件路径，<code>namespace</code> 决定隔离范围；对应 <code>StoreBackend</code> (<code>store.py</code> L162/L449/L714)。</p>
 <p><strong>什么时候用</strong>：用户偏好、跨会话或跨线程共享知识；<code>long-term-memory.md</code> L83 把它比作「namespace 像文件夹、key 像文件名」。</p>
-<p><strong>跑在哪个进程</strong>：你的进程调 <code>put/get</code>，数据落在外部 <code>BaseStore</code>。白盒里是同目录 <code>demo_backends_store.sqlite3</code> 文件，生产可换 Postgres 或平台托管 Store，因此多线程、多进程都能访问同一份数据。</p>
+<p><strong>跑在哪个进程</strong>：你的进程调 <code>put/get</code>，数据落在外部 <code>BaseStore</code>（LangGraph 的通用键值存储接口，白盒里用 sqlite3 复现它）。</p>
+<p>数据本身在外部存储：白盒里是同目录 <code>demo_backends_store.sqlite3</code> 文件，生产可换 Postgres 或平台托管 Store，因此多线程、多进程都能访问同一份数据。</p>
 <p><strong>代码</strong>：<code>SqliteStoreBackend</code> 的 <code>_get_namespace()</code> 对应 <code>store.py</code> L162。</p>
 <p><code>write()</code> 里组装 <code>{"content": ..., "encoding": "utf-8"}</code>，对应 <code>store.py</code> L449-L470 的 <code>store.put(namespace, file_path, store_value)</code>。</p>
 <pre><code class="language-python">磁盘文件存在: True，字节数: 62
@@ -290,7 +343,7 @@ Store 行: [('[&quot;user_01&quot;, &quot;memories&quot;]', '/memories/AGENTS.md
 磁盘文件字节数: 97
 Store 行数: 1
 </code></pre>
-<p><strong>运行后效果</strong>：命名空间 <code>("user_01", "memories")</code> 与 <code>/memories/AGENTS.md</code> 组成一行；更新 <code>CONTENT_2</code> 是 <code>INSERT OR REPLACE</code>，所以行数始终为 1。</p>
+<p><strong>运行后效果</strong>：命名空间 <code>("user_01", "memories")</code> 与 <code>/memories/AGENTS.md</code> 组成一行；更新 <code>CONTENT_2</code> 是 <code>INSERT OR REPLACE</code>（SQLite 的「存在就替换、不存在就插入」语句），所以行数始终为 1。</p>
 <pre><code class="language-python">class SqliteStoreBackend:
     def __init__(self, db_path):
         self.db_path = Path(db_path)
@@ -312,7 +365,7 @@ Store 行数: 1
         item = self.get(self._get_namespace(), path)
         return item[&quot;content&quot;] if item else None
 </code></pre>
-<p>真正起两个线程：<code>thread1</code> 写完置 <code>written</code> 事件，<code>thread2</code> 等事件后读同一个 Store 实例，并验证 <code>("user_02", "memories")</code> 与默认命名空间互不串味。</p>
+<p>真正起两个线程：<code>thread1</code> 写完置 <code>written</code> 事件（事件 = 线程之间的一个「我写完了」信号旗），<code>thread2</code> 等到旗子再读同一个 Store 实例，并验证 <code>("user_02", "memories")</code> 与默认命名空间互不串味。</p>
 <pre><code class="language-python">=== 2. 同一段读写逻辑：第一次写 CONTENT_1 ===
 Store write: written:/memories/AGENTS.md
 Store read: '# 会议纪要偏好\n- 用项目符号，不要长段落。\n'
@@ -513,7 +566,7 @@ Store 全部 (namespace, key): [('[&quot;user_01&quot;, &quot;memories&quot;]', 
 <p>什么时候不该这么配：单用户本地助手没有身份信息可依赖，硬套这个工厂会在非 graph 上下文里读 <code>Runtime</code> 触发 <code>RuntimeError</code> (store.py L179-L188)；此时改用固定但非空的命名空间工厂更稳。</p>
 <p>L854 给出 <code>CompositeBackend(default=StateBackend(), routes={"/memories/": StoreBackend(...)})</code> 的混合路由。</p>
 <p>为什么这么配：<code>/memories/</code> 是跨会话的用户偏好，走 Store 才能换线程、换进程仍读到；<code>/draft.md</code> 这类一次性草稿留在 <code>StateBackend</code>，写读都在 LangGraph <code>files</code> 通道内完成，不必每次访问外部 Store，成本与生命周期各归其位。</p>
-<p>什么时候不该这么配：若草稿也要跨进程审阅或纳入 Git 版本控制，应改路由到 <code>FilesystemBackend</code>；若所有文件都需按用户长期保存，把默认后端也换成 Store，别让草稿在 <code>thread_id</code> 变化时悄悄消失。</p>
+<p>什么时候不该这么配：若草稿也要跨进程审阅或纳入 Git 版本控制，应改路由到 <code>FilesystemBackend</code>；若所有文件都需按用户长期保存，把默认后端也换成 Store，别让草稿在 <code>thread_id</code>（LangGraph 标识一次会话执行线程的 ID）变化时悄悄消失。</p>
 <p><code>persistence.md</code> L50 一句话划清边界：Checkpointer 存单线程 state 快照，Store 存跨线程键值数据。</p>
 <p>博客 <code>launching-long-term-memory-support-in-langgraph</code> L20 的英文原文与中文参考翻译按双语契约配对如下。</p>
 <pre><code class="language-python">=== 6. 路由白盒（mirror composite.py L285） ===
@@ -547,7 +600,7 @@ At its core, cross-thread memory is &quot;just&quot; a persistent document store
 </tr>
 <tr>
 <td><code>write()</code> (L449) 先 <code>store.get</code> 再 <code>update_file_data</code>，保留 <code>created_at</code>，再 <code>store.put()</code>，避免覆盖元数据</td>
-<td>并发写策略：官方 <code>memory.md</code> L779 提示 last-write-wins，敏感场景需加锁或人工确认</td>
+<td>并发写策略：官方 <code>memory.md</code> L779 提示 last-write-wins（后写赢，后写的覆盖先写的），敏感场景需加锁或人工确认</td>
 <td>两个线程裸写同一 <code>(namespace, key)</code> 不加协调：后写静默覆盖先写，白盒里用 <code>INSERT OR REPLACE</code> 复现了这一点</td>
 </tr>
 <tr>
@@ -571,6 +624,15 @@ At its core, cross-thread memory is &quot;just&quot; a persistent document store
 <li>现在三个后端都能读写，但每个都要调用方自己管 <code>write</code>、<code>read</code>、<code>download_files</code>。下一课（03）回收这个钩子：deepagents 怎么用统一的 <code>backend</code> 接口，在 <code>before_agent()</code> 里调 <code>backend.download_files()</code> 把记忆一次加载进 <code>state["memory_contents"]</code>？</li>
 </ol>
 <h2>6. 答疑实录（交付后回写）</h2>
+<h2>修改说明（r3，2026-12-24）</h2>
+<p>按用户 2026-12-24 反馈逐条修订，终稿内容保留式合并，无理由删减为 0：</p>
+<ul>
+<li>反馈 1（两层世界没讲清）：新增 2.1 节——先通俗定义进程并给「游戏开一局」比喻，给出「进程内存 vs 磁盘 / 外部存储」对照表（各放什么、进程退出后各自下场），正面回答「程序停了 state 会消失、AGENTS.md 为什么还在」，并回答「为什么不直接 file.write 就完事」。</li>
+<li>反馈 2（读写同时发生未声明）：3.1 在展示 <code>read_write_round()</code> 代码前新增三段声明——本课白盒测的是后端层、先写后读是实验验证手段（步骤 4 新进程读回即验证持久性）、读/写时机属决策层由模型自判，第 3/4/5 课展开。</li>
+<li>反馈 3（GLOBAL_FILES 裸蹦）：3.1 正反例表前新增两段——GLOBAL_FILES 的背景交代（脚本顶层全局 dict 当公共仓库的偷懒写法）与三个术语通俗解释（dict-merge reducer、checkpoint、superstep）；另全篇自查，<code>files</code> 通道、<code>BaseStore</code>、<code>subprocess.run()</code>、<code>written</code> 事件、<code>INSERT OR REPLACE</code>、<code>thread_id</code>、last-write-wins 均在首次出现处就地补了通俗解释。</li>
+<li>反馈 4（进程概念通俗化）：进程定义与比喻放在 2.1 首次出现处；3.1「跑在哪个进程」、3.2「跑在哪个进程」、步骤 4 解读顺势呼应「背包 / 存档」比喻。</li>
+<li>节奏自查（反馈 5）：全文按读者视角过了一遍，正文仍按「是什么 → 为什么需要 → 代码 → 效果」推进，不假设读者已内化第 1 课的 state/进程模型；所有 <code>=== N ===</code> 运行输出逐字保留（2026-12-24 用 <code>D:/Ananconda3/envs/py12/python.exe demo_backends.py</code> 重跑验证一致），<code>demo_backends.py</code> 未改动，未新增需运行的代码块。</li>
+</ul>
 </main>
 <script>
 (function () {
